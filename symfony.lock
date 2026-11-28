@@ -306,6 +306,19 @@
             "ref": "0df5844274d871b37fc3816c57a768ffc60a43a5"
         }
     },
+    "symfony/ux-icons": {
+        "version": "3.8",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "3.4",
+            "ref": "16a3114526e46593b494471d1654dfa46831beb5"
+        },
+        "files": [
+            "assets/icons/symfony.svg",
+            "config/packages/ux_icons.yaml"
+        ]
+    },
     "symfony/ux-leaflet-map": {
         "version": "3.8",
         "recipe": {
@@ -326,6 +339,9 @@
         "files": [
             "config/packages/ux_map.yaml"
         ]
+    },
+    "symfony/ux-toolkit": {
+        "version": "v3.8.0"
     },
     "symfony/ux-turbo": {
         "version": "3.8",
@@ -408,6 +424,9 @@
             "version": "0.14",
             "ref": "b8af60cec7149fd0cde0ec9d89ccb32335c4d9bd"
         }
+    },
+    "tales-from-a-dev/twig-tailwind-extra": {
+        "version": "v1.5.0"
     },
     "twig/extra-bundle": {
         "version": "v3.31.0"

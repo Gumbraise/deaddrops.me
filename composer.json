@@ -43,6 +43,7 @@
         "symfony/string": "8.1.*",
         "symfony/translation": "8.1.*",
         "symfony/twig-bundle": "8.1.*",
+        "symfony/ux-icons": "^3.8",
         "symfony/ux-leaflet-map": "*",
         "symfony/ux-map": "*",
         "symfony/ux-turbo": "^3.8",
@@ -52,8 +53,10 @@
         "symfony/yaml": "8.1.*",
         "symfonycasts/reset-password-bundle": "*",
         "symfonycasts/tailwind-bundle": "*",
+        "tales-from-a-dev/twig-tailwind-extra": "^1.5",
         "twig/cssinliner-extra": "*",
         "twig/extra-bundle": "^2.12|^3.0",
+        "twig/html-extra": "^3.31",
         "twig/inky-extra": "*",
         "twig/twig": "^2.12|^3.0"
     },
@@ -117,6 +120,7 @@
         "symfony/debug-bundle": "8.1.*",
         "symfony/maker-bundle": "^1.0",
         "symfony/stopwatch": "8.1.*",
+        "symfony/ux-toolkit": "^3.8",
         "symfony/web-profiler-bundle": "8.1.*"
     }
 }
