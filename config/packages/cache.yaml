@@ -13,6 +13,10 @@ framework:
             markers.cache:
                 adapter: cache.app
                 tags: true
+            # City search results (see App\Geo\PlaceSearch)
+            places.cache:
+                adapter: cache.app
+                default_lifetime: 604800 # 1 week
 
 when@test:
     framework:

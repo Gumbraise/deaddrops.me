@@ -8,3 +8,8 @@ framework:
                     User-Agent: 'deaddrops.me importer'
                 timeout: 20
                 max_redirects: 2
+            # City search on the map (see App\Geo\PlaceSearch), called by our server only
+            open_meteo_geocoding.client:
+                base_uri: 'https://geocoding-api.open-meteo.com/v1/'
+                timeout: 5
+                max_duration: 8

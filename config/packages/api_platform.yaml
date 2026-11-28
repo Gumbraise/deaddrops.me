@@ -21,3 +21,4 @@ api_platform:
         pagination_maximum_items_per_page: 100
     exception_to_status:
         App\Deaddrop\RateLimitExceededException: 429
+        App\Geo\PlaceSearchUnavailableException: 503
