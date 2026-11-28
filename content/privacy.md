@@ -1,4 +1,4 @@
-*Last updated: November 28, 2026*
+*Last updated: November 29, 2026*
 
 This policy explains what personal data deaddrops.me collects when you use the website, the API or the mobile apps, why, and what control you have over it. We collect as little as we can.
 
@@ -14,6 +14,11 @@ This policy explains what personal data deaddrops.me collects when you use the w
 - The drops you add, the entries you write in logbooks and their pictures. Pictures are re-encoded when you upload them, which removes their metadata, including the GPS position.
 - Your friends and friend requests.
 - Your private messages and the pictures you send in them. They are stored on our servers so they can be delivered to the person you write to, and are only shown to the people in the conversation. They are not end-to-end encrypted.
+
+**Purchases**
+- Your token balance and its history: the packs bought, the monthly tokens of Premium, the drops you unlocked and the tokens you received for yours.
+- Your Premium subscription: where you subscribed, its state and its renewal date.
+- To link purchases to your account, a random identifier is shared with RevenueCat, our purchase provider. We never receive your card or bank details: payments are made with Apple, Google or, on the website, the payment provider of RevenueCat.
 
 **Security**
 - When you log in, the date, your IP address and the type of browser, system and device, so we can warn you by email of each new login.
@@ -32,6 +37,7 @@ This policy explains what personal data deaddrops.me collects when you use the w
 
 - To run your account and the features you use (contract).
 - To keep the service and your account secure, for example the new login emails and rate limits (legitimate interest).
+- To sell tokens and Premium, and to run them (contract), and to keep the records of these sales (legal obligation).
 - To send news, tips and offers, only if you agreed (consent). Untick the box in your settings or use the link in any of these emails to stop them.
 - To send notifications, only if you turned them on (consent). Turn them off in the settings of the app or of your phone.
 - To understand how the website and the app are used and improve them, only if you agreed (consent). Change your mind at any time with "Cookie settings" at the bottom of the website, or in the settings of the app.
@@ -42,6 +48,7 @@ We do not sell your data and we do not use it for advertising.
 
 - **Other members** see your username, your profile photo, the date you joined, the drops you added and the logbook entries you wrote. Your email address is never shown.
 - **Our service providers**, only for what they do for us: our hosting provider, our email provider to deliver emails, and Google (Firebase Cloud Messaging) to deliver notifications to Android phones and, through Apple, to iPhones.
+- **RevenueCat**, which handles purchases and subscriptions for us, and **Apple, Google** or the payment provider of RevenueCat on the website, which take the payments. They receive the random identifier of your account and what you buy.
 - **Google Analytics for Firebase**, only if you agreed to share usage statistics. Google may process this data outside the European Union, under the European Commission's standard contractual clauses.
 - **Apple, Google or Facebook**, if you choose to continue with them: they know you signed in to deaddrops.me.
 - **Map and search providers** (OpenFreeMap, Esri, Open-Meteo): your device loads map tiles from them, so they see your IP address, as any website you visit does.
@@ -50,6 +57,7 @@ We do not sell your data and we do not use it for advertising.
 
 - Your account data is kept while your account exists, and deleted within 30 days after you delete it.
 - Login information is kept for 12 months.
+- Your token history and your purchases are kept while your account exists; the records of the sales are kept as long as accounting law requires (10 years in France).
 - The push token of a device is deleted when you log out of it or turn notifications off, and after 6 months without use.
 - Usage statistics are kept for at most 14 months by Google Analytics.
 - Drops and logbook entries you published can stay on the map after you delete your account, without your name.

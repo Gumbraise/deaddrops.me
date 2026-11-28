@@ -1,10 +1,10 @@
-*Last updated: November 28, 2026*
+*Last updated: November 29, 2026*
 
 These terms apply to the deaddrops.me website, its API and its mobile apps ("the service"). By creating an account, logging in or using the service, you agree to them. If you do not agree, do not use the service.
 
 ## 1. The service
 
-deaddrops.me is a world map of USB dead drops: USB sticks and other storage devices fixed in public space that anyone can plug into to share files offline. The service lets you browse the map, sign the logbook of a drop, add drops, add friends and send private messages.
+deaddrops.me is a world map of USB dead drops: USB sticks and other storage devices fixed in public space that anyone can plug into to share files offline. The service lets you browse the map, sign the logbook of a drop, add drops, add friends, send private messages, unlock paid drops with tokens and subscribe to Premium.
 
 The service only lists drops. We do not install, own, check or maintain any drop, and we do not know what is stored on them.
 
@@ -41,22 +41,32 @@ You keep the rights on what you publish. You give us a worldwide, free, non-excl
 
 Pictures are re-encoded when they are uploaded, which removes their metadata, including their GPS position.
 
-## 6. Emails
+## 6. Tokens, paid drops and Premium
+
+**Tokens.** Tokens are the only currency of the service: they unlock paid drops. You get them by buying a pack, with Premium, or when a member unlocks one of your drops. Tokens have no value in money: they cannot be exchanged for money, withdrawn, sold or given to another account, and they can only be used on deaddrops.me. They do not expire while your account exists, and they are lost when it is deleted.
+
+**Buying tokens and Premium.** Packs and Premium are sold by the App Store or Google Play in the apps, and through our payment provider on the website. The price is shown, taxes included, before you pay. Tokens and Premium start right after the payment: by paying, you ask for this and you lose your 14-day right of withdrawal. If a store refunds a pack, its tokens are taken back, even if your balance becomes negative.
+
+**Premium.** Premium is a subscription that renews every month until you cancel it. You can cancel at any time, in the settings of the store where you subscribed or on the Premium page of the website; it then ends at the end of the paid month. Each paid month gives the number of tokens shown on the Premium page.
+
+**Paid drops.** Premium members can set a price in tokens on the drops they added. A member who unlocks a paid drop pays its price in tokens and keeps access to it for good. The creator gets a share of the price in tokens, shown on the Premium page, while their subscription is active; deaddrops.me keeps the rest, and all of it when the creator is not subscribed. Unlocking a drop gives access to the information shared on deaddrops.me, not to the drop itself: we do not check drops and cannot promise that one works or is still there, so tokens spent are not given back. We may make a drop free or remove it, for example when it breaks these terms.
+
+## 7. Emails
 
 We send you the emails needed to run your account: welcome, password reset, forgotten username, new login and logbook notifications. News, tips and offers are only sent if you ticked the box for them, and you can stop them at any time.
 
-## 7. Availability and liability
+## 8. Availability and liability
 
 The service is provided as it is, without any warranty. Drops can be broken, missing or misplaced on the map, and information can be wrong or out of date. To the extent allowed by law, we are not liable for indirect damage, for damage caused by a drop or its content, or for loss of data.
 
-## 8. Closing your account
+## 9. Closing your account
 
 You can stop using the service at any time and ask us to delete your account. We can close an account that breaks these terms or that has been inactive for a long time.
 
-## 9. Changes
+## 10. Changes
 
 We may update these terms. When the change matters, we will tell you by email or in the app before it applies. If you keep using the service after that, you accept the new terms.
 
-## 10. Contact
+## 11. Contact
 
 Questions about these terms: legal@deaddrops.me.
