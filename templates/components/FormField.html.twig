@@ -1,0 +1,42 @@
+{#
+    Renders a Symfony form field with the shadcn kit components.
+    Usage: <twig:FormField :field="form.email" />
+#}
+{%- props
+    field,
+    description = null,
+    label = null
+-%}
+{%- set vars = field.vars -%}
+{%- set invalid = not vars.valid -%}
+{%- set prefixes = vars.block_prefixes -%}
+{%- set input_attrs = vars.attr|merge({
+    id: vars.id,
+    name: vars.full_name ~ ((vars.multiple ?? false) ? '[]' : ''),
+    required: vars.required,
+    disabled: vars.disabled,
+    'aria-invalid': invalid ? 'true' : false,
+}) -%}
+{%- do field.setRendered -%}
+<twig:Field data-invalid="{{ invalid ? 'true' : 'false' }}" {{ ...attributes }}>
+    <twig:Label for="{{ vars.id }}">{{ label ?? vars.label ?? vars.name|humanize }}</twig:Label>
+    {%- if 'textarea' in prefixes -%}
+        <twig:Textarea {{ ...input_attrs }}>{{ vars.value }}</twig:Textarea>
+    {%- elseif 'choice' in prefixes -%}
+        <twig:NativeSelect class="w-full" {{ ...input_attrs }}>
+            {%- if vars.placeholder is not none -%}
+                <twig:NativeSelect:Option value="">{{ vars.placeholder }}</twig:NativeSelect:Option>
+            {%- endif -%}
+            {%- for choice in vars.choices -%}
+                <twig:NativeSelect:Option value="{{ choice.value }}" selected="{{ choice.value == vars.value }}">{{ choice.label }}</twig:NativeSelect:Option>
+            {%- endfor -%}
+        </twig:NativeSelect>
+    {%- else -%}
+        {%- set type = 'password' in prefixes ? 'password' : ('email' in prefixes ? 'email' : ('file' in prefixes ? 'file' : ('number' in prefixes ? 'text' : 'text'))) -%}
+        <twig:Input type="{{ type }}" value="{{ type in ['password', 'file'] ? false : vars.value }}" {{ ...input_attrs }} />
+    {%- endif -%}
+    {%- if description or vars.help -%}
+        <twig:Field:Description>{{ description ?? vars.help }}</twig:Field:Description>
+    {%- endif -%}
+    <twig:Field:Error :errors="vars.errors" />
+</twig:Field>

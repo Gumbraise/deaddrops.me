@@ -1,0 +1,39 @@
+{% extends 'layout/auth.html.twig' %}
+
+{% block title %}Log in — deaddrops.me{% endblock %}
+{% block card_title %}Welcome back{% endblock %}
+{% block card_description %}Log in to see exact locations, pictures and the history of every drop.{% endblock %}
+
+{% block card_content %}
+    <form method="post" action="{{ path('app_login') }}" class="flex flex-col gap-5" data-turbo="false">
+        {% if error %}
+            <twig:Alert variant="destructive">
+                <twig:ux:icon name="lucide:circle-alert" />
+                <twig:Alert:Description>{{ error.messageKey|trans(error.messageData, 'security') }}</twig:Alert:Description>
+            </twig:Alert>
+        {% endif %}
+
+        <twig:Field>
+            <twig:Label for="email">Email</twig:Label>
+            <twig:Input type="email" id="email" name="email" value="{{ last_username }}" autocomplete="email" required autofocus />
+        </twig:Field>
+        <twig:Field>
+            <div class="flex items-center">
+                <twig:Label for="password">Password</twig:Label>
+                <a href="{{ path('app_forgot_password_request') }}" class="ms-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Forgot your password?</a>
+            </div>
+            <twig:Input type="password" id="password" name="password" autocomplete="current-password" required />
+        </twig:Field>
+        <label class="flex items-center gap-2 text-sm text-muted-foreground">
+            <input type="checkbox" name="_remember_me" class="size-4 rounded border-input accent-foreground"> Keep me logged in
+        </label>
+
+        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+        <twig:Button type="submit" size="lg" class="w-full">Log in</twig:Button>
+    </form>
+{% endblock %}
+
+{% block card_footer %}
+    No account yet? <a href="{{ path('app_register') }}" class="font-medium text-foreground underline underline-offset-4">Create one</a>
+{% endblock %}

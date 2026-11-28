@@ -1,0 +1,34 @@
+framework:
+    rate_limiter:
+        # Account creation, per IP address
+        registration:
+            policy: sliding_window
+            limit: 5
+            interval: '1 hour'
+        # New drops, per user
+        deaddrop_creation:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
+        # Status reports, per user
+        deaddrop_report:
+            policy: sliding_window
+            limit: 30
+            interval: '1 hour'
+        # Anonymous reads of the API, per IP address
+        api_read:
+            policy: token_bucket
+            limit: 120
+            rate: { interval: '1 minute', amount: 120 }
+
+when@test:
+    framework:
+        rate_limiter:
+            registration:
+                policy: no_limit
+            deaddrop_creation:
+                policy: no_limit
+            deaddrop_report:
+                policy: no_limit
+            api_read:
+                policy: no_limit

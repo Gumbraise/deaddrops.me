@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/40 p-6 md:p-10">
+        <div class="flex w-full max-w-sm flex-col gap-6">
+            <div class="flex items-center justify-between">
+                {{ include('layout/_logo.html.twig') }}
+                <twig:Button as="a" href="{{ path('app_home') }}" variant="ghost" size="sm">
+                    <twig:ux:icon name="lucide:map" /> Back to the map
+                </twig:Button>
+            </div>
+            {{ include('layout/_flashes.html.twig') }}
+            <twig:Card>
+                <twig:Card:Header>
+                    <twig:Card:Title class="text-lg">{% block card_title %}{% endblock %}</twig:Card:Title>
+                    <twig:Card:Description>{% block card_description %}{% endblock %}</twig:Card:Description>
+                </twig:Card:Header>
+                <twig:Card:Content>
+                    {% block card_content %}{% endblock %}
+                </twig:Card:Content>
+            </twig:Card>
+            <div class="text-center text-sm text-muted-foreground">
+                {% block card_footer %}{% endblock %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

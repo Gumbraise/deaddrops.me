@@ -1,24 +1,26 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" class="h-full">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
-
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <title>{% block title %}deaddrops.me — offline file sharing in public space{% endblock %}</title>
+        <meta name="description" content="{% block description %}Find USB dead drops near you, an anonymous, offline, peer-to-peer file-sharing network in public space.{% endblock %}">
+        <meta name="color-scheme" content="light dark">
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23111%22/><rect x=%2211%22 y=%226%22 width=%2210%22 height=%2214%22 rx=%221.5%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%222%22/><rect x=%228%22 y=%2219%22 width=%2216%22 height=%228%22 rx=%222%22 fill=%22%23fff%22/></svg>">
+        <script>
+            {# Applied before the first paint to avoid a flash of the wrong theme #}
+            (() => {
+                const stored = localStorage.getItem('theme');
+                const dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.classList.toggle('dark', dark);
+            })();
+        </script>
+        {% block stylesheets %}{% endblock %}
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
-
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
     </head>
-    <body>
+    <body class="{% block body_class %}min-h-full bg-background text-foreground antialiased{% endblock %}">
         {% block body %}{% endblock %}
     </body>
 </html>
