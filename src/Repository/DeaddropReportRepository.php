@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Deaddrop;
 use App\Entity\DeaddropReport;
+use App\Enum\LogType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -34,14 +35,21 @@ class DeaddropReportRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-    public function countFor(Deaddrop $deaddrop): int
+    /**
+     * Counts the entries of a drop, of one type only when given.
+     */
+    public function countFor(Deaddrop $deaddrop, ?LogType $type = null): int
     {
-        return (int) $this->createQueryBuilder('r')
+        $qb = $this->createQueryBuilder('r')
             ->select('COUNT(r.id)')
             ->where('r.deaddrop = :deaddrop')
-            ->setParameter('deaddrop', $deaddrop)
-            ->getQuery()
-            ->getSingleScalarResult();
+            ->setParameter('deaddrop', $deaddrop);
+
+        if (null !== $type) {
+            $qb->andWhere('r.type = :type')->setParameter('type', $type);
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     public function hasAnyFor(Deaddrop $deaddrop): bool

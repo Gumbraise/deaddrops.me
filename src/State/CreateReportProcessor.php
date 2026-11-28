@@ -35,8 +35,8 @@ final readonly class CreateReportProcessor implements ProcessorInterface
         $deaddrop = $this->deaddropRepository->find((int) ($uriVariables['deaddropId'] ?? 0))
             ?? throw new NotFoundHttpException('Drop not found.');
 
-        \assert(null !== $data->status);
+        \assert(null !== $data->type);
 
-        return ReportCollectionProvider::toView($this->manager->report($deaddrop, $data->status, $user, $data->comment));
+        return ReportCollectionProvider::toView($this->manager->log($deaddrop, $data->type, $user, $data->comment));
     }
 }

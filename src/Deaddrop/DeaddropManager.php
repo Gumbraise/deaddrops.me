@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Enum\DeaddropSource;
 use App\Enum\DeaddropStatus;
 use App\Enum\ImageKind;
+use App\Enum\LogType;
 use App\Storage\DeaddropImageStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
@@ -61,7 +62,7 @@ final readonly class DeaddropManager
             }
 
             $this->entityManager->persist($deaddrop);
-            $this->entityManager->persist(new DeaddropReport($deaddrop, DeaddropStatus::Working, $author, 'Drop added.'));
+            $this->entityManager->persist(new DeaddropReport($deaddrop, LogType::Added, $author));
             $this->entityManager->flush();
         } catch (\Throwable $e) {
             foreach ($stored as $filename) {
@@ -75,15 +76,23 @@ final readonly class DeaddropManager
     }
 
     /**
+     * Writes an entry in the logbook of a drop. Every entry but a note updates the status of the drop.
+     *
      * @throws RateLimitExceededException
      */
-    public function report(Deaddrop $deaddrop, DeaddropStatus $status, User $author, ?string $comment = null): DeaddropReport
+    public function log(Deaddrop $deaddrop, LogType $type, User $author, ?string $comment = null): DeaddropReport
     {
+        if (!\in_array($type, LogType::writable(), true)) {
+            throw new \InvalidArgumentException(\sprintf('A visitor cannot write a "%s" entry.', $type->value));
+        }
+
         $this->throttle($this->deaddropReportLimiter, $author);
 
-        $report = new DeaddropReport($deaddrop, $status, $author, $this->nullIfBlank($comment));
-        // The latest report gives the current status of the drop.
-        $deaddrop->setStatus($status, $report->getCreatedAt())->touch();
+        $report = new DeaddropReport($deaddrop, $type, $author, $this->nullIfBlank($comment));
+        if (null !== $status = $type->status()) {
+            // The latest entry that tells the status gives the current status of the drop.
+            $deaddrop->setStatus($status, $report->getCreatedAt())->touch();
+        }
 
         $this->entityManager->persist($report);
         $this->entityManager->flush();

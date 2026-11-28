@@ -9,6 +9,7 @@ use App\Deaddrop\NewDeaddrop;
 use App\Deaddrop\RateLimitExceededException;
 use App\Entity\User;
 use App\Enum\ImageKind;
+use App\Enum\LogType;
 use App\Form\DeaddropType;
 use App\Form\ReportType;
 use App\Map\MapFactory;
@@ -84,11 +85,11 @@ final class DeaddropController extends AbstractController
             /** @var ReportInput $input */
             $input = $form->getData();
             try {
-                $manager->report($deaddrop, $input->status ?? throw new \LogicException(), $user, $input->comment);
+                $manager->log($deaddrop, $input->type ?? throw new \LogicException(), $user, $input->comment);
 
                 return $this->redirectToRoute('app_deaddrop_show', ['id' => $id], Response::HTTP_SEE_OTHER);
             } catch (RateLimitExceededException) {
-                $form->addError(new FormError('You sent many reports in a short time. Please try again later.'));
+                $form->addError(new FormError('You wrote many entries in a short time. Please try again later.'));
             }
         }
 
@@ -141,6 +142,7 @@ final class DeaddropController extends AbstractController
             'members' => $members,
             'reports' => $members ? $this->reportRepository->findLatestFor($deaddrop, 10) : [],
             'report_count' => $members ? $this->reportRepository->countFor($deaddrop) : null,
+            'found_count' => $members ? $this->reportRepository->countFor($deaddrop, LogType::Found) : null,
             'report_form' => $reportForm,
         ], new Response(status: $reportForm?->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
         $response->setVary(['Turbo-Frame', 'Cookie']);

@@ -3,12 +3,13 @@
 namespace App\Entity;
 
 use App\Enum\DeaddropStatus;
+use App\Enum\LogType;
 use App\Repository\DeaddropReportRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * A status report ("I found it, it works" / "it's gone") left on a drop.
+ * An entry of the logbook of a drop: someone found it, could not find it, saw it dead, or left a note.
  */
 #[ORM\Entity(repositoryClass: DeaddropReportRepository::class)]
 #[ORM\Index(name: 'idx_report_deaddrop_created', fields: ['deaddrop', 'createdAt'])]
@@ -27,8 +28,8 @@ class DeaddropReport
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $author;
 
-    #[ORM\Column(length: 20, enumType: DeaddropStatus::class)]
-    private DeaddropStatus $status;
+    #[ORM\Column(length: 20, enumType: LogType::class)]
+    private LogType $type;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $comment;
@@ -36,10 +37,10 @@ class DeaddropReport
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
-    public function __construct(Deaddrop $deaddrop, DeaddropStatus $status, ?User $author = null, ?string $comment = null, ?\DateTimeImmutable $createdAt = null)
+    public function __construct(Deaddrop $deaddrop, LogType $type, ?User $author = null, ?string $comment = null, ?\DateTimeImmutable $createdAt = null)
     {
         $this->deaddrop = $deaddrop;
-        $this->status = $status;
+        $this->type = $type;
         $this->author = $author;
         $this->comment = $comment;
         $this->createdAt = $createdAt ?? new \DateTimeImmutable();
@@ -60,9 +61,17 @@ class DeaddropReport
         return $this->author;
     }
 
-    public function getStatus(): DeaddropStatus
+    public function getType(): LogType
     {
-        return $this->status;
+        return $this->type;
+    }
+
+    /**
+     * The status this entry gave to the drop, null for a note.
+     */
+    public function getStatus(): ?DeaddropStatus
+    {
+        return $this->type->status();
     }
 
     public function getComment(): ?string

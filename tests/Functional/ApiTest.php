@@ -135,7 +135,7 @@ final class ApiTest extends WebTestCase
         $this->postJson('/api/deaddrops', ['name' => 'Nope']);
         self::assertResponseStatusCodeSame(401);
 
-        $this->postJson('/api/deaddrops/'.$deaddrop->getId().'/reports', ['status' => 'dead']);
+        $this->postJson('/api/deaddrops/'.$deaddrop->getId().'/reports', ['type' => 'dead']);
         self::assertResponseStatusCodeSame(401);
 
         $this->getJson('/api/deaddrops/'.$deaddrop->getId().'/reports');
@@ -184,22 +184,41 @@ final class ApiTest extends WebTestCase
         self::assertSame(['countryCode', 'latitude', 'name'], $paths);
     }
 
-    public function testMembersCanReportAStatus(): void
+    public function testMembersCanSignTheLogbook(): void
     {
         $deaddrop = $this->createDeaddrop();
         $this->client->loginUser($this->createUser());
 
-        $report = $this->postJson('/api/deaddrops/'.$deaddrop->getId().'/reports', ['status' => 'dead', 'comment' => 'Wall was repainted.']);
+        $entry = $this->postJson('/api/deaddrops/'.$deaddrop->getId().'/reports', ['type' => 'dead', 'comment' => 'Wall was repainted.']);
 
         self::assertResponseStatusCodeSame(201);
-        self::assertSame('dead', $report['status']);
-        self::assertSame('alice', $report['author']);
+        self::assertSame('dead', $entry['type']);
+        self::assertSame('dead', $entry['status']);
+        self::assertSame('alice', $entry['author']);
 
-        $reports = $this->getJson('/api/deaddrops/'.$deaddrop->getId().'/reports');
-        self::assertCount(1, $reports);
+        $note = $this->postJson('/api/deaddrops/'.$deaddrop->getId().'/reports', ['type' => 'note', 'comment' => 'Hope someone fixes it.']);
+        self::assertResponseStatusCodeSame(201);
+        self::assertNull($note['status']);
+
+        $entries = $this->getJson('/api/deaddrops/'.$deaddrop->getId().'/reports');
+        self::assertSame(['note', 'dead'], array_column($entries, 'type'));
 
         $this->em()->clear();
         self::assertSame(DeaddropStatus::Dead, $this->em()->find(Deaddrop::class, $deaddrop->getId())?->getStatus());
+    }
+
+    public function testLogbookEntriesAreValidated(): void
+    {
+        $deaddrop = $this->createDeaddrop();
+        $this->client->loginUser($this->createUser());
+
+        $data = $this->postJson('/api/deaddrops/'.$deaddrop->getId().'/reports', ['type' => 'note']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(['comment'], array_column($data['violations'], 'propertyPath'));
+
+        $data = $this->postJson('/api/deaddrops/'.$deaddrop->getId().'/reports', ['type' => 'added']);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(['type'], array_column($data['violations'], 'propertyPath'));
     }
 
     public function testCrossSiteWritesAreRefused(): void

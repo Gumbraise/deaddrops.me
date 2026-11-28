@@ -80,32 +80,66 @@
 
             <twig:Separator />
 
-            <section class="flex flex-col gap-3">
-                <h3 class="text-sm font-medium">Been there?</h3>
+            <section class="flex flex-col gap-3" aria-labelledby="logbook-form-title">
+                <h3 id="logbook-form-title" class="text-sm font-medium">Been there? Sign the logbook</h3>
                 {{ form_start(report_form, {attr: {class: 'flex flex-col gap-3', novalidate: 'novalidate'}}) }}
                     {% for error in report_form.vars.errors %}
                         <twig:Alert variant="destructive"><twig:Alert:Description>{{ error.message }}</twig:Alert:Description></twig:Alert>
                     {% endfor %}
-                    <twig:FormField :field="report_form.status" />
-                    <twig:FormField :field="report_form.comment" />
+                    {%- set type_field = report_form.type -%}
+                    <fieldset class="flex flex-col gap-2" {{ type_field.vars.valid ? '' : 'aria-invalid="true"' }}>
+                        <legend class="mb-2 text-sm font-medium">{{ type_field.vars.label }}</legend>
+                        <div class="grid grid-cols-2 gap-2">
+                            {%- for choice in type_field -%}
+                                {%- set log_type = (type_field.vars.choices|filter(c => c.value == choice.vars.value)|first).data -%}
+                                <label class="flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm transition hover:bg-muted has-checked:border-foreground has-checked:bg-muted has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50">
+                                    <input type="radio" class="sr-only" id="{{ choice.vars.id }}" name="{{ choice.vars.full_name }}" value="{{ choice.vars.value }}" {{ choice.vars.checked ? 'checked' }} required>
+                                    <twig:ux:icon name="{{ log_type.icon }}" class="mt-0.5 size-4 shrink-0" />
+                                    <span class="flex flex-col">
+                                        <span class="font-medium">{{ log_type.label }}</span>
+                                        <span class="text-xs text-muted-foreground">{{ log_type.description }}</span>
+                                    </span>
+                                </label>
+                                {%- do choice.setRendered -%}
+                            {%- endfor -%}
+                        </div>
+                        <twig:Field:Error :errors="type_field.vars.errors" />
+                        {%- do type_field.setRendered -%}
+                    </fieldset>
+                    <twig:FormField :field="report_form.comment" description="Optional, except for a note. Do not give away the exact spot." />
                     {{ form_rest(report_form) }}
-                    <twig:Button type="submit" variant="secondary">Report status</twig:Button>
+                    <twig:Button type="submit" variant="secondary"><twig:ux:icon name="lucide:notebook-pen" /> Sign the logbook</twig:Button>
                 {{ form_end(report_form) }}
             </section>
 
-            <section class="flex flex-col gap-3">
-                <h3 class="text-sm font-medium">History <span class="text-muted-foreground">({{ report_count }})</span></h3>
-                {% for report in reports %}
-                    <div class="flex flex-col gap-1 border-s-2 ps-3 text-sm">
-                        <div class="flex items-center gap-2">
-                            {{ ui.status_badge(report.status) }}
-                            <span class="text-xs text-muted-foreground">{{ report.author ? '@' ~ report.author.username : 'Anonymous' }} · {{ report.createdAt|time_ago }}</span>
-                        </div>
-                        {% if report.comment %}<p class="text-muted-foreground">{{ report.comment }}</p>{% endif %}
-                    </div>
+            <section class="flex flex-col gap-3" aria-labelledby="logbook-title">
+                <h3 id="logbook-title" class="text-sm font-medium">
+                    Logbook <span class="text-muted-foreground">· {{ report_count }} {{ report_count == 1 ? 'entry' : 'entries' }}{% if found_count %} · found {{ found_count }} {{ found_count == 1 ? 'time' : 'times' }}{% endif %}</span>
+                </h3>
+                {% if reports is not empty %}
+                    <ol class="flex flex-col gap-4">
+                        {% for report in reports %}
+                            <li class="flex gap-3 text-sm">
+                                <span class="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border {{ report.type.value == 'found' ? 'bg-foreground text-background border-foreground' : 'text-muted-foreground' }}" title="{{ report.type.description }}">
+                                    <twig:ux:icon name="{{ report.type.icon }}" class="size-3.5" />
+                                </span>
+                                <div class="flex min-w-0 flex-col gap-0.5">
+                                    <p>
+                                        <span class="font-medium">{{ report.author ? '@' ~ report.author.username : 'A former member' }}</span>
+                                        <span class="text-muted-foreground">· {{ report.type.label|lower }} ·</span>
+                                        <time class="text-muted-foreground" datetime="{{ report.createdAt|date('c') }}" title="{{ report.createdAt|date('M j, Y H:i') }}">{{ report.createdAt|time_ago }}</time>
+                                    </p>
+                                    {% if report.comment %}<p class="break-words whitespace-pre-line text-muted-foreground">{{ report.comment }}</p>{% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                    {% if report_count > reports|length %}
+                        <p class="text-xs text-muted-foreground">Showing the {{ reports|length }} latest entries.</p>
+                    {% endif %}
                 {% else %}
-                    <p class="text-sm text-muted-foreground">No report yet on deaddrops.me. Be the first to tell if it still works.</p>
-                {% endfor %}
+                    <p class="text-sm text-muted-foreground">Nobody signed the logbook yet. Be the first to tell how it went.</p>
+                {% endif %}
             </section>
         {% else %}
             {{ include('deaddrop/_members_only.html.twig') }}

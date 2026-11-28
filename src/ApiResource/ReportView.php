@@ -8,12 +8,13 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Link;
 use ApiPlatform\Metadata\Post;
 use App\Enum\DeaddropStatus;
+use App\Enum\LogType;
 use App\Security\DeaddropVoter;
 use App\State\CreateReportProcessor;
 use App\State\ReportCollectionProvider;
 
 /**
- * A status report on a drop ("it works", "it's gone"...). Members only.
+ * An entry of the logbook of a drop: found it, couldn't find it, it's dead, or a note. Members only.
  */
 #[ApiResource(
     shortName: 'Report',
@@ -24,7 +25,7 @@ use App\State\ReportCollectionProvider;
             requirements: ['deaddropId' => '\d+'],
             paginationEnabled: false,
             security: 'is_granted("'.DeaddropVoter::VIEW_DETAILS.'")',
-            securityMessage: 'You must be logged in to see the reports.',
+            securityMessage: 'You must be logged in to read the logbook.',
             provider: ReportCollectionProvider::class,
         ),
         new Post(
@@ -32,7 +33,7 @@ use App\State\ReportCollectionProvider;
             uriVariables: ['deaddropId' => new Link(fromClass: DeaddropView::class)],
             requirements: ['deaddropId' => '\d+'],
             security: 'is_granted("'.DeaddropVoter::REPORT.'")',
-            securityMessage: 'You must be logged in to report the status of a drop.',
+            securityMessage: 'You must be logged in to write in the logbook.',
             input: ReportInput::class,
             read: false,
             processor: CreateReportProcessor::class,
@@ -44,7 +45,9 @@ final readonly class ReportView
     public function __construct(
         #[ApiProperty(identifier: true)]
         public int $id,
-        public DeaddropStatus $status,
+        public LogType $type,
+        #[ApiProperty(description: 'The status this entry gave to the drop, null for a note.')]
+        public ?DeaddropStatus $status,
         public ?string $comment,
         public ?string $author,
         public \DateTimeImmutable $createdAt,

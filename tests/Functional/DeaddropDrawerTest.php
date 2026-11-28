@@ -69,7 +69,7 @@ final class DeaddropDrawerTest extends WebTestCase
         self::assertSelectorTextNotContains('turbo-frame#drawer', 'Third stone');
     }
 
-    public function testMembersSeeEverythingAndCanReport(): void
+    public function testMembersSeeEverythingAndCanSignTheLogbook(): void
     {
         $client = static::createClient();
         $deaddrop = $this->createDeaddrop();
@@ -78,9 +78,10 @@ final class DeaddropDrawerTest extends WebTestCase
         $crawler = $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
         self::assertSelectorTextContains('turbo-frame#drawer', 'Secret street 1, Paris');
         self::assertSelectorTextContains('turbo-frame#drawer', 'Third stone from the left.');
+        self::assertSelectorTextContains('turbo-frame#drawer', 'Nobody signed the logbook yet');
 
-        $form = $crawler->selectButton('Report status')->form([
-            'report[status]' => 'dead',
+        $form = $crawler->selectButton('Sign the logbook')->form([
+            'report[type]' => 'dead',
             'report[comment]' => 'Gone.',
         ]);
         $client->submit($form, serverParameters: self::FRAME);
@@ -90,7 +91,51 @@ final class DeaddropDrawerTest extends WebTestCase
         self::assertSame(DeaddropStatus::Dead, $this->em()->find(Deaddrop::class, $deaddrop->getId())?->getStatus());
 
         $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
-        self::assertSelectorTextContains('turbo-frame#drawer', 'Gone.');
+        self::assertSelectorTextContains('turbo-frame#drawer ol', '@alice');
+        self::assertSelectorTextContains('turbo-frame#drawer ol', "it's dead");
+        self::assertSelectorTextContains('turbo-frame#drawer ol', 'Gone.');
+    }
+
+    public function testANoteKeepsTheStatusAndFindsAreCounted(): void
+    {
+        $client = static::createClient();
+        $deaddrop = $this->createDeaddrop();
+        $client->loginUser($this->createUser());
+
+        $crawler = $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
+        $client->submit($crawler->selectButton('Sign the logbook')->form(['report[type]' => 'found']), serverParameters: self::FRAME);
+        self::assertResponseRedirects();
+
+        $crawler = $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
+        $client->submit($crawler->selectButton('Sign the logbook')->form([
+            'report[type]' => 'note',
+            'report[comment]' => 'Took the hint file, left a poem.',
+        ]), serverParameters: self::FRAME);
+        self::assertResponseRedirects();
+
+        $this->em()->clear();
+        self::assertSame(DeaddropStatus::Working, $this->em()->find(Deaddrop::class, $deaddrop->getId())?->getStatus());
+
+        $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
+        self::assertSelectorTextContains('#logbook-title', '2 entries');
+        self::assertSelectorTextContains('#logbook-title', 'found 1 time');
+        self::assertSelectorTextContains('turbo-frame#drawer ol li:first-child', 'Took the hint file, left a poem.');
+    }
+
+    public function testANoteNeedsAMessage(): void
+    {
+        $client = static::createClient();
+        $deaddrop = $this->createDeaddrop();
+        $client->loginUser($this->createUser());
+
+        $crawler = $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
+        $client->submit($crawler->selectButton('Sign the logbook')->form([
+            'report[type]' => 'note',
+            'report[comment]' => '   ',
+        ]), serverParameters: self::FRAME);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('turbo-frame#drawer', 'Write a message for your note.');
     }
 
     public function testAnonymousVisitorsAreInvitedToLogInToAddADrop(): void

@@ -41,6 +41,7 @@ final readonly class ReportCollectionProvider implements ProviderInterface
     {
         return new ReportView(
             id: (int) $report->getId(),
+            type: $report->getType(),
             status: $report->getStatus(),
             comment: $report->getComment(),
             author: $report->getAuthor()?->getUsername(),
