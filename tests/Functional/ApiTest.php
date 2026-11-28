@@ -1,0 +1,201 @@
+<?php
+
+namespace App\Tests\Functional;
+
+use App\Entity\Deaddrop;
+use App\Enum\DeaddropStatus;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+final class ApiTest extends WebTestCase
+{
+    use FixturesTrait;
+
+    private KernelBrowser $client;
+
+    protected function setUp(): void
+    {
+        $this->client = static::createClient();
+    }
+
+    public function testAnonymousVisitorsGetApproximateMarkers(): void
+    {
+        $deaddrop = $this->createDeaddrop(48.856613, 2.352222);
+        $this->createDeaddrop(-33.86, 151.2, 'Far away');
+
+        $markers = $this->getJson('/api/markers?bbox=2,48,3,49');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame([['id' => $deaddrop->getId(), 'latitude' => 48.86, 'longitude' => 2.35, 'status' => 'working', 'precise' => false]], $markers);
+    }
+
+    public function testMembersGetExactMarkers(): void
+    {
+        $this->createDeaddrop(48.856613, 2.352222);
+        $this->client->loginUser($this->createUser());
+
+        $markers = $this->getJson('/api/markers?bbox=2,48,3,49');
+
+        self::assertSame(48.856613, $markers[0]['latitude']);
+        self::assertTrue($markers[0]['precise']);
+    }
+
+    public function testMarkersAcrossTheAntimeridian(): void
+    {
+        $east = $this->createDeaddrop(0, 179.5, 'East');
+        $west = $this->createDeaddrop(0, -179.5, 'West');
+        $this->createDeaddrop(0, 0, 'Middle');
+
+        $ids = array_column($this->getJson('/api/markers?bbox=179,-1,181,1'), 'id');
+
+        sort($ids);
+        self::assertSame([$east->getId(), $west->getId()], $ids);
+    }
+
+    public function testMarkersRequireAValidBoundingBox(): void
+    {
+        $this->getJson('/api/markers');
+        self::assertResponseStatusCodeSame(422);
+
+        $this->getJson('/api/markers?bbox=1,2,3');
+        self::assertResponseStatusCodeSame(422);
+    }
+
+    public function testDeaddropHidesMembersOnlyFields(): void
+    {
+        $deaddrop = $this->createDeaddrop();
+
+        $data = $this->getJson('/api/deaddrops/'.$deaddrop->getId());
+
+        self::assertSame('Pont Neuf', $data['name']);
+        self::assertSame(48.86, $data['latitude']);
+        self::assertArrayNotHasKey('address', $data);
+        self::assertArrayNotHasKey('about', $data);
+        self::assertArrayNotHasKey('images', $data);
+
+        $this->client->loginUser($this->createUser());
+        $data = $this->getJson('/api/deaddrops/'.$deaddrop->getId());
+
+        self::assertSame('Secret street 1, Paris', $data['address']);
+        self::assertSame('Third stone from the left.', $data['about']);
+        self::assertSame(48.856613, $data['latitude']);
+    }
+
+    public function testAnonymousVisitorsCannotWrite(): void
+    {
+        $deaddrop = $this->createDeaddrop();
+
+        $this->postJson('/api/deaddrops', ['name' => 'Nope']);
+        self::assertResponseStatusCodeSame(401);
+
+        $this->postJson('/api/deaddrops/'.$deaddrop->getId().'/reports', ['status' => 'dead']);
+        self::assertResponseStatusCodeSame(401);
+
+        $this->getJson('/api/deaddrops/'.$deaddrop->getId().'/reports');
+        self::assertResponseStatusCodeSame(401);
+
+        $this->getJson('/api/me');
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    public function testMembersCanAddADrop(): void
+    {
+        $user = $this->createUser();
+        $this->client->loginUser($user);
+
+        $data = $this->postJson('/api/deaddrops', [
+            'name' => 'Canal wall',
+            'type' => 'usb',
+            'sizeMb' => 8192,
+            'latitude' => 45.75,
+            'longitude' => 4.85,
+            'countryCode' => 'FR',
+            'about' => 'Near the bench.',
+        ]);
+
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame('Canal wall', $data['name']);
+        self::assertSame('local', $data['source']);
+        self::assertSame('alice', $data['author']);
+        self::assertSame('working', $data['status']);
+
+        $deaddrop = $this->em()->find(Deaddrop::class, $data['id']);
+        self::assertNotNull($deaddrop);
+        self::assertNull($deaddrop->getExternalId());
+    }
+
+    public function testAddingADropIsValidated(): void
+    {
+        $this->client->loginUser($this->createUser());
+
+        $data = $this->postJson('/api/deaddrops', ['name' => '', 'type' => 'usb', 'latitude' => 120, 'longitude' => 4.85, 'countryCode' => 'XX']);
+
+        self::assertResponseStatusCodeSame(422);
+        $paths = array_column($data['violations'], 'propertyPath');
+        sort($paths);
+        self::assertSame(['countryCode', 'latitude', 'name'], $paths);
+    }
+
+    public function testMembersCanReportAStatus(): void
+    {
+        $deaddrop = $this->createDeaddrop();
+        $this->client->loginUser($this->createUser());
+
+        $report = $this->postJson('/api/deaddrops/'.$deaddrop->getId().'/reports', ['status' => 'dead', 'comment' => 'Wall was repainted.']);
+
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame('dead', $report['status']);
+        self::assertSame('alice', $report['author']);
+
+        $reports = $this->getJson('/api/deaddrops/'.$deaddrop->getId().'/reports');
+        self::assertCount(1, $reports);
+
+        $this->em()->clear();
+        self::assertSame(DeaddropStatus::Dead, $this->em()->find(Deaddrop::class, $deaddrop->getId())?->getStatus());
+    }
+
+    public function testCrossSiteWritesAreRefused(): void
+    {
+        $this->client->loginUser($this->createUser());
+
+        $this->postJson('/api/deaddrops', ['name' => 'CSRF'], ['HTTP_SEC_FETCH_SITE' => 'cross-site']);
+        self::assertResponseStatusCodeSame(403);
+
+        $this->postJson('/api/deaddrops', ['name' => 'CSRF'], ['HTTP_ORIGIN' => 'https://evil.example']);
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testMe(): void
+    {
+        $this->client->loginUser($this->createUser());
+
+        $me = $this->getJson('/api/me');
+
+        self::assertSame('alice', $me['username']);
+        self::assertArrayNotHasKey('password', $me);
+        self::assertArrayNotHasKey('roles', $me);
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private function getJson(string $uri): array
+    {
+        $this->client->request('GET', $uri, server: ['HTTP_ACCEPT' => 'application/json']);
+
+        return json_decode((string) $this->client->getResponse()->getContent(), true) ?? [];
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @param array<string, string> $server
+     *
+     * @return array<mixed>
+     */
+    private function postJson(string $uri, array $payload, array $server = []): array
+    {
+        $this->client->request('POST', $uri, server: $server + ['HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'application/json'], content: json_encode($payload, \JSON_THROW_ON_ERROR));
+
+        return json_decode((string) $this->client->getResponse()->getContent(), true) ?? [];
+    }
+}
