@@ -2,3 +2,8 @@
 webhook:
     signature_format: standard
     no_private_network: true
+    routing:
+        # Purchases and subscriptions, in the apps and on the website: /webhook/revenuecat
+        revenuecat:
+            service: App\Billing\RevenueCat\RevenueCatRequestParser
+            secret: '%env(REVENUECAT_WEBHOOK_SECRET)%'

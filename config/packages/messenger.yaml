@@ -25,6 +25,8 @@ framework:
             Symfony\Component\Mercure\Update: async
             # Push notifications for the mobile app, sent by the worker
             App\Push\SendPushNotification: async
+            # Webhooks (RevenueCat): answered at once, applied by the worker, retried if they fail
+            Symfony\Component\RemoteEvent\Messenger\ConsumeRemoteEventMessage: async
 
             # Route your messages to the transports
             # 'App\Message\YourMessage': async
