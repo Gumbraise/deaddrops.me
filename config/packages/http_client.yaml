@@ -1,0 +1,10 @@
+framework:
+    http_client:
+        scoped_clients:
+            # Read-only access to the public deaddrops.com database (see app:deaddrops:import)
+            deaddrops_com.client:
+                base_uri: 'https://deaddrops.com/db/'
+                headers:
+                    User-Agent: 'deaddrops.me importer'
+                timeout: 20
+                max_redirects: 2

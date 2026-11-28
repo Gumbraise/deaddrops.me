@@ -7,6 +7,9 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # Pictures of drops are private (logged-in users only), so they live outside public/
+    app.image_storage_dir: '%env(default:app.default_image_storage_dir:IMAGE_STORAGE_DIR)%'
+    app.default_image_storage_dir: '%kernel.project_dir%/var/storage/%kernel.environment%/deaddrops'
 
 services:
     # default configuration for services in *this* file
