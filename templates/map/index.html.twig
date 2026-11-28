@@ -34,7 +34,16 @@
     >
         {{ ux_map(map, {class: 'absolute inset-0 z-0 bg-background', 'data-deaddrop-map-target': 'map', 'aria-label': 'Map of dead drops'}) }}
 
-        <header class="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-2 p-3 sm:gap-3 sm:p-4 md:flex-nowrap">
+        {#
+            The city search is a bar in the middle of the header from "md" up. Below, it is an icon next to the theme
+            toggle that opens the field over the header.
+        #}
+        <header
+            class="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-3 sm:gap-3 sm:p-4"
+            data-controller="place-search"
+            data-place-search-url-value="{{ path('_api_/places_get_collection') }}"
+            data-action="keydown->place-search#keydown click@window->place-search#clickOutside place-search:select->deaddrop-map#goToPlace"
+        >
             <div class="pointer-events-auto flex min-w-0 items-center gap-3 rounded-xl border bg-background/90 px-2.5 py-2 shadow-sm backdrop-blur sm:px-3">
                 {{ include('layout/_logo.html.twig', {compact: true}) }}
                 <span class="hidden h-4 w-px bg-border sm:block"></span>
@@ -42,15 +51,13 @@
             </div>
 
             <div
-                class="pointer-events-auto relative order-last w-full md:order-none md:max-w-sm md:flex-1"
-                data-controller="place-search"
-                data-place-search-url-value="{{ path('_api_/places_get_collection') }}"
-                data-action="keydown->place-search#keydown click@window->place-search#clickOutside place-search:select->deaddrop-map#goToPlace"
+                class="pointer-events-auto relative md:max-w-sm md:flex-1 max-md:absolute max-md:inset-x-3 max-md:top-3 max-md:z-30 max-md:hidden max-md:data-open:block sm:max-md:inset-x-4 sm:max-md:top-4"
+                data-place-search-target="box"
             >
                 <twig:ux:icon name="lucide:search" class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-foreground" />
                 <twig:Input
                     type="search"
-                    class="h-10 rounded-xl bg-background/90 ps-9 shadow-sm backdrop-blur dark:bg-background/90"
+                    class="h-10 rounded-xl bg-background/90 ps-9 shadow-sm backdrop-blur max-md:bg-background max-md:pe-10 dark:bg-background/90 max-md:dark:bg-background max-md:[&::-webkit-search-cancel-button]:appearance-none"
                     placeholder="Search a city…"
                     aria-label="Search a city"
                     autocomplete="off"
@@ -62,10 +69,16 @@
                     data-place-search-target="input"
                     data-action="input->place-search#search focus->place-search#open"
                 />
+                <twig:Button variant="ghost" size="icon-sm" class="absolute top-1.5 right-1.5 md:hidden" data-action="place-search#collapse" aria-label="Close the search">
+                    <twig:ux:icon name="lucide:x" />
+                </twig:Button>
                 <ul id="place-results" role="listbox" hidden data-place-search-target="results" class="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg"></ul>
             </div>
 
             <nav class="pointer-events-auto flex shrink-0 items-center gap-1 rounded-xl border bg-background/90 p-1 shadow-sm backdrop-blur sm:gap-2">
+                <twig:Button variant="ghost" size="icon" class="md:hidden" data-action="place-search#expand" aria-label="Search a city" title="Search a city">
+                    <twig:ux:icon name="lucide:search" />
+                </twig:Button>
                 <twig:Button variant="ghost" size="icon" data-controller="theme" data-action="theme#toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
                     <twig:ux:icon name="lucide:moon" class="dark:hidden" />
                     <twig:ux:icon name="lucide:sun" class="hidden dark:block" />

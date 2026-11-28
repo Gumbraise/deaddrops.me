@@ -3,9 +3,11 @@ import { Controller } from '@hotwired/stimulus';
 /*
  * City search on the map. Suggestions come from /api/places as you type; picking one dispatches
  * "place-search:select" with the place (latitude, longitude, zoom), which the map flies to.
+ *
+ * On small screens the search box is hidden behind an icon: expand() shows it over the header, collapse() hides it.
  */
 export default class extends Controller {
-    static targets = ['input', 'results'];
+    static targets = ['box', 'input', 'results'];
 
     static values = {
         url: String,
@@ -109,7 +111,7 @@ export default class extends Controller {
     }
 
     keydown(event) {
-        if (this.resultsTarget.hidden && event.key !== 'ArrowDown') {
+        if (this.resultsTarget.hidden && event.key !== 'ArrowDown' && event.key !== 'Escape') {
             return;
         }
         switch (event.key) {
@@ -129,7 +131,7 @@ export default class extends Controller {
                 }
                 break;
             case 'Escape':
-                this.close();
+                this.collapse();
                 this.inputTarget.blur();
                 break;
         }
@@ -155,7 +157,19 @@ export default class extends Controller {
         this.inputTarget.value = place.name;
         this.close();
         this.inputTarget.blur();
+        this.collapse();
         this.dispatch('select', { detail: place });
+    }
+
+    expand() {
+        this.boxTarget.dataset.open = '';
+        this.inputTarget.focus();
+        this.inputTarget.select();
+    }
+
+    collapse() {
+        delete this.boxTarget.dataset.open;
+        this.close();
     }
 
     open() {
@@ -172,9 +186,10 @@ export default class extends Controller {
     }
 
     clickOutside(event) {
-        if (!this.element.contains(event.target)) {
-            this.close();
+        if (this.boxTarget.contains(event.target) || event.target.closest?.('[data-action~="place-search#expand"]')) {
+            return;
         }
+        this.collapse();
     }
 
     flag(countryCode) {
