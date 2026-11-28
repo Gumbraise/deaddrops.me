@@ -33,8 +33,8 @@ final readonly class Realtime
             self::topic($user),
             // Same JSON as the API: dates as ISO 8601 strings
             $this->serializer->serialize(['type' => $type] + $data, 'json'),
+            // One SSE event name for all: the app reads "type" in the JSON
             private: true,
-            type: $type,
         ));
     }
 }
