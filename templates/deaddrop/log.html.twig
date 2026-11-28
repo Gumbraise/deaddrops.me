@@ -1,0 +1,54 @@
+{# Replaces the content of the drop drawer. The drop id stays in the content so the map keeps its dot highlighted. #}
+<turbo-frame id="drawer" data-deaddrop-map-target="frame" class="flex min-h-0 flex-1 flex-col">
+    <header data-slot="sheet-header"
+        data-deaddrop-panel="{{ deaddrop.id }}"
+        data-deaddrop-url="{{ path('app_deaddrop_log', {id: deaddrop.id}) }}"
+        data-deaddrop-title="Sign the logbook — {{ deaddrop.name }} — deaddrops.me"
+        class="flex items-start gap-2 border-b p-4 pe-12">
+        <twig:Button as="a" variant="ghost" size="icon-sm" class="-ms-1.5 shrink-0" href="{{ path('app_deaddrop_show', {id: deaddrop.id}) }}" aria-label="Back to the drop">
+            <twig:ux:icon name="lucide:arrow-left" />
+        </twig:Button>
+        <div class="flex min-w-0 flex-col gap-0.5">
+            <h1 id="sheet-deaddrop-title" class="text-lg leading-snug font-medium text-foreground">Sign the logbook</h1>
+            <p id="sheet-deaddrop-description" class="truncate text-sm text-muted-foreground">{{ deaddrop.name }}</p>
+        </div>
+    </header>
+
+    {{ form_start(form, {attr: {class: 'flex min-h-0 flex-1 flex-col', novalidate: 'novalidate'}}) }}
+        <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4">
+            {% for error in form.vars.errors %}
+                <twig:Alert variant="destructive"><twig:ux:icon name="lucide:circle-alert" /><twig:Alert:Description>{{ error.message }}</twig:Alert:Description></twig:Alert>
+            {% endfor %}
+
+            {%- set type_field = form.type -%}
+            <fieldset class="flex flex-col gap-2" data-invalid="{{ type_field.vars.valid ? 'false' : 'true' }}">
+                <legend class="mb-2 text-sm font-medium">{{ type_field.vars.label }}</legend>
+                <div class="grid grid-cols-2 gap-2">
+                    {%- for choice in type_field -%}
+                        {%- set log_type = (type_field.vars.choices|filter(c => c.value == choice.vars.value)|first).data -%}
+                        <label class="flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm transition hover:bg-muted has-checked:border-foreground has-checked:bg-muted has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50">
+                            <input type="radio" class="sr-only" id="{{ choice.vars.id }}" name="{{ choice.vars.full_name }}" value="{{ choice.vars.value }}" {{ choice.vars.checked ? 'checked' }} required>
+                            <twig:ux:icon name="{{ log_type.icon }}" class="mt-0.5 size-4 shrink-0" />
+                            <span class="flex flex-col">
+                                <span class="font-medium">{{ log_type.label }}</span>
+                                <span class="text-xs text-muted-foreground">{{ log_type.description }}</span>
+                            </span>
+                        </label>
+                        {%- do choice.setRendered -%}
+                    {%- endfor -%}
+                </div>
+                <twig:Field:Error :errors="type_field.vars.errors" />
+                {%- do type_field.setRendered -%}
+            </fieldset>
+
+            <twig:FormField :field="form.visitedOn" />
+            <twig:FormField :field="form.comment" description="Optional, except for a note. Do not give away the exact spot." />
+            <twig:FormField :field="form.photo" />
+            {{ form_rest(form) }}
+        </div>
+        <footer class="mt-auto grid grid-cols-2 gap-2 border-t p-4">
+            <twig:Button as="a" variant="outline" size="lg" href="{{ path('app_deaddrop_show', {id: deaddrop.id}) }}">Cancel</twig:Button>
+            <twig:Button type="submit" size="lg"><twig:ux:icon name="lucide:send" /> Post</twig:Button>
+        </footer>
+    {{ form_end(form) }}
+</turbo-frame>

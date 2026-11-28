@@ -52,8 +52,8 @@
                     href="https://www.openstreetmap.org/directions?route=%3B{{ deaddrop.latitude }}%2C{{ deaddrop.longitude }}#map=17/{{ deaddrop.latitude }}/{{ deaddrop.longitude }}">
                     <twig:ux:icon name="lucide:navigation" /> Directions
                 </twig:Button>
-                <twig:Button variant="outline" data-action="deaddrop-map#copyPosition" data-position="{{ deaddrop.latitude }}, {{ deaddrop.longitude }}">
-                    <twig:ux:icon name="lucide:copy" /> Copy position
+                <twig:Button as="a" href="{{ path('app_deaddrop_log', {id: deaddrop.id}) }}">
+                    <twig:ux:icon name="lucide:notebook-pen" /> Log
                 </twig:Button>
             </div>
 
@@ -80,38 +80,6 @@
 
             <twig:Separator />
 
-            <section class="flex flex-col gap-3" aria-labelledby="logbook-form-title">
-                <h3 id="logbook-form-title" class="text-sm font-medium">Been there? Sign the logbook</h3>
-                {{ form_start(report_form, {attr: {class: 'flex flex-col gap-3', novalidate: 'novalidate'}}) }}
-                    {% for error in report_form.vars.errors %}
-                        <twig:Alert variant="destructive"><twig:Alert:Description>{{ error.message }}</twig:Alert:Description></twig:Alert>
-                    {% endfor %}
-                    {%- set type_field = report_form.type -%}
-                    <fieldset class="flex flex-col gap-2" {{ type_field.vars.valid ? '' : 'aria-invalid="true"' }}>
-                        <legend class="mb-2 text-sm font-medium">{{ type_field.vars.label }}</legend>
-                        <div class="grid grid-cols-2 gap-2">
-                            {%- for choice in type_field -%}
-                                {%- set log_type = (type_field.vars.choices|filter(c => c.value == choice.vars.value)|first).data -%}
-                                <label class="flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-sm transition hover:bg-muted has-checked:border-foreground has-checked:bg-muted has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50">
-                                    <input type="radio" class="sr-only" id="{{ choice.vars.id }}" name="{{ choice.vars.full_name }}" value="{{ choice.vars.value }}" {{ choice.vars.checked ? 'checked' }} required>
-                                    <twig:ux:icon name="{{ log_type.icon }}" class="mt-0.5 size-4 shrink-0" />
-                                    <span class="flex flex-col">
-                                        <span class="font-medium">{{ log_type.label }}</span>
-                                        <span class="text-xs text-muted-foreground">{{ log_type.description }}</span>
-                                    </span>
-                                </label>
-                                {%- do choice.setRendered -%}
-                            {%- endfor -%}
-                        </div>
-                        <twig:Field:Error :errors="type_field.vars.errors" />
-                        {%- do type_field.setRendered -%}
-                    </fieldset>
-                    <twig:FormField :field="report_form.comment" description="Optional, except for a note. Do not give away the exact spot." />
-                    {{ form_rest(report_form) }}
-                    <twig:Button type="submit" variant="secondary"><twig:ux:icon name="lucide:notebook-pen" /> Sign the logbook</twig:Button>
-                {{ form_end(report_form) }}
-            </section>
-
             <section class="flex flex-col gap-3" aria-labelledby="logbook-title">
                 <h3 id="logbook-title" class="text-sm font-medium">
                     Logbook <span class="text-muted-foreground">· {{ report_count }} {{ report_count == 1 ? 'entry' : 'entries' }}{% if found_count %} · found {{ found_count }} {{ found_count == 1 ? 'time' : 'times' }}{% endif %}</span>
@@ -127,9 +95,17 @@
                                     <p>
                                         <span class="font-medium">{{ report.author ? '@' ~ report.author.username : 'A former member' }}</span>
                                         <span class="text-muted-foreground">· {{ report.type.label|lower }} ·</span>
-                                        <time class="text-muted-foreground" datetime="{{ report.createdAt|date('c') }}" title="{{ report.createdAt|date('M j, Y H:i') }}">{{ report.createdAt|time_ago }}</time>
+                                        {%- set visited_today = report.visitedOn|date('Y-m-d') == report.createdAt|date('Y-m-d') -%}
+                                        <time class="text-muted-foreground" datetime="{{ visited_today ? report.createdAt|date('c') : report.visitedOn|date('Y-m-d') }}" title="Written {{ report.createdAt|date('M j, Y H:i') }}">
+                                            {{- visited_today ? report.createdAt|time_ago : report.visitedOn|date('M j, Y') -}}
+                                        </time>
                                     </p>
                                     {% if report.comment %}<p class="break-words whitespace-pre-line text-muted-foreground">{{ report.comment }}</p>{% endif %}
+                                    {% if report.photo %}
+                                        <a href="{{ path('app_deaddrop_image', {filename: report.photo}) }}" target="_blank" class="group mt-1.5 block w-32 overflow-hidden rounded-lg bg-muted" data-turbo="false">
+                                            <img src="{{ path('app_deaddrop_image', {filename: report.photo}) }}" alt="Photo by {{ report.author ? '@' ~ report.author.username : 'a former member' }}" loading="lazy" class="aspect-[4/3] size-full object-cover transition group-hover:scale-105">
+                                        </a>
+                                    {% endif %}
                                 </div>
                             </li>
                         {% endfor %}
@@ -138,7 +114,7 @@
                         <p class="text-xs text-muted-foreground">Showing the {{ reports|length }} latest entries.</p>
                     {% endif %}
                 {% else %}
-                    <p class="text-sm text-muted-foreground">Nobody signed the logbook yet. Be the first to tell how it went.</p>
+                    <p class="text-sm text-muted-foreground">Nobody signed the logbook yet. Been there? <a class="font-medium text-foreground underline underline-offset-4" href="{{ path('app_deaddrop_log', {id: deaddrop.id}) }}">Be the first to log it</a>.</p>
                 {% endif %}
             </section>
         {% else %}

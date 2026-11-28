@@ -570,7 +570,8 @@ export default class extends Controller {
 
     popState() {
         const path = window.location.pathname;
-        const match = path.match(/^\/d\/(\d+)$/);
+        // A drop, or the logbook form of a drop
+        const match = path.match(/^\/d\/(\d+)(?:\/log)?$/);
         if (match) {
             this.setSelected(Number(match[1]));
             this.openDrawer(path, { push: false });
@@ -601,23 +602,17 @@ export default class extends Controller {
         }
 
         if (id) {
-            const url = `${this.showUrlValue}${id}`;
+            // The logbook form gives its own URL; going there adds a history entry so "back" returns to the drop.
+            const url = frame.querySelector('[data-deaddrop-url]')?.dataset.deaddropUrl || `${this.showUrlValue}${id}`;
             if (window.location.pathname !== url) {
-                window.history.replaceState({ drawer: url }, '', url);
+                const entering = url.endsWith('/log');
+                window.history[entering ? 'pushState' : 'replaceState']({ drawer: url }, '', url);
             }
+            frame.querySelector('.overflow-y-auto')?.scrollTo(0, 0);
             this.setSelected(id);
             // A drop was added or its status changed: refresh the dots.
             this.fetchMarkers();
         }
-    }
-
-    async copyPosition(event) {
-        const button = event.currentTarget;
-        await navigator.clipboard?.writeText(button.dataset.position);
-        const label = button.lastChild;
-        const original = label.textContent;
-        label.textContent = ' Copied';
-        setTimeout(() => (label.textContent = original), 1500);
     }
 
     // --- Adding a drop -----------------------------------------------------

@@ -7,6 +7,7 @@ use App\Enum\DeaddropSource;
 use App\Enum\DeaddropStatus;
 use App\Repository\DeaddropRepository;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final class DeaddropDrawerTest extends WebTestCase
@@ -80,20 +81,51 @@ final class DeaddropDrawerTest extends WebTestCase
         self::assertSelectorTextContains('turbo-frame#drawer', 'Third stone from the left.');
         self::assertSelectorTextContains('turbo-frame#drawer', 'Nobody signed the logbook yet');
 
-        $form = $crawler->selectButton('Sign the logbook')->form([
+        // The "Log" button replaces the content of the drawer with the form
+        $crawler = $client->click($crawler->selectLink('Log')->link(), serverParameters: self::FRAME);
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('turbo-frame#drawer h1', 'Sign the logbook');
+        self::assertSelectorExists('turbo-frame#drawer [data-deaddrop-panel="'.$deaddrop->getId().'"]');
+        self::assertInputValueSame('report[visitedOn]', new \DateTimeImmutable('today')->format('Y-m-d'));
+
+        $picture = tempnam(sys_get_temp_dir(), 'log').'.png';
+        imagepng(imagecreatetruecolor(40, 30), $picture);
+        $form = $crawler->selectButton('Post')->form([
             'report[type]' => 'dead',
             'report[comment]' => 'Gone.',
         ]);
+        $form['report[photo]']->upload($picture);
         $client->submit($form, serverParameters: self::FRAME);
         self::assertResponseRedirects('/d/'.$deaddrop->getId(), 303);
 
         $this->em()->clear();
         self::assertSame(DeaddropStatus::Dead, $this->em()->find(Deaddrop::class, $deaddrop->getId())?->getStatus());
 
-        $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
+        $crawler = $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
         self::assertSelectorTextContains('turbo-frame#drawer ol', '@alice');
         self::assertSelectorTextContains('turbo-frame#drawer ol', "it's dead");
         self::assertSelectorTextContains('turbo-frame#drawer ol', 'Gone.');
+
+        $photo = (string) $crawler->filter('turbo-frame#drawer ol img')->attr('src');
+        $client->request('GET', $photo);
+        self::assertResponseHeaderSame('Content-Type', 'image/webp');
+    }
+
+    public function testAnOlderVisitDoesNotOverrideANewerStatus(): void
+    {
+        $client = static::createClient();
+        $deaddrop = $this->createDeaddrop();
+        $client->loginUser($this->createUser());
+
+        $this->signLogbook($client, $deaddrop, ['report[type]' => 'dead']);
+        $this->signLogbook($client, $deaddrop, ['report[type]' => 'found', 'report[visitedOn]' => '2024-05-01']);
+
+        $this->em()->clear();
+        self::assertSame(DeaddropStatus::Dead, $this->em()->find(Deaddrop::class, $deaddrop->getId())?->getStatus());
+
+        // Entries are sorted by the day of the visit
+        $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
+        self::assertSelectorTextContains('turbo-frame#drawer ol li:last-child', 'May 1, 2024');
     }
 
     public function testANoteKeepsTheStatusAndFindsAreCounted(): void
@@ -102,16 +134,8 @@ final class DeaddropDrawerTest extends WebTestCase
         $deaddrop = $this->createDeaddrop();
         $client->loginUser($this->createUser());
 
-        $crawler = $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
-        $client->submit($crawler->selectButton('Sign the logbook')->form(['report[type]' => 'found']), serverParameters: self::FRAME);
-        self::assertResponseRedirects();
-
-        $crawler = $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
-        $client->submit($crawler->selectButton('Sign the logbook')->form([
-            'report[type]' => 'note',
-            'report[comment]' => 'Took the hint file, left a poem.',
-        ]), serverParameters: self::FRAME);
-        self::assertResponseRedirects();
+        $this->signLogbook($client, $deaddrop, ['report[type]' => 'found']);
+        $this->signLogbook($client, $deaddrop, ['report[type]' => 'note', 'report[comment]' => 'Took the hint file, left a poem.']);
 
         $this->em()->clear();
         self::assertSame(DeaddropStatus::Working, $this->em()->find(Deaddrop::class, $deaddrop->getId())?->getStatus());
@@ -122,20 +146,48 @@ final class DeaddropDrawerTest extends WebTestCase
         self::assertSelectorTextContains('turbo-frame#drawer ol li:first-child', 'Took the hint file, left a poem.');
     }
 
-    public function testANoteNeedsAMessage(): void
+    public function testLogEntriesAreValidated(): void
     {
         $client = static::createClient();
         $deaddrop = $this->createDeaddrop();
         $client->loginUser($this->createUser());
 
-        $crawler = $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
-        $client->submit($crawler->selectButton('Sign the logbook')->form([
+        $crawler = $client->request('GET', '/d/'.$deaddrop->getId().'/log', server: self::FRAME);
+        $client->submit($crawler->selectButton('Post')->form([
             'report[type]' => 'note',
             'report[comment]' => '   ',
+            'report[visitedOn]' => new \DateTimeImmutable('+2 days')->format('Y-m-d'),
         ]), serverParameters: self::FRAME);
 
         self::assertResponseStatusCodeSame(422);
         self::assertSelectorTextContains('turbo-frame#drawer', 'Write a message for your note.');
+        self::assertSelectorTextContains('turbo-frame#drawer', 'The visit cannot be in the future.');
+    }
+
+    public function testTheLogFormOpensOnTheMapAndIsForMembers(): void
+    {
+        $client = static::createClient();
+        $deaddrop = $this->createDeaddrop();
+
+        $client->request('GET', '/d/'.$deaddrop->getId().'/log');
+        self::assertResponseRedirects('/d/'.$deaddrop->getId(), 303);
+
+        $client->loginUser($this->createUser());
+        $client->request('GET', '/d/'.$deaddrop->getId().'/log');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-controller="deaddrop-map"]');
+        self::assertSelectorTextContains('turbo-frame#drawer h1', 'Sign the logbook');
+        self::assertSelectorExists('meta[name="robots"][content*="noindex"]');
+    }
+
+    /**
+     * @param array<string, string> $values
+     */
+    private function signLogbook(KernelBrowser $client, Deaddrop $deaddrop, array $values): void
+    {
+        $crawler = $client->request('GET', '/d/'.$deaddrop->getId().'/log', server: self::FRAME);
+        $client->submit($crawler->selectButton('Post')->form($values), serverParameters: self::FRAME);
+        self::assertResponseRedirects('/d/'.$deaddrop->getId(), 303);
     }
 
     public function testAnonymousVisitorsAreInvitedToLogInToAddADrop(): void
