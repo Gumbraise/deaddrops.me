@@ -42,7 +42,7 @@ We do not sell your data and we do not use it for advertising.
 - Your account data is kept while your account exists, and deleted within 30 days after you delete it.
 - Login information is kept for 12 months.
 - Drops and logbook entries you published can stay on the map after you delete your account, without your name.
-- Private messages are deleted with your account on your side; the person you wrote to keeps their copy until they delete their account.
+- Private messages are deleted with your account, for you and for the people you wrote to.
 
 ## Your rights
 

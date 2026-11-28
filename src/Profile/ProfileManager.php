@@ -3,6 +3,7 @@
 namespace App\Profile;
 
 use App\Entity\User;
+use App\Repository\MessageRepository;
 use App\Storage\DeaddropImageStorage;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -13,6 +14,7 @@ final readonly class ProfileManager
     public function __construct(
         private EntityManagerInterface $entityManager,
         private DeaddropImageStorage $imageStorage,
+        private MessageRepository $messageRepository,
     ) {
     }
 
@@ -33,7 +35,7 @@ final readonly class ProfileManager
     }
 
     /**
-     * Deletes the account and what belongs only to it (tokens, friendships, messages, photo).
+     * Deletes the account and what belongs only to it (tokens, friendships, conversations, photo).
      * Drops and logbook entries stay, without the username.
      */
     public function deleteAccount(User $user): void
@@ -52,12 +54,13 @@ final readonly class ProfileManager
     }
 
     /**
-     * Pictures removed with the account, other than the profile photo.
+     * Pictures removed with the account, other than the profile photo: those of its conversations,
+     * which are deleted for both people.
      *
      * @return list<string>
      */
     private function ownedPictures(User $user): array
     {
-        return [];
+        return $this->messageRepository->findPhotosInConversationsOf($user);
     }
 }
