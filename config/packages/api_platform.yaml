@@ -1,7 +1,23 @@
 api_platform:
-    title: Hello API Platform
+    title: deaddrops.me API
+    description: |
+        Dead drops around the world. Anonymous visitors get public information and approximate positions;
+        log in on the website (session cookie) to get exact positions, pictures and reports, and to add drops.
     version: 1.0.0
+    show_webby: false
+    formats:
+        jsonld: ['application/ld+json']
+        json: ['application/json']
+    docs_formats:
+        jsonld: ['application/ld+json']
+        jsonopenapi: ['application/vnd.openapi+json']
+        html: ['text/html']
     defaults:
-        stateless: true
+        # The API shares the website session (no tokens), so it is not stateless.
+        stateless: false
         cache_headers:
-            vary: ['Content-Type', 'Authorization', 'Origin']
+            vary: ['Content-Type', 'Authorization', 'Origin', 'Cookie']
+        pagination_items_per_page: 30
+        pagination_maximum_items_per_page: 100
+    exception_to_status:
+        App\Deaddrop\RateLimitExceededException: 429
