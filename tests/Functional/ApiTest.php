@@ -26,7 +26,16 @@ final class ApiTest extends WebTestCase
         $markers = $this->getJson('/api/markers?bbox=2,48,3,49');
 
         self::assertResponseIsSuccessful();
-        self::assertSame([['id' => $deaddrop->getId(), 'latitude' => 48.86, 'longitude' => 2.35, 'status' => 'working', 'precise' => false]], $markers);
+        self::assertSame([[
+            'key' => 'd'.$deaddrop->getId(),
+            'deaddropId' => $deaddrop->getId(),
+            'latitude' => 48.86,
+            'longitude' => 2.35,
+            'count' => 1,
+            'working' => 1,
+            'status' => 'working',
+            'precise' => false,
+        ]], $markers);
     }
 
     public function testMembersGetExactMarkers(): void
@@ -46,10 +55,47 @@ final class ApiTest extends WebTestCase
         $west = $this->createDeaddrop(0, -179.5, 'West');
         $this->createDeaddrop(0, 0, 'Middle');
 
-        $ids = array_column($this->getJson('/api/markers?bbox=179,-1,181,1'), 'id');
+        $ids = array_column($this->getJson('/api/markers?bbox=179,-1,181,1'), 'deaddropId');
 
         sort($ids);
         self::assertSame([$east->getId(), $west->getId()], $ids);
+    }
+
+    public function testZoomedOutDropsAreClustered(): void
+    {
+        $this->createDeaddrop(48.8566, 2.3522, 'Paris 1');
+        $this->createDeaddrop(48.8606, 2.3376, 'Paris 2');
+        $this->createDeaddrop(48.8530, 2.3499, 'Paris 3');
+        $this->createDeaddrop(45.7640, 4.8357, 'Lyon')->setStatus(DeaddropStatus::Dead);
+        $this->em()->flush();
+
+        // World view: one cluster for France
+        $markers = $this->getJson('/api/markers?bbox=-180,-85,180,85&zoom=3');
+        self::assertCount(1, $markers);
+        self::assertStringStartsWith('c3:', $markers[0]['key']);
+        self::assertSame(4, $markers[0]['count']);
+        self::assertSame(3, $markers[0]['working']);
+        self::assertArrayNotHasKey('deaddropId', $markers[0]);
+
+        // City view: the Paris drops one by one
+        $markers = $this->getJson('/api/markers?bbox=2.3,48.84,2.4,48.87&zoom=15');
+        self::assertCount(3, $markers);
+        self::assertSame([1, 1, 1], array_column($markers, 'count'));
+
+        // Only Lyon in the box: the cluster containing it is still returned
+        $markers = $this->getJson('/api/markers?bbox=4.5,45.5,5,46&zoom=3');
+        self::assertSame(4, $markers[0]['count'] ?? null);
+
+        // Far from any drop: nothing
+        self::assertSame([], $this->getJson('/api/markers?bbox=-60,-40,-50,-30&zoom=3'));
+
+        // A single drop in its cell is a drop, not a cluster
+        $markers = $this->getJson('/api/markers?bbox=4.5,45.5,5,46&zoom=9');
+        self::assertSame(1, $markers[0]['count'] ?? null);
+        self::assertSame('dead', $markers[0]['status'] ?? null);
+
+        $this->getJson('/api/markers?bbox=-180,-85,180,85&zoom=99');
+        self::assertResponseStatusCodeSame(422);
     }
 
     public function testMarkersRequireAValidBoundingBox(): void
