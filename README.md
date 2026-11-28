@@ -70,6 +70,20 @@ docker compose exec -e APP_ENV=test php bin/console doctrine:migrations:migrate 
 docker compose exec -e APP_ENV=test php bin/phpunit
 ```
 
+## SEO
+
+- Every page sets its title, description, canonical URL, Open Graph / Twitter tags and schema.org JSON-LD
+  (`App\Seo\Seo`, `templates/seo/_head.html.twig`): WebSite, Organization, WebApplication, Place (drops),
+  FAQPage, HowTo, CollectionPage and breadcrumbs.
+- Drop pages (`/d/{id}`) are rendered by the server, so they are readable without JavaScript. Only public data:
+  positions rounded to ~1 km, no address, no hints.
+- Content pages: `/about`, `/guide`, `/countries`, `/countries/{code}`. Texts live in `content/` (Markdown and
+  YAML), shared by the HTML pages, the JSON-LD and `llms-full.txt`.
+- Crawler files: `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/llms-full.txt`.
+- Open Graph images (`/og/{slug}.png`, 1200x630) are drawn with GD (Inter and JetBrains Mono) and cached in
+  `var/cache/<env>/og`. Change `OgImageRenderer::VERSION` to regenerate them after a design change.
+- The map accepts a position in the URL: `/?lat=48.85&lng=2.35&zoom=12`.
+
 ## API
 
 Docs at `/api`. Anonymous clients get public data and positions rounded to ~1 km.
