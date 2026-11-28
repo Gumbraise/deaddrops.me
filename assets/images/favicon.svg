@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 48 48">
+  <!-- deaddrops.me pictogram, no background: dark on light browser themes, light on dark ones -->
+  <style>path{fill:#171717}@media (prefers-color-scheme:dark){path{fill:#fafafa}}</style>
+  <path fill-rule="evenodd" d="M12 12h16v8H12z M12 44h16v8H12z M12 24h20v-4h16q4 0 4 4v16q0 4-4 4H32v-4H12z M40 24h8v4h-8z M40 36h8v4h-8z"/>
+</svg>
