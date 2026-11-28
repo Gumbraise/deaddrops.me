@@ -122,3 +122,28 @@
         @apply bg-background text-foreground;
     }
 }
+
+/* Map chrome follows the theme */
+.leaflet-container {
+    @apply bg-background font-sans;
+}
+.leaflet-control-attribution {
+    @apply rounded-tl-md bg-background/80! text-[10px] text-muted-foreground! backdrop-blur;
+}
+.leaflet-control-attribution a {
+    @apply text-muted-foreground!;
+}
+.leaflet-bar {
+    @apply overflow-hidden rounded-xl! border! border-border! shadow-sm!;
+}
+.leaflet-bar a {
+    @apply border-border! bg-background/90! text-foreground! backdrop-blur hover:bg-muted!;
+}
+
+/* OpenStreetMap tiles, toned down to a plain white (light) or black (dark) map */
+.leaflet-tile-pane {
+    filter: grayscale(1) contrast(0.9) brightness(1.08);
+}
+.dark .leaflet-tile-pane {
+    filter: grayscale(1) invert(1) contrast(0.85) brightness(0.8);
+}

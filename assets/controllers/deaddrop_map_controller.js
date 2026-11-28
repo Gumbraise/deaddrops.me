@@ -1,0 +1,370 @@
+import { Controller } from '@hotwired/stimulus';
+
+const VIEW_STORAGE_KEY = 'deaddrops:view';
+
+const PALETTES = {
+    light: { fg: '#171717', bg: '#ffffff', dead: '#a3a3a3' },
+    dark: { fg: '#fafafa', bg: '#0a0a0a', dead: '#525252' },
+};
+
+/*
+ * Drives the full-screen map rendered by Symfony UX Map (Leaflet):
+ *  - loads the drops of the visible area from the API (/api/markers) and draws them on a canvas;
+ *  - follows the light/dark theme (tiles are recolored in CSS, dots are redrawn here);
+ *  - opens drops and the "add a drop" form in the drawer (a Turbo Frame inside the shadcn Sheet);
+ *  - lets the user pick the position of a new drop on the map.
+ */
+export default class extends Controller {
+    static targets = ['map', 'sheet', 'dialog', 'frame', 'counter'];
+
+    static values = {
+        markersUrl: String,
+        showUrl: String,
+        newUrl: String,
+        homeUrl: String,
+        openUrl: String,
+        selectedId: Number,
+        restoreView: Boolean,
+    };
+
+    map = null;
+    L = null;
+    markers = new Map();
+    renderer = null;
+    pickMarker = null;
+    creating = false;
+    fetchController = null;
+    fetchTimer = null;
+
+    connect() {
+        this.themeObserver = new MutationObserver(() => this.applyTheme());
+        this.themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        this.onDialogClose = () => this.drawerClosed();
+        this.dialogTarget.addEventListener('close', this.onDialogClose);
+    }
+
+    disconnect() {
+        this.themeObserver?.disconnect();
+        this.dialogTarget.removeEventListener('close', this.onDialogClose);
+        this.fetchController?.abort();
+        clearTimeout(this.fetchTimer);
+    }
+
+    // --- Map ---------------------------------------------------------------
+
+    mapConnected(event) {
+        const { map, L } = event.detail;
+        this.map = map;
+        this.L = L;
+        this.renderer = L.canvas({ padding: 0.5, tolerance: 8 });
+
+
+        if (this.restoreViewValue) {
+            this.restoreView();
+        }
+
+        map.on('moveend', () => {
+            this.saveView();
+            this.scheduleFetch();
+        });
+        map.on('click', (e) => this.mapClicked(e));
+
+        this.fetchMarkers();
+
+        if (this.openUrlValue) {
+            this.openDrawer(this.openUrlValue, { push: false });
+        }
+    }
+
+    applyTheme() {
+        this.markers.forEach((marker, id) => marker.setStyle(this.markerStyle(marker.options.status, id === this.selectedIdValue)));
+    }
+
+    palette() {
+        return document.documentElement.classList.contains('dark') ? PALETTES.dark : PALETTES.light;
+    }
+
+    markerStyle(status, selected = false) {
+        const p = this.palette();
+        const base = { renderer: this.renderer, status, bubblingMouseEvents: false };
+        const size = selected ? 4 : 0;
+
+        if (status === 'working') {
+            return { ...base, radius: 6 + size, weight: 2, color: selected ? p.fg : p.bg, fillColor: p.fg, fillOpacity: 1, opacity: 1 };
+        }
+        if (status === 'dead') {
+            return { ...base, radius: 4 + size, weight: selected ? 2 : 0, color: p.fg, fillColor: p.dead, fillOpacity: 0.9, opacity: 1 };
+        }
+
+        return { ...base, radius: 5 + size, weight: 2, color: p.fg, fillColor: p.bg, fillOpacity: 1, opacity: 1 };
+    }
+
+    scheduleFetch() {
+        clearTimeout(this.fetchTimer);
+        this.fetchTimer = setTimeout(() => this.fetchMarkers(), 250);
+    }
+
+    async fetchMarkers() {
+        if (!this.map) {
+            return;
+        }
+
+        const bounds = this.map.getBounds().pad(0.25);
+        const bbox = [
+            bounds.getWest(),
+            Math.max(-90, bounds.getSouth()),
+            bounds.getEast(),
+            Math.min(90, bounds.getNorth()),
+        ].map((n) => n.toFixed(5)).join(',');
+
+        this.fetchController?.abort();
+        this.fetchController = new AbortController();
+
+        try {
+            const response = await fetch(`${this.markersUrlValue}?bbox=${encodeURIComponent(bbox)}`, {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+                signal: this.fetchController.signal,
+            });
+            if (!response.ok) {
+                return;
+            }
+            this.renderMarkers(await response.json());
+        } catch (error) {
+            if (error.name !== 'AbortError') {
+                console.error(error);
+            }
+        }
+    }
+
+    renderMarkers(rows) {
+        const seen = new Set();
+
+        for (const row of rows) {
+            seen.add(row.id);
+            const existing = this.markers.get(row.id);
+            if (existing) {
+                existing.setLatLng([row.latitude, row.longitude]);
+                if (existing.options.status !== row.status) {
+                    existing.setStyle(this.markerStyle(row.status, row.id === this.selectedIdValue));
+                }
+                continue;
+            }
+
+            const marker = this.L.circleMarker([row.latitude, row.longitude], this.markerStyle(row.status, row.id === this.selectedIdValue));
+            marker.on('click', () => this.select(row.id));
+            marker.addTo(this.map);
+            this.markers.set(row.id, marker);
+        }
+
+        this.markers.forEach((marker, id) => {
+            if (!seen.has(id)) {
+                marker.remove();
+                this.markers.delete(id);
+            }
+        });
+
+        if (this.hasCounterTarget) {
+            this.counterTarget.textContent = `${rows.length.toLocaleString()} drop${rows.length === 1 ? '' : 's'} in view`;
+        }
+    }
+
+    restoreView() {
+        try {
+            const view = JSON.parse(localStorage.getItem(VIEW_STORAGE_KEY) || 'null');
+            if (view && Number.isFinite(view.lat) && Number.isFinite(view.lng) && Number.isFinite(view.zoom)) {
+                this.map.setView([view.lat, view.lng], view.zoom, { animate: false });
+            }
+        } catch {
+            localStorage.removeItem(VIEW_STORAGE_KEY);
+        }
+    }
+
+    saveView() {
+        const center = this.map.getCenter();
+        localStorage.setItem(VIEW_STORAGE_KEY, JSON.stringify({ lat: center.lat, lng: center.lng, zoom: this.map.getZoom() }));
+    }
+
+    locate() {
+        if (!navigator.geolocation) {
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            ({ coords }) => this.map?.flyTo([coords.latitude, coords.longitude], 14),
+            () => {},
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+        );
+    }
+
+    // --- Drawer ------------------------------------------------------------
+
+    select(id) {
+        if (this.creating) {
+            return;
+        }
+        this.setSelected(id);
+        this.openDrawer(`${this.showUrlValue}${id}`);
+    }
+
+    setSelected(id) {
+        const previous = this.markers.get(this.selectedIdValue);
+        previous?.setStyle(this.markerStyle(previous.options.status, false));
+        this.selectedIdValue = id || 0;
+        const current = this.markers.get(this.selectedIdValue);
+        if (current) {
+            current.setStyle(this.markerStyle(current.options.status, true));
+            current.bringToFront();
+        }
+    }
+
+    openDrawer(url, { push = true } = {}) {
+        if (push && window.location.pathname !== url) {
+            window.history.pushState({ drawer: url }, '', url);
+        }
+        if (this.frameTarget.getAttribute('src') === url) {
+            this.frameTarget.reload();
+        } else {
+            this.frameTarget.src = url;
+        }
+
+        const dialog = this.dialogTarget;
+        dialog.removeAttribute('data-closing');
+        if (!dialog.open) {
+            // Non-modal: the map stays usable while the drawer is open.
+            dialog.show();
+        }
+    }
+
+    closeDrawer() {
+        if (this.dialogTarget.open) {
+            this.dialogTarget.close();
+        }
+    }
+
+    drawerClosed() {
+        this.stopCreating();
+        this.setSelected(0);
+        if (window.location.pathname !== this.homeUrlValue) {
+            window.history.pushState({}, '', this.homeUrlValue);
+        }
+    }
+
+    popState() {
+        const path = window.location.pathname;
+        const match = path.match(/^\/d\/(\d+)$/);
+        if (match) {
+            this.setSelected(Number(match[1]));
+            this.openDrawer(path, { push: false });
+        } else if (path === this.newUrlValue) {
+            this.openDrawer(path, { push: false });
+        } else {
+            this.closeDrawer();
+        }
+    }
+
+    frameLoaded(event) {
+        if (event.target !== this.frameTarget) {
+            return;
+        }
+        const frame = this.frameTarget;
+        const id = Number(frame.querySelector('[data-deaddrop-id]')?.dataset.deaddropId || frame.dataset.deaddropId || 0);
+        const isForm = frame.querySelector('[data-pick]') !== null;
+
+        if (isForm) {
+            this.startPicking();
+        } else {
+            this.stopCreating();
+        }
+
+        if (id) {
+            const url = `${this.showUrlValue}${id}`;
+            if (window.location.pathname !== url) {
+                window.history.replaceState({ drawer: url }, '', url);
+            }
+            this.setSelected(id);
+            // A drop was added or its status changed: refresh the dots.
+            this.fetchMarkers();
+        }
+    }
+
+    async copyPosition(event) {
+        const button = event.currentTarget;
+        await navigator.clipboard?.writeText(button.dataset.position);
+        const label = button.lastChild;
+        const original = label.textContent;
+        label.textContent = ' Copied';
+        setTimeout(() => (label.textContent = original), 1500);
+    }
+
+    // --- Adding a drop -----------------------------------------------------
+
+    startCreating() {
+        this.setSelected(0);
+        this.openDrawer(this.newUrlValue);
+    }
+
+    startPicking() {
+        this.creating = true;
+        this.mapTarget.style.cursor = 'crosshair';
+        this.pickInputs().forEach((input) => {
+            input.addEventListener('change', this.onPickInputChange ??= () => this.syncPickFromInputs());
+        });
+        this.syncPickFromInputs();
+    }
+
+    stopCreating() {
+        this.creating = false;
+        if (this.mapTarget) {
+            this.mapTarget.style.cursor = '';
+        }
+        this.pickMarker?.remove();
+        this.pickMarker = null;
+    }
+
+    pickInputs() {
+        return [
+            this.frameTarget.querySelector('[data-pick="latitude"]'),
+            this.frameTarget.querySelector('[data-pick="longitude"]'),
+        ].filter(Boolean);
+    }
+
+    mapClicked(event) {
+        if (!this.creating) {
+            return;
+        }
+        this.placePick(event.latlng);
+    }
+
+    placePick(latlng) {
+        const wrapped = latlng.wrap();
+        const [lat, lng] = this.pickInputs();
+        if (!lat || !lng) {
+            return;
+        }
+        lat.value = wrapped.lat.toFixed(7);
+        lng.value = wrapped.lng.toFixed(7);
+        this.syncPickFromInputs();
+    }
+
+    syncPickFromInputs() {
+        const [lat, lng] = this.pickInputs().map((input) => parseFloat(input.value));
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+            return;
+        }
+        if (!this.pickMarker) {
+            this.pickMarker = this.L.marker([lat, lng], {
+                draggable: true,
+                autoPan: true,
+                icon: this.L.divIcon({
+                    className: '',
+                    html: '<span class="block size-5 -translate-y-1 rounded-full border-4 border-background bg-foreground shadow-lg ring-2 ring-foreground"></span>',
+                    iconSize: [20, 20],
+                    iconAnchor: [10, 10],
+                }),
+            }).addTo(this.map);
+            this.pickMarker.on('dragend', () => this.placePick(this.pickMarker.getLatLng()));
+        } else {
+            this.pickMarker.setLatLng([lat, lng]);
+        }
+    }
+}
