@@ -39,6 +39,8 @@ final class Schedule implements ScheduleProviderInterface
             // Every drop again once a week, to refresh their status
             ->add(RecurringMessage::cron('30 3 * * 0', new RedispatchMessage(new SynchronizeDeaddrops(onlyNew: false), 'async')))
             // Expired password reset requests, every night
-            ->add(RecurringMessage::cron('45 4 * * *', new RedispatchMessage(new RunCommandMessage('reset-password:remove-expired'), 'async')));
+            ->add(RecurringMessage::cron('45 4 * * *', new RedispatchMessage(new RunCommandMessage('reset-password:remove-expired'), 'async')))
+            // Expired tokens of the mobile app, every night
+            ->add(RecurringMessage::cron('50 4 * * *', new RedispatchMessage(new RunCommandMessage('app:api-tokens:remove-expired'), 'async')));
     }
 }
