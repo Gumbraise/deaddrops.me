@@ -1,0 +1,29 @@
+- question: "What is a USB dead drop?"
+  answer: "A USB dead drop is a USB stick hidden in a wall or another public structure, with only its connector visible. Anyone can plug in a laptop or a phone to anonymously drop and pick up files, without internet or any account."
+
+- question: "How do I find dead drops near me?"
+  answer: "Open the deaddrops.me map and search your city, or use the \"show my position\" button. Every dot is a dead drop; open one to see its status and, with a free account, its exact position, pictures and hints."
+
+- question: "Is deaddrops.me free?"
+  answer: "Yes. Browsing the map is free and open to everyone. A free account unlocks exact positions, pictures, the history of reports and lets you add your own drops."
+
+- question: "Is it safe to plug into a dead drop?"
+  answer: "Treat a dead drop like any unknown device. Use a spare or freshly reset laptop, or a phone with a USB adapter, turn off autorun, never run programs from the drop and scan files before opening them."
+
+- question: "Is it legal to hide a USB stick in a wall?"
+  answer: "Rules depend on where you live. Only hide drops in places where you are allowed to, never damage private property or protected buildings, and respect local laws."
+
+- question: "What should I put on a dead drop?"
+  answer: "Something worth finding and legal to share: your music, photos, writings, art, open-source software, games or a note for the next visitor. A short readme explaining what a dead drop is helps newcomers."
+
+- question: "Why does the map show approximate positions?"
+  answer: "Visitors without an account see positions rounded to about a kilometre. It keeps the hunt a hunt and keeps drops a little secret. Members see the exact spot."
+
+- question: "What do the statuses mean?"
+  answer: "Working means someone recently confirmed the drop works. Unconfirmed means nobody confirmed it lately. Dead means the drop is broken, stolen or gone. Anyone with an account can report a status after a visit."
+
+- question: "Can I use a phone instead of a laptop?"
+  answer: "Yes. Most Android phones and recent iPhones can read USB sticks with a USB-OTG or USB-C adapter, which makes hunting much easier."
+
+- question: "How do I add my own dead drop to the map?"
+  answer: "Create a free account, click \"Add a drop\", place it on the map, add its type, capacity, pictures and a few hints. It appears on the map right away."

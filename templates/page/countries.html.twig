@@ -1,0 +1,27 @@
+{% extends 'layout/page.html.twig' %}
+
+{% block breadcrumbs %}{{ include('layout/_breadcrumbs.html.twig', {items: [['Map', path('app_home')], ['Countries', null]]}) }}{% endblock %}
+
+{% block page_header %}
+    <p class="font-mono text-xs tracking-widest text-muted-foreground uppercase">{{ stats.total|number_format }} drops · {{ stats.working|number_format }} working</p>
+    <h1 class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">USB dead drops by country</h1>
+    <p class="text-lg text-pretty text-muted-foreground">Dead drops are hidden in {{ stats.countries }} countries. Pick yours to see every drop around you, then go hunt them on the map.</p>
+{% endblock %}
+
+{% block page_content %}
+    <ul class="grid gap-2 sm:grid-cols-2">
+        {% for country in countries %}
+            <li>
+                <a href="{{ path('app_country', {code: country.countryCode|lower}) }}" class="flex items-center justify-between gap-3 rounded-xl border p-3 transition hover:bg-muted">
+                    <span class="flex min-w-0 items-center gap-2.5">
+                        <span class="text-xl leading-none" aria-hidden="true">{{ country.countryCode|country_label|split(' ')|first }}</span>
+                        <span class="truncate font-medium">{{ country.name }}</span>
+                    </span>
+                    <span class="shrink-0 font-mono text-sm text-muted-foreground">{{ country.total|number_format }} <span class="sr-only">dead drops</span></span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+
+    {{ include('page/_cta.html.twig') }}
+{% endblock %}

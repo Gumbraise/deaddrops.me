@@ -1,0 +1,34 @@
+{% extends 'layout/page.html.twig' %}
+{% import 'deaddrop/_macros.html.twig' as ui %}
+
+{% block breadcrumbs %}{{ include('layout/_breadcrumbs.html.twig', {items: [['Map', path('app_home')], ['Countries', path('app_countries')], [country.name, null]]}) }}{% endblock %}
+
+{% block page_header %}
+    <p class="font-mono text-xs tracking-widest text-muted-foreground uppercase">{{ country.countryCode|country_label }}</p>
+    <h1 class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">USB dead drops in {{ country.name }}</h1>
+    <p class="text-lg text-pretty text-muted-foreground">
+        {{ country.total|number_format }} {{ country.total == 1 ? 'dead drop is' : 'dead drops are' }} hidden in {{ country.name }},
+        {{ country.working|number_format }} of them confirmed working. Open one to see its details, or explore them all on the map.
+    </p>
+    <div>
+        <twig:Button as="a" href="{{ path('app_home', {lat: country.latitude|round(4), lng: country.longitude|round(4), zoom: 5}) }}" size="lg"><twig:ux:icon name="lucide:map" /> See them on the map</twig:Button>
+    </div>
+{% endblock %}
+
+{% block page_content %}
+    <ul class="divide-y rounded-xl border">
+        {% for drop in drops %}
+            <li>
+                <a href="{{ path('app_deaddrop_show', {id: drop.id}) }}" class="flex items-center justify-between gap-4 p-4 transition hover:bg-muted">
+                    <span class="flex min-w-0 flex-col gap-1">
+                        <span class="truncate font-medium">{{ drop.name }}</span>
+                        <span class="text-xs text-muted-foreground">{{ drop.type.label }}{% if drop.sizeMb %} · {{ drop.sizeMb|format_capacity }}{% endif %} · since {{ drop.createdAt|date('Y') }}</span>
+                    </span>
+                    <span class="shrink-0">{{ ui.status_badge(drop.status) }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+
+    {{ include('page/_cta.html.twig') }}
+{% endblock %}

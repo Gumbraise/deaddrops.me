@@ -139,3 +139,20 @@
 .leaflet-bar a {
     @apply border-border! bg-background/90! text-foreground! backdrop-blur hover:bg-muted!;
 }
+
+/* Long-form text of the editorial pages (Markdown content) */
+@layer components {
+    .prose-page {
+        @apply flex flex-col gap-5 text-base leading-relaxed text-foreground/90;
+
+        & h2 { @apply mt-8 text-2xl font-semibold tracking-tight text-foreground; }
+        & h3 { @apply mt-4 text-lg font-semibold text-foreground; }
+        & p { @apply text-pretty; }
+        & ul, & ol { @apply flex flex-col gap-2 ps-5; }
+        & ul { @apply list-disc; }
+        & ol { @apply list-decimal; }
+        & li::marker { @apply text-muted-foreground; }
+        & a { @apply font-medium text-foreground underline underline-offset-4 hover:text-foreground/70; }
+        & strong { @apply font-semibold text-foreground; }
+    }
+}

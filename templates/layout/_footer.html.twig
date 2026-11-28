@@ -1,0 +1,16 @@
+<footer class="border-t">
+    <div class="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10 text-sm text-muted-foreground sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex max-w-sm flex-col gap-3">
+            {{ include('layout/_logo.html.twig') }}
+            <p>The world map of USB dead drops: hidden, offline and anonymous file sharing in public space. Go hunt them, share something, hide your own.</p>
+        </div>
+        <nav class="grid grid-cols-2 gap-x-10 gap-y-2" aria-label="Footer">
+            <a href="{{ path('app_home') }}" class="hover:text-foreground">Map</a>
+            <a href="{{ path('app_about') }}" class="hover:text-foreground">What is a dead drop?</a>
+            <a href="{{ path('app_guide') }}" class="hover:text-foreground">How to find &amp; hide one</a>
+            <a href="{{ path('app_countries') }}" class="hover:text-foreground">Dead drops by country</a>
+            <a href="{{ path('api_doc') }}" class="hover:text-foreground">API</a>
+            <a href="{{ path('app_llms_txt') }}" class="hover:text-foreground">llms.txt</a>
+        </nav>
+    </div>
+</footer>

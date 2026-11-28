@@ -1214,7 +1214,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         enabled?: bool|Param, // Resolved at compile time // Default: true
  *     },
  *     markdown?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
  *     },
  *     intl?: bool|array{
  *         enabled?: bool|Param, // Resolved at compile time // Default: false

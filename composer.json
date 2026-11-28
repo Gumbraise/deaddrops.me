@@ -13,6 +13,7 @@
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.8",
         "dragonmantank/cron-expression": "^3.6",
+        "league/commonmark": "^2.10",
         "matomo/device-detector": "*",
         "phpdocumentor/reflection-docblock": "^6.0",
         "phpstan/phpdoc-parser": "^2.4",
@@ -61,6 +62,7 @@
         "twig/extra-bundle": "^2.12|^3.0",
         "twig/html-extra": "^3.31",
         "twig/inky-extra": "*",
+        "twig/markdown-extra": "^3.31",
         "twig/twig": "^2.12|^3.0"
     },
     "config": {

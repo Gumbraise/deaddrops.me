@@ -1,0 +1,56 @@
+{% extends 'layout/page.html.twig' %}
+
+{% block breadcrumbs %}{{ include('layout/_breadcrumbs.html.twig', {items: [['Map', path('app_home')], ['Guide', null]]}) }}{% endblock %}
+
+{% block page_header %}
+    <p class="font-mono text-xs tracking-widest text-muted-foreground uppercase">Guide</p>
+    <h1 class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">How to find, use and hide a USB dead drop</h1>
+    <div class="text-lg text-pretty text-muted-foreground">{{ howTo.intro|markdown_to_html }}</div>
+    <nav class="flex flex-wrap gap-2" aria-label="On this page">
+        {% for guide in howTo.guides %}
+            <twig:Button as="a" href="#{{ guide.id }}" variant="outline" size="sm">{{ guide.name }}</twig:Button>
+        {% endfor %}
+    </nav>
+{% endblock %}
+
+{% block page_content %}
+    {% for guide in howTo.guides %}
+        <section id="{{ guide.id }}" class="mb-14 scroll-mt-20" aria-labelledby="{{ guide.id }}-title">
+            <h2 id="{{ guide.id }}-title" class="mb-2 text-2xl font-semibold tracking-tight">{{ guide.name }}</h2>
+            <p class="mb-6 text-muted-foreground">{{ guide.description }}</p>
+
+            {% if guide.supplies is defined or guide.tools is defined %}
+                <div class="mb-6 grid gap-4 sm:grid-cols-2">
+                    {% for list, title in {supplies: 'You need', tools: 'Tools'} %}
+                        {% if attribute(guide, list) is defined %}
+                            <div class="rounded-xl border p-4">
+                                <h3 class="mb-2 text-sm font-medium">{{ title }}</h3>
+                                <ul class="list-disc space-y-1 ps-5 text-sm text-muted-foreground">
+                                    {% for item in attribute(guide, list) %}<li>{{ item }}</li>{% endfor %}
+                                </ul>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <ol class="space-y-4">
+                {% for step in guide.steps %}
+                    <li id="{{ guide.id }}-{{ loop.index }}" class="flex gap-4 scroll-mt-20">
+                        <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-foreground font-mono text-sm font-semibold text-background">{{ loop.index }}</span>
+                        <div class="pt-1">
+                            <h3 class="font-medium">{{ step.name }}</h3>
+                            <p class="mt-1 text-muted-foreground">{{ step.text }}</p>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        </section>
+    {% endfor %}
+
+    <article class="prose-page">
+        {{ body|markdown_to_html }}
+    </article>
+
+    {{ include('page/_cta.html.twig') }}
+{% endblock %}

@@ -1,0 +1,49 @@
+intro: |
+  Finding a USB dead drop is part treasure hunt, part urban exploration. Hiding one is a small art project that turns a wall into a shared, offline file server. Here is everything you need for both.
+
+guides:
+  - id: find
+    name: "How to find and use a USB dead drop"
+    description: "Find a hidden USB dead drop near you, plug in safely, share files and report its status."
+    totalTime: "PT1H"
+    tools:
+      - A spare laptop, or a phone with a USB-OTG adapter
+      - A phone with GPS
+    steps:
+      - name: "Pick a drop on the map"
+        text: "Open the deaddrops.me map, search your city and choose a drop marked \"Working\". Zoomed out, drops are grouped; zoom in to see each one."
+      - name: "Read the details"
+        text: "Open the drop to see its type, capacity and last status. With a free account you also get the exact position, the pictures of the spot and the hints left by the owner."
+      - name: "Go there"
+        text: "Use the directions link to walk to the spot. Compare what you see with the pictures; drops are often at knee or hip height, between bricks or in a gap of a wall."
+      - name: "Plug in safely"
+        text: "Connect a spare laptop or a phone with a USB adapter. Turn off autorun, never run programs from the drop and scan files before opening them."
+      - name: "Share something"
+        text: "Copy the files you like and leave something of yours for the next person, without deleting what others left."
+      - name: "Report the status"
+        text: "Tell everyone whether the drop works, could not be found or is gone. Your report keeps the map accurate."
+
+  - id: hide
+    name: "How to hide your own USB dead drop"
+    description: "Build and hide a USB dead drop in a wall, then add it to the map so others can find it."
+    totalTime: "PT2H"
+    supplies:
+      - A USB stick (metal casing, 8 GB or more)
+      - Plumber's tape or heat-shrink tubing
+      - Quick-setting cement, mortar or strong epoxy
+    tools:
+      - A small trowel or spatula
+      - A screwdriver or chisel to clean a gap
+    steps:
+      - name: "Prepare the stick"
+        text: "Remove the plastic casing if possible, format the stick and add a readme file explaining what a dead drop is, plus something worth finding."
+      - name: "Protect it"
+        text: "Wrap the body of the stick in plumber's tape or heat-shrink tubing so cement and moisture stay away from the electronics. Keep only the connector free."
+      - name: "Choose the spot"
+        text: "Find a public place you are allowed to use, sheltered from rain, at a comfortable height, where someone can plug in a laptop without blocking the way."
+      - name: "Fix it in the wall"
+        text: "Clean a gap between two bricks or stones, fill it with cement or epoxy and push the stick in until only the connector sticks out. Let it set."
+      - name: "Test it"
+        text: "Once the cement is dry, plug in and check that the stick still mounts and the files are readable."
+      - name: "Add it to the map"
+        text: "On deaddrops.me, click \"Add a drop\", place it on the map, add pictures and a few hints, and share it with everyone."

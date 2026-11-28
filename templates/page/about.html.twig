@@ -1,0 +1,36 @@
+{% extends 'layout/page.html.twig' %}
+
+{% block breadcrumbs %}{{ include('layout/_breadcrumbs.html.twig', {items: [['Map', path('app_home')], ['What is a dead drop?', null]]}) }}{% endblock %}
+
+{% block page_header %}
+    <p class="font-mono text-xs tracking-widest text-muted-foreground uppercase">{{ stats.total|number_format }} drops · {{ stats.countries }} countries</p>
+    <h1 class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">What is a USB dead drop?</h1>
+    <p class="text-lg text-pretty text-muted-foreground">The offline, anonymous file-sharing treasure hunt hidden in the walls of your city.</p>
+    <div class="flex flex-wrap gap-2">
+        <twig:Button as="a" href="{{ path('app_home') }}" size="lg"><twig:ux:icon name="lucide:map" /> Explore the map</twig:Button>
+        <twig:Button as="a" href="{{ path('app_guide') }}" size="lg" variant="outline">Read the guide</twig:Button>
+    </div>
+{% endblock %}
+
+{% block page_content %}
+    <article class="prose-page">
+        {{ body|markdown_to_html }}
+    </article>
+
+    <section class="mt-14" aria-labelledby="faq">
+        <h2 id="faq" class="mb-6 text-2xl font-semibold tracking-tight">Frequently asked questions</h2>
+        <div class="divide-y rounded-xl border">
+            {% for item in faq %}
+                <details class="group p-4 [&_summary::-webkit-details-marker]:hidden" {{ loop.first ? 'open' }}>
+                    <summary class="flex cursor-pointer items-center justify-between gap-4 font-medium">
+                        <h3>{{ item.question }}</h3>
+                        <twig:ux:icon name="lucide:chevron-down" class="size-4 shrink-0 text-muted-foreground transition group-open:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <p class="mt-3 text-muted-foreground">{{ item.answer }}</p>
+                </details>
+            {% endfor %}
+        </div>
+    </section>
+
+    {{ include('page/_cta.html.twig') }}
+{% endblock %}
