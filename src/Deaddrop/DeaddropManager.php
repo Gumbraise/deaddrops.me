@@ -6,6 +6,7 @@ use App\Entity\Deaddrop;
 use App\Entity\DeaddropImage;
 use App\Entity\DeaddropReport;
 use App\Entity\User;
+use App\Event\LogbookSigned;
 use App\Enum\DeaddropSource;
 use App\Enum\DeaddropStatus;
 use App\Enum\ImageKind;
@@ -14,6 +15,7 @@ use App\Storage\DeaddropImageStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Writes on drops, shared by the website and the API. Drops added here stay on deaddrops.me.
@@ -27,6 +29,7 @@ final readonly class DeaddropManager
         private RateLimiterFactoryInterface $deaddropCreationLimiter,
         #[Target('deaddrop_report')]
         private RateLimiterFactoryInterface $deaddropReportLimiter,
+        private EventDispatcherInterface $eventDispatcher,
     ) {
     }
 
@@ -114,6 +117,8 @@ final readonly class DeaddropManager
 
             throw $e;
         }
+
+        $this->eventDispatcher->dispatch(new LogbookSigned($report));
 
         return $report;
     }

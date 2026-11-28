@@ -1,0 +1,27 @@
+{% extends 'emails/layout.html.twig' %}
+
+{% block content %}
+    <h1>{{ visitor }} {{ action }}</h1>
+    <p>Hi {{ username }}, someone just signed the logbook of a drop you added.</p>
+    <table class="details">
+        <tr><td class="label">Drop</td><td>{{ deaddrop.name }}</td></tr>
+        <tr><td class="label">Entry</td><td>{{ entry.type.label }}</td></tr>
+        <tr><td class="label">Visited on</td><td>{{ entry.visitedOn|date('l j F Y') }}</td></tr>
+        <tr><td class="label">Status</td><td><strong>{{ deaddrop.status.label }}</strong> · {{ deaddrop.status.description }}</td></tr>
+    </table>
+    {% if entry.comment %}
+        <table class="quote"><tr><td>
+            <p class="quote-author">{{ visitor }} wrote:</p>
+            <p class="quote-text">{{ entry.comment|nl2br }}</p>
+        </td></tr></table>
+    {% endif %}
+    {% if photo_cid %}
+        <img class="photo" src="cid:{{ photo_cid }}" width="496" alt="Photo of the visit by {{ visitor }}">
+    {% endif %}
+    {% if entry.type.value == 'dead' %}
+        <p>If the drop is gone for good, you can replace it and tell the next hunters in its logbook.</p>
+    {% endif %}
+    <button class="button" href="{{ url('app_deaddrop_show', {id: deaddrop.id}) }}">Open the logbook</button>
+{% endblock %}
+
+{% block footer %}You receive this email because you added this drop on <a href="{{ url('app_home') }}">deaddrops.me</a>. Each new entry in its logbook is sent to you.{% endblock %}
