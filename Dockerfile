@@ -46,8 +46,6 @@ ENV APP_ENV=dev
 RUN mv "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini"
 COPY --link docker/php/conf.d/20-app.dev.ini $PHP_INI_DIR/app.conf.d/
 
-CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile", "--watch"]
-
 #
 # Prod: self-contained image
 #

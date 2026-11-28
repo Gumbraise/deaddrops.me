@@ -7,9 +7,9 @@ x-php-dev: &php-dev
     - ./:/app
   environment:
     DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:-!ChangeMe!}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.4}&charset=utf8mb4
-    REDIS_URL: ${REDIS_URL:-redis://redis:6379}
-    MESSENGER_TRANSPORT_DSN: ${MESSENGER_TRANSPORT_DSN:-redis://redis:6379/messages}
-    DEFAULT_URI: ${DEFAULT_URI:-http://localhost:8000}
+    REDIS_URL: redis://redis:6379
+    MESSENGER_TRANSPORT_DSN: redis://redis:6379/messages
+    DEFAULT_URI: http://localhost:${HTTP_PORT:-8000}
     MAILER_DSN: smtp://mailer:1025
     XDEBUG_MODE: ${XDEBUG_MODE:-off}
   extra_hosts:
@@ -32,7 +32,9 @@ services:
   tailwind:
     <<: *php-dev
     image: ${IMAGES_PREFIX:-}deaddrops-php
-    command: ['php', 'bin/console', 'tailwind:build', '--watch', '--poll']
+    command: ['php', 'bin/console', 'tailwind:build', '--watch']
+    healthcheck:
+      disable: true
     restart: unless-stopped
     tty: true
     depends_on:

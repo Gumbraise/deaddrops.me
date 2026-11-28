@@ -1,12 +1,14 @@
 # Shared by every environment. Dev: compose.override.yaml (loaded automatically). Prod: compose.prod.yaml.
+# Note: Compose reads the Symfony .env file for ${...} interpolation, so the variables below never reuse
+# a name defined there (REDIS_URL, MAILER_DSN...): they would silently get the host defaults.
 x-php: &php
   image: ${IMAGES_PREFIX:-}deaddrops-php
   restart: unless-stopped
   environment: &php-environment
     DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:-!ChangeMe!}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.4}&charset=utf8mb4
-    REDIS_URL: ${REDIS_URL:-redis://redis:6379}
-    MESSENGER_TRANSPORT_DSN: ${MESSENGER_TRANSPORT_DSN:-redis://redis:6379/messages}
-    DEFAULT_URI: ${DEFAULT_URI:-http://localhost:8000}
+    REDIS_URL: redis://redis:6379
+    MESSENGER_TRANSPORT_DSN: redis://redis:6379/messages
+    DEFAULT_URI: http://localhost:${HTTP_PORT:-8000}
   depends_on:
     database:
       condition: service_healthy
@@ -22,11 +24,15 @@ services:
   worker:
     <<: *php
     command: ['php', 'bin/console', 'messenger:consume', 'async', '--time-limit=3600', '--memory-limit=200M', '-v']
+    healthcheck:
+      disable: true
 
   # Symfony Scheduler: pushes the recurring jobs (see src/Scheduler) to the async queue in Redis
   scheduler:
     <<: *php
     command: ['php', 'bin/console', 'messenger:consume', 'scheduler_default', '--time-limit=3600', '-v']
+    healthcheck:
+      disable: true
 
   redis:
     image: redis:${REDIS_VERSION:-8}-alpine

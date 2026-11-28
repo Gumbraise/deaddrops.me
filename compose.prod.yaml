@@ -1,20 +1,22 @@
 # Production: docker compose -f compose.yaml -f compose.prod.yaml up -d --build
-# Secrets (APP_SECRET, MYSQL_*, MAILER_DSN...) come from the environment or a .env file next to this one.
+# Provide the PROD_* variables (and MYSQL_PASSWORD) in the environment, e.g. in a .env.prod file:
+#   docker compose --env-file .env.prod -f compose.yaml -f compose.prod.yaml up -d --build
 #
-# Redis through a unix socket: mount the host socket directory and point the DSNs to it, e.g.
-#   REDIS_URL=redis:///var/run/redis/redis.sock
-#   MESSENGER_TRANSPORT_DSN=redis:///var/run/redis/redis.sock/messages
+# Redis through a unix socket: mount the socket directory in the containers and set
+#   PROD_REDIS_URL=redis:///var/run/redis/redis.sock
+#   PROD_MESSENGER_TRANSPORT_DSN=redis:///var/run/redis/redis.sock?stream=messages
 x-php-prod: &php-prod
   build:
     context: .
     target: prod
   environment:
-    APP_SECRET: ${APP_SECRET:?APP_SECRET is required}
+    APP_SECRET: ${PROD_APP_SECRET:?PROD_APP_SECRET is required}
     DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.4}&charset=utf8mb4
-    REDIS_URL: ${REDIS_URL:-redis://redis:6379}
-    MESSENGER_TRANSPORT_DSN: ${MESSENGER_TRANSPORT_DSN:-redis://redis:6379/messages}
-    MAILER_DSN: ${MAILER_DSN:?MAILER_DSN is required}
-    DEFAULT_URI: ${DEFAULT_URI:-https://deaddrops.me}
+    REDIS_URL: ${PROD_REDIS_URL:-redis://redis:6379}
+    MESSENGER_TRANSPORT_DSN: ${PROD_MESSENGER_TRANSPORT_DSN:-redis://redis:6379/messages}
+    MAILER_DSN: ${PROD_MAILER_DSN:?PROD_MAILER_DSN is required}
+    MAILER_FROM: ${PROD_MAILER_FROM:-deaddrops.me <no-reply@deaddrops.me>}
+    DEFAULT_URI: ${PROD_DEFAULT_URI:-https://deaddrops.me}
   volumes:
     # Pictures of the drops
     - storage_data:/app/var/storage
@@ -30,6 +32,7 @@ services:
 
   scheduler:
     <<: *php-prod
+    volumes: []
 
 volumes:
   storage_data:
