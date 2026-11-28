@@ -32,4 +32,7 @@ return [
     '@symfony/ux-leaflet-map' => ['path' => './vendor/symfony/ux-leaflet-map/assets/dist/map_controller.js'],
     'shadcn/dist/tailwind.css' => ['version' => '4.23.1', 'type' => 'css'],
     'tw-animate-css/dist/tw-animate.css' => ['version' => '1.4.0', 'type' => 'css'],
+    'maplibre-gl' => ['version' => '6.20.0'],
+    'maplibre-gl/dist/maplibre-gl.min.css' => ['version' => '6.20.0', 'type' => 'css'],
+    'maplibre-gl/dist/maplibre-gl-worker.mjs' => ['version' => '6.20.0'],
 ];

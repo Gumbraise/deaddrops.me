@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { VectorBasemap } from '../lib/vector_basemap.js';
 
 const VIEW_STORAGE_KEY = 'deaddrops:view';
 
@@ -10,7 +11,7 @@ const PALETTES = {
 /*
  * Drives the full-screen map rendered by Symfony UX Map (Leaflet):
  *  - loads the drops of the visible area from the API (/api/markers) and draws them on a canvas;
- *  - follows the light/dark theme (tiles are recolored in CSS, dots are redrawn here);
+ *  - draws an OpenFreeMap vector basemap that follows the light/dark theme (white or black map);
  *  - opens drops and the "add a drop" form in the drawer (a Turbo Frame inside the shadcn Sheet);
  *  - lets the user pick the position of a new drop on the map.
  */
@@ -22,12 +23,17 @@ export default class extends Controller {
         showUrl: String,
         newUrl: String,
         homeUrl: String,
+        lightStyle: String,
+        darkStyle: String,
+        attribution: String,
+        workerUrl: String,
         openUrl: String,
         selectedId: Number,
         restoreView: Boolean,
     };
 
     map = null;
+    basemap = null;
     L = null;
     markers = new Map();
     renderer = null;
@@ -48,6 +54,7 @@ export default class extends Controller {
         this.dialogTarget.removeEventListener('close', this.onDialogClose);
         this.fetchController?.abort();
         clearTimeout(this.fetchTimer);
+        this.basemap?.destroy();
     }
 
     // --- Map ---------------------------------------------------------------
@@ -57,6 +64,11 @@ export default class extends Controller {
         this.map = map;
         this.L = L;
         this.renderer = L.canvas({ padding: 0.5, tolerance: 8 });
+        this.basemap = new VectorBasemap(L, map, {
+            style: this.isDark() ? this.darkStyleValue : this.lightStyleValue,
+            workerUrl: this.workerUrlValue,
+            attribution: this.attributionValue,
+        });
 
 
         if (this.restoreViewValue) {
@@ -76,12 +88,17 @@ export default class extends Controller {
         }
     }
 
+    isDark() {
+        return document.documentElement.classList.contains('dark');
+    }
+
     applyTheme() {
+        this.basemap?.setStyle(this.isDark() ? this.darkStyleValue : this.lightStyleValue);
         this.markers.forEach((marker, id) => marker.setStyle(this.markerStyle(marker.options.status, id === this.selectedIdValue)));
     }
 
     palette() {
-        return document.documentElement.classList.contains('dark') ? PALETTES.dark : PALETTES.light;
+        return this.isDark() ? PALETTES.dark : PALETTES.light;
     }
 
     markerStyle(status, selected = false) {

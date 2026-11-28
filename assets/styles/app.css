@@ -139,11 +139,3 @@
 .leaflet-bar a {
     @apply border-border! bg-background/90! text-foreground! backdrop-blur hover:bg-muted!;
 }
-
-/* OpenStreetMap tiles, toned down to a plain white (light) or black (dark) map */
-.leaflet-tile-pane {
-    filter: grayscale(1) contrast(0.9) brightness(1.08);
-}
-.dark .leaflet-tile-pane {
-    filter: grayscale(1) invert(1) contrast(0.85) brightness(0.8);
-}
