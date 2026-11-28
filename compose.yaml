@@ -5,7 +5,7 @@ x-php: &php
   image: ${IMAGES_PREFIX:-}deaddrops-php
   restart: unless-stopped
   environment: &php-environment
-    DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:-!ChangeMe!}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.4}&charset=utf8mb4
+    DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:-!ChangeMe!}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=8.4.0&charset=utf8mb4
     REDIS_URL: redis://redis:6379
     MESSENGER_TRANSPORT_DSN: redis://redis:6379/messages
     DEFAULT_URI: http://localhost:${HTTP_PORT:-8000}

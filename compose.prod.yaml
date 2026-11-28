@@ -11,7 +11,7 @@ x-php-prod: &php-prod
     target: prod
   environment:
     APP_SECRET: ${PROD_APP_SECRET:?PROD_APP_SECRET is required}
-    DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.4}&charset=utf8mb4
+    DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=8.4.0&charset=utf8mb4
     REDIS_URL: ${PROD_REDIS_URL:-redis://redis:6379}
     MESSENGER_TRANSPORT_DSN: ${PROD_MESSENGER_TRANSPORT_DSN:-redis://redis:6379/messages}
     MAILER_DSN: ${PROD_MAILER_DSN:?PROD_MAILER_DSN is required}
