@@ -1,0 +1,142 @@
+<?php
+
+namespace App\Tests\Functional;
+
+use App\Entity\Deaddrop;
+use App\Enum\DeaddropSource;
+use App\Enum\DeaddropStatus;
+use App\Repository\DeaddropRepository;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+
+final class DeaddropDrawerTest extends WebTestCase
+{
+    use FixturesTrait;
+
+    private const array FRAME = ['HTTP_TURBO_FRAME' => 'drawer'];
+
+    public function testTheHomePageIsTheMap(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('main[data-controller="deaddrop-map"] [data-controller~="symfony--ux-leaflet-map--map"]');
+        self::assertSelectorExists('dialog[data-side="left"] turbo-frame#drawer');
+    }
+
+    public function testADropLinkOpensTheMapWithTheDrawer(): void
+    {
+        $client = static::createClient();
+        $deaddrop = $this->createDeaddrop();
+
+        $client->request('GET', '/d/'.$deaddrop->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists(\sprintf('main[data-deaddrop-map-open-url-value="/d/%d"]', $deaddrop->getId()));
+        self::assertSelectorTextContains('title', 'Pont Neuf');
+    }
+
+    public function testAnonymousVisitorsSeePublicInformationOnly(): void
+    {
+        $client = static::createClient();
+        $deaddrop = $this->createDeaddrop();
+
+        $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('turbo-frame#drawer h2', 'Pont Neuf');
+        self::assertSelectorTextContains('turbo-frame#drawer', 'Approximate area');
+        self::assertSelectorTextContains('turbo-frame#drawer', 'Create an account');
+        self::assertSelectorTextNotContains('turbo-frame#drawer', 'Secret street');
+        self::assertSelectorTextNotContains('turbo-frame#drawer', 'Third stone');
+    }
+
+    public function testMembersSeeEverythingAndCanReport(): void
+    {
+        $client = static::createClient();
+        $deaddrop = $this->createDeaddrop();
+        $client->loginUser($this->createUser());
+
+        $crawler = $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
+        self::assertSelectorTextContains('turbo-frame#drawer', 'Secret street 1, Paris');
+        self::assertSelectorTextContains('turbo-frame#drawer', 'Third stone from the left.');
+
+        $form = $crawler->selectButton('Report status')->form([
+            'report[status]' => 'dead',
+            'report[comment]' => 'Gone.',
+        ]);
+        $client->submit($form, serverParameters: self::FRAME);
+        self::assertResponseRedirects('/d/'.$deaddrop->getId(), 303);
+
+        $this->em()->clear();
+        self::assertSame(DeaddropStatus::Dead, $this->em()->find(Deaddrop::class, $deaddrop->getId())?->getStatus());
+
+        $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
+        self::assertSelectorTextContains('turbo-frame#drawer', 'Gone.');
+    }
+
+    public function testAnonymousVisitorsAreInvitedToLogInToAddADrop(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/new', server: self::FRAME);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('turbo-frame#drawer', 'Log in to add a drop');
+        self::assertSelectorNotExists('form');
+    }
+
+    public function testMembersCanAddADropWithAPicture(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser());
+
+        $crawler = $client->request('GET', '/new', server: self::FRAME);
+        self::assertSelectorExists('input[data-pick="latitude"]');
+
+        $picture = tempnam(sys_get_temp_dir(), 'drop').'.png';
+        imagepng(imagecreatetruecolor(40, 30), $picture);
+
+        $form = $crawler->selectButton('Add the drop')->form([
+            'deaddrop[name]' => 'Library wall',
+            'deaddrop[type]' => 'usb',
+            'deaddrop[sizeMb]' => '32',
+            'deaddrop[latitude]' => '43.6',
+            'deaddrop[longitude]' => '1.44',
+            'deaddrop[countryCode]' => 'FR',
+            'deaddrop[about]' => 'Left of the door.',
+        ]);
+        $form['deaddrop[picture_overview]']->upload($picture);
+        $client->submit($form, serverParameters: self::FRAME);
+
+        self::assertResponseStatusCodeSame(303);
+        $deaddrop = static::getContainer()->get(DeaddropRepository::class)->findOneBy(['name' => 'Library wall']);
+        self::assertNotNull($deaddrop);
+        self::assertSame(DeaddropSource::Local, $deaddrop->getSource());
+        self::assertSame(32768, $deaddrop->getSizeMb());
+        self::assertSame('alice', $deaddrop->getAuthor()?->getUsername());
+        self::assertCount(1, $deaddrop->getImages());
+        self::assertResponseRedirects('/d/'.$deaddrop->getId());
+
+        $filename = $deaddrop->getImages()->first()->getFilename();
+        $client->request('GET', '/deaddrops/images/'.$filename);
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Content-Type', 'image/webp');
+
+        $client->request('GET', '/logout');
+        $client->request('GET', '/deaddrops/images/'.$filename);
+        self::assertResponseRedirects('/login');
+    }
+
+    public function testAddingADropRequiresAPosition(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->createUser());
+
+        $crawler = $client->request('GET', '/new', server: self::FRAME);
+        $client->submit($crawler->selectButton('Add the drop')->form(['deaddrop[name]' => 'Nowhere']), serverParameters: self::FRAME);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('turbo-frame#drawer', 'Pick the position of the drop on the map.');
+    }
+}
