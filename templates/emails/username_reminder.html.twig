@@ -1,0 +1,13 @@
+{% extends 'emails/layout.html.twig' %}
+
+{% block content %}
+    <h1>Your username</h1>
+    <p>Someone asked for the username of the deaddrops.me account linked to this email address. Here it is:</p>
+    <table class="details">
+        <tr><td class="label">Username</td><td><strong>{{ username }}</strong></td></tr>
+    </table>
+    <p>Use it with your password to log in to the app. Forgot your password too? You can reset it from the login screen.</p>
+    <button class="button" href="{{ url('app_login') }}">Log in</button>
+{% endblock %}
+
+{% block footer %}If you did not ask for it, you can ignore this email: nothing changed on your account.{% endblock %}

@@ -28,6 +28,8 @@ final readonly class Me
         public string $username,
         public string $email,
         public \DateTimeImmutable $createdAt,
+        #[ApiProperty(description: 'Whether the user wants news, tips and offers by email.')]
+        public bool $marketingOptIn,
     ) {
     }
 }

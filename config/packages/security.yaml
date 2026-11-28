@@ -15,6 +15,14 @@ security:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+        # The mobile app: API requests with "Authorization: Bearer <token>", no session.
+        api_token:
+            request_matcher: App\Security\BearerTokenRequestMatcher
+            stateless: true
+            provider: app_user_provider
+            entry_point: App\Security\AuthenticationEntryPoint
+            access_token:
+                token_handler: App\Security\ApiTokenHandler
         main:
             lazy: true
             provider: app_user_provider

@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Auth\Social\SocialProvider;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -36,5 +37,28 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->setParameter('email', mb_strtolower(trim($email)))
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    public function findOneBySocialId(SocialProvider $provider, string $id): ?User
+    {
+        return $this->createQueryBuilder('u')
+            ->where(\sprintf('u.%sId = :id', $provider->value))
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    public function findOneByUsername(string $username): ?User
+    {
+        return $this->createQueryBuilder('u')
+            ->where('LOWER(u.username) = :username')
+            ->setParameter('username', mb_strtolower(trim($username)))
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    public function isUsernameTaken(string $username): bool
+    {
+        return null !== $this->findOneByUsername($username);
     }
 }

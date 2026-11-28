@@ -15,6 +15,16 @@ framework:
             policy: sliding_window
             limit: 30
             interval: '1 hour'
+        # Failed logins of the mobile app, per username and IP (the website uses login_throttling)
+        mobile_login:
+            policy: sliding_window
+            limit: 5
+            interval: '15 minutes'
+        # Forgotten password or username emails, per email and IP
+        account_recovery:
+            policy: sliding_window
+            limit: 3
+            interval: '1 hour'
         # Anonymous reads of the API, per IP address
         api_read:
             policy: token_bucket
@@ -31,4 +41,6 @@ when@test:
             deaddrop_report:
                 policy: no_limit
             api_read:
+                policy: no_limit
+            account_recovery:
                 policy: no_limit

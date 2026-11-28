@@ -28,6 +28,11 @@ final readonly class AccountMailer
         $this->send($user, 'New login to your deaddrops.me account', 'emails/login_notification.html.twig', ['login' => $login]);
     }
 
+    public function sendUsernameReminder(User $user): void
+    {
+        $this->send($user, 'Your deaddrops.me username', 'emails/username_reminder.html.twig');
+    }
+
     public function sendResetPassword(User $user, ResetPasswordToken $resetToken): void
     {
         $this->send($user, 'Reset your deaddrops.me password', 'emails/reset_password.html.twig', ['resetToken' => $resetToken]);

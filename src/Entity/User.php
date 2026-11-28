@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Auth\Social\SocialProvider;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -14,6 +15,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'uniq_user_email', fields: ['email'])]
 #[ORM\UniqueConstraint(name: 'uniq_user_username', fields: ['username'])]
+#[ORM\UniqueConstraint(name: 'uniq_user_apple', fields: ['appleId'])]
+#[ORM\UniqueConstraint(name: 'uniq_user_google', fields: ['googleId'])]
+#[ORM\UniqueConstraint(name: 'uniq_user_facebook', fields: ['facebookId'])]
 #[UniqueEntity(fields: ['email'], message: 'An account already exists with this email.')]
 #[UniqueEntity(fields: ['username'], message: 'This username is already taken.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
@@ -51,6 +55,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /** When the user accepted the terms of use and the privacy policy. */
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $termsAcceptedAt = null;
+
+    /** Accounts at the sign-in providers, as the identifier ("sub") each provider gives. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $appleId = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $googleId = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $facebookId = null;
 
     /** Whether the user wants news, tips and offers by email. */
     #[ORM\Column(options: ['default' => false])]
@@ -176,6 +190,26 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setMarketingOptIn(bool $marketingOptIn): static
     {
         $this->marketingOptIn = $marketingOptIn;
+
+        return $this;
+    }
+
+    public function getSocialId(SocialProvider $provider): ?string
+    {
+        return match ($provider) {
+            SocialProvider::Apple => $this->appleId,
+            SocialProvider::Google => $this->googleId,
+            SocialProvider::Facebook => $this->facebookId,
+        };
+    }
+
+    public function setSocialId(SocialProvider $provider, ?string $id): static
+    {
+        match ($provider) {
+            SocialProvider::Apple => $this->appleId = $id,
+            SocialProvider::Google => $this->googleId = $id,
+            SocialProvider::Facebook => $this->facebookId = $id,
+        };
 
         return $this;
     }

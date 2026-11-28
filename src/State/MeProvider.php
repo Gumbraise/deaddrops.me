@@ -13,8 +13,10 @@ use Symfony\Bundle\SecurityBundle\Security;
  */
 final readonly class MeProvider implements ProviderInterface
 {
-    public function __construct(private Security $security)
-    {
+    public function __construct(
+        private Security $security,
+        private MeFactory $meFactory,
+    ) {
     }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): ?Me
@@ -24,6 +26,6 @@ final readonly class MeProvider implements ProviderInterface
             return null;
         }
 
-        return new Me((int) $user->getId(), $user->getUsername(), $user->getEmail(), $user->getCreatedAt());
+        return $this->meFactory->create($user);
     }
 }
