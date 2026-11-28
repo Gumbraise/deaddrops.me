@@ -6,14 +6,13 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestMatcherInterface;
 
 /**
- * API requests that carry a Bearer token: the mobile app. They get their own stateless firewall,
- * the website keeps its session.
+ * Requests that carry a Bearer token: the mobile app, for the API and the pictures it shows.
+ * They get their own stateless firewall, the website keeps its session.
  */
 final readonly class BearerTokenRequestMatcher implements RequestMatcherInterface
 {
     public function matches(Request $request): bool
     {
-        return str_starts_with($request->getPathInfo(), '/api/')
-            && str_starts_with((string) $request->headers->get('Authorization'), 'Bearer ');
+        return str_starts_with((string) $request->headers->get('Authorization'), 'Bearer ');
     }
 }

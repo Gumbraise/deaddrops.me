@@ -6,7 +6,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * Stores drop pictures outside the public directory: they are only served to logged-in users.
+ * Stores pictures (drops, logbooks, profile photos, messages) outside the public directory;
+ * each kind is served by a controller that checks who may see it.
  *
  * Every picture is decoded and re-encoded, which strips EXIF metadata (GPS position, camera serial...)
  * and rejects anything that is not a real image.
@@ -30,7 +31,7 @@ final readonly class DeaddropImageStorage
      *
      * @throws InvalidImageException
      */
-    public function store(string $bytes): string
+    public function store(string $bytes, bool $square = false, int $maxDimension = self::MAX_DIMENSION): string
     {
         $info = '' === $bytes ? false : @getimagesizefromstring($bytes);
         if (false === $info) {
@@ -47,12 +48,20 @@ final readonly class DeaddropImageStorage
 
         $width = imagesx($source);
         $height = imagesy($source);
-        $ratio = min(1, self::MAX_DIMENSION / max($width, $height));
+        $sourceX = $sourceY = 0;
+        if ($square) {
+            // Centered crop, for profile photos
+            $side = min($width, $height);
+            $sourceX = intdiv($width - $side, 2);
+            $sourceY = intdiv($height - $side, 2);
+            $width = $height = $side;
+        }
+        $ratio = min(1, $maxDimension / max($width, $height));
         $targetWidth = max(1, (int) round($width * $ratio));
         $targetHeight = max(1, (int) round($height * $ratio));
 
         $target = imagecreatetruecolor($targetWidth, $targetHeight);
-        imagecopyresampled($target, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height);
+        imagecopyresampled($target, $source, 0, 0, $sourceX, $sourceY, $targetWidth, $targetHeight, $width, $height);
         unset($source);
 
         ob_start();

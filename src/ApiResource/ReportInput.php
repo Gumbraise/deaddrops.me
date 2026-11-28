@@ -3,6 +3,7 @@
 namespace App\ApiResource;
 
 use App\Enum\LogType;
+use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -25,4 +26,8 @@ final class ReportInput
     #[Assert\LessThanOrEqual('today', message: 'The visit cannot be in the future.')]
     #[Assert\GreaterThanOrEqual('2010-01-01', message: 'Dead drops did not exist yet.')]
     public ?\DateTimeImmutable $visitedOn = null;
+
+    /** Multipart only: a picture of the visit. */
+    #[Assert\Image(maxSize: '8M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/heic'], maxPixels: 40_000_000, detectCorrupted: true)]
+    public ?File $photo = null;
 }

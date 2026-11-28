@@ -34,6 +34,8 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
             uriTemplate: '/deaddrops/{deaddropId}/reports',
             uriVariables: ['deaddropId' => new Link(fromClass: DeaddropView::class)],
             requirements: ['deaddropId' => '\d+'],
+            description: 'Signs the logbook. Send JSON, or multipart/form-data to add a "photo".',
+            inputFormats: ['json' => ['application/json'], 'jsonld' => ['application/ld+json'], 'multipart' => ['multipart/form-data']],
             security: 'is_granted("'.DeaddropVoter::REPORT.'")',
             securityMessage: 'You must be logged in to write in the logbook.',
             input: ReportInput::class,

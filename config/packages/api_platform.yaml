@@ -2,7 +2,8 @@ api_platform:
     title: deaddrops.me API
     description: |
         Dead drops around the world. Anonymous visitors get public information and approximate positions;
-        log in on the website (session cookie) to get exact positions, pictures and reports, and to add drops.
+        log in on the website (session cookie) or with the mobile app ("Authorization: Bearer <token>" from /api/auth/login)
+        to get exact positions, pictures and logbooks, to add drops, friends and messages.
     version: 1.0.0
     show_webby: false
     formats:
@@ -13,7 +14,7 @@ api_platform:
         jsonopenapi: ['application/vnd.openapi+json']
         html: ['text/html']
     defaults:
-        # The API shares the website session (no tokens), so it is not stateless.
+        # The website calls the API with its session; the mobile app with a Bearer token (stateless firewall).
         stateless: false
         cache_headers:
             vary: ['Content-Type', 'Authorization', 'Origin', 'Cookie']
