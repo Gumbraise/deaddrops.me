@@ -34,8 +34,9 @@ export default class extends Controller {
             }
 
             const offerings = await this.purchases.getOfferings();
-            const offering = offerings.all[this.offeringValue] ?? offerings.current;
-            this.render(offering?.availablePackages ?? []);
+            const offering = offerings.all[this.offeringValue];
+            // Cheapest first
+            this.render([...(offering?.availablePackages ?? [])].sort((a, b) => a.webBillingProduct.currentPrice.amountMicros - b.webBillingProduct.currentPrice.amountMicros));
 
             if (this.hasManageTarget) {
                 const { managementURL } = await this.purchases.getCustomerInfo();
