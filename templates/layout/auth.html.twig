@@ -5,7 +5,7 @@
 <turbo-frame id="modal" data-turbo-action="advance" data-modal-target="frame">
     <div class="flex flex-col gap-6" data-modal-title="{% block title %}deaddrops.me{% endblock %}">
         <header class="flex flex-col gap-1.5 pe-8">
-            {{ include('layout/_logo.html.twig') }}
+            <div>{{ include('layout/_logo.html.twig', {height: 'h-6'}) }}</div>
             <h2 id="dialog-modal-title" class="mt-3 text-lg leading-none font-semibold">{% block card_title %}{% endblock %}</h2>
             <p id="dialog-modal-description" class="text-sm text-muted-foreground">{% block card_description %}{% endblock %}</p>
         </header>

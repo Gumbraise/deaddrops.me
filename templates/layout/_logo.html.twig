@@ -1,6 +1,15 @@
-{# compact: on small screens, only the icon #}
-<a href="{{ path('app_home') }}" aria-label="deaddrops.me" class="inline-flex items-center gap-2 font-mono text-sm font-semibold tracking-tight text-foreground" data-turbo-frame="_top">
-    {# The pictogram of the app icon (assets/icons/deaddrops.svg), without its background, in the text color #}
-    <twig:ux:icon name="deaddrops" class="size-7 shrink-0" />
-    <span class="{{ (compact ?? false) ? 'max-sm:hidden' }}" aria-hidden="true">deaddrops<span class="text-muted-foreground">.me</span></span>
+{#
+    The deaddrops.me logo: a single vector image (assets/icons/deaddrops-logo.svg, the wordmark is outlined),
+    in the text color. compact: only the pictogram on small screens. height: Tailwind height class.
+    width/height attributes give the natural size (266x40 units): with a CSS height and an auto width,
+    the browser keeps the proportions (UX Icons would otherwise render a 1em square).
+#}
+{%- set height = height ?? 'h-[22px]' -%}
+<a href="{{ path('app_home') }}" aria-label="deaddrops.me" title="deaddrops.me" class="inline-flex shrink-0 items-center text-foreground" data-turbo-frame="_top">
+    {%- if compact ?? false %}
+        <twig:ux:icon name="deaddrops-mark" width="40" height="40" class="{{ height }} w-auto sm:hidden" />
+        <twig:ux:icon name="deaddrops-logo" width="266" height="40" class="{{ height }} w-auto max-sm:hidden" />
+    {%- else %}
+        <twig:ux:icon name="deaddrops-logo" width="266" height="40" class="{{ height }} w-auto" />
+    {%- endif %}
 </a>
