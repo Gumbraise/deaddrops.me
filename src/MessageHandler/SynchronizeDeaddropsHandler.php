@@ -22,12 +22,12 @@ final readonly class SynchronizeDeaddropsHandler
         try {
             $result = $this->synchronizer->synchronize(onlyNew: $message->onlyNew);
         } catch (ImportAlreadyRunningException) {
-            $this->logger->info('deaddrops.com import skipped: another one is running.');
+            $this->logger->info('Drop import skipped: another one is running.');
 
             return;
         }
 
-        $this->logger->info('deaddrops.com import done: {created} created, {updated} updated, {skipped} skipped.', [
+        $this->logger->info('Drop import done: {created} created, {updated} updated, {skipped} skipped.', [
             'created' => $result->created,
             'updated' => $result->updated,
             'skipped' => $result->skipped,

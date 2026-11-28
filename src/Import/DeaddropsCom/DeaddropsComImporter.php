@@ -63,7 +63,7 @@ final readonly class DeaddropsComImporter
                         $outcome = $this->upsert($imported, $withImages);
                     }
                 } catch (HttpExceptionInterface $e) {
-                    $this->logger->warning('deaddrops.com page {id} could not be fetched: {message}', ['id' => $id, 'message' => $e->getMessage()]);
+                    $this->logger->warning('Drop page {id} could not be fetched: {message}', ['id' => $id, 'message' => $e->getMessage()]);
                 }
 
                 $result->record($outcome);

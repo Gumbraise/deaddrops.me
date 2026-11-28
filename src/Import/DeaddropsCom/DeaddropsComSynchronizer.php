@@ -41,7 +41,7 @@ final readonly class DeaddropsComSynchronizer
         }
 
         try {
-            $to ??= $this->importer->discoverHighestId() ?? throw new \RuntimeException('Could not find the newest drop id on deaddrops.com.');
+            $to ??= $this->importer->discoverHighestId() ?? throw new \RuntimeException('Could not find the newest drop id of the external database.');
             $from ??= $onlyNew ? ($this->deaddropRepository->findMaxExternalId(DeaddropSource::DeaddropsCom) ?? 0) + 1 : 1;
 
             if ($from > $to) {

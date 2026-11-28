@@ -11,9 +11,9 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'app:deaddrops:import',
-    description: 'Imports (or refreshes) drops from the public deaddrops.com database',
+    description: 'Imports (or refreshes) drops from the external drop database',
     help: <<<'HELP'
-        Reads drop pages from deaddrops.com and stores them locally. Nothing is ever sent to deaddrops.com.
+        Reads the pages of the external drop database and stores the drops locally. Nothing is ever sent to it.
         The scheduler already runs it on its own (see src/Schedule.php): use this command for a manual run.
 
           <info>%command.full_name%</info>                    import every drop (ids 1 to the newest one)
@@ -31,8 +31,8 @@ final readonly class ImportDeaddropsComCommand
 
     public function __invoke(
         SymfonyStyle $io,
-        #[Option(description: 'First deaddrops.com id to import')] ?int $from = null,
-        #[Option(description: 'Last deaddrops.com id to import (default: newest on deaddrops.com)')] ?int $to = null,
+        #[Option(description: 'First external id to import')] ?int $from = null,
+        #[Option(description: 'Last external id to import (default: the newest one)')] ?int $to = null,
         #[Option(name: 'new', description: 'Only import drops newer than the last imported one')] bool $onlyNew = false,
         #[Option(name: 'no-images', description: 'Do not download pictures')] bool $noImages = false,
         #[Option(description: 'Number of pages fetched in parallel')] int $concurrency = 4,
@@ -45,7 +45,7 @@ final readonly class ImportDeaddropsComCommand
                 withImages: !$noImages,
                 concurrency: $concurrency,
                 onStart: static function (int $from, int $to) use ($io): void {
-                    $io->title(\sprintf('Importing deaddrops.com drops %d to %d', $from, $to));
+                    $io->title(\sprintf('Importing drops %d to %d', $from, $to));
                     $io->progressStart($to - $from + 1);
                 },
                 onProgress: static fn () => $io->progressAdvance(),
