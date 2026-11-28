@@ -7,18 +7,19 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\QueryParameter;
 use App\Enum\DeaddropStatus;
+use App\Map\MarkerFinder;
 use App\State\MarkerProvider;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * A drop on the map: just enough to draw a dot. Positions are approximate for anonymous visitors.
+ * A dot on the map: a drop, or (zoomed out) a cluster of drops. Positions are approximate for anonymous visitors.
  */
 #[ApiResource(
     shortName: 'Marker',
     operations: [
         new GetCollection(
             uriTemplate: '/markers',
-            description: 'Drops inside a bounding box, for the map.',
+            description: 'Drops inside a bounding box, for the map. With "zoom", drops are clustered up to zoom '.MarkerFinder::CLUSTER_MAX_ZOOM.'.',
             paginationEnabled: false,
             provider: MarkerProvider::class,
             parameters: [
@@ -31,6 +32,12 @@ use Symfony\Component\Validator\Constraints as Assert;
                         new Assert\Regex(pattern: '/^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){3}$/', message: 'Expected "west,south,east,north".'),
                     ],
                 ),
+                'zoom' => new QueryParameter(
+                    schema: ['type' => 'integer', 'minimum' => 0, 'maximum' => 22, 'example' => 5],
+                    description: 'Zoom level of the map. Without it, every drop of the box is returned one by one.',
+                    constraints: [new Assert\Range(min: 0, max: 22)],
+                    castToNativeType: true,
+                ),
             ],
         ),
     ],
@@ -38,12 +45,19 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class Marker
 {
     public function __construct(
-        #[ApiProperty(identifier: true)]
-        public int $id,
+        #[ApiProperty(identifier: true, description: '"d<id>" for a drop, "c<zoom>:<row>:<column>" for a cluster.')]
+        public string $key,
+        #[ApiProperty(description: 'The drop, null for a cluster.')]
+        public ?int $deaddropId,
         public float $latitude,
         public float $longitude,
-        public DeaddropStatus $status,
-        #[ApiProperty(description: 'False when the position was rounded to about 1 km (anonymous visitors).')]
+        #[ApiProperty(description: 'Number of drops: 1 for a drop, more for a cluster.')]
+        public int $count,
+        #[ApiProperty(description: 'Number of working drops.')]
+        public int $working,
+        #[ApiProperty(description: 'Status of the drop, null for a cluster.')]
+        public ?DeaddropStatus $status,
+        #[ApiProperty(description: 'False when positions were rounded to about 1 km (anonymous visitors).')]
         public bool $precise,
     ) {
     }
