@@ -15,6 +15,8 @@ final readonly class DeaddropImageStorage
 {
     private const int MAX_DIMENSION = 1600;
     private const int QUALITY = 80;
+    /** Decoding needs ~5 bytes per pixel: refuse huge pictures instead of exhausting memory. */
+    private const int MAX_PIXELS = 25_000_000;
 
     public function __construct(
         #[Autowire('%app.image_storage_dir%')]
@@ -30,8 +32,12 @@ final readonly class DeaddropImageStorage
      */
     public function store(string $bytes): string
     {
-        if ('' === $bytes || false === @getimagesizefromstring($bytes)) {
+        $info = '' === $bytes ? false : @getimagesizefromstring($bytes);
+        if (false === $info) {
             throw new InvalidImageException('The file is not a valid image.');
+        }
+        if ($info[0] * $info[1] > self::MAX_PIXELS) {
+            throw new InvalidImageException('The picture is too large.');
         }
 
         $source = @imagecreatefromstring($bytes);
@@ -47,10 +53,12 @@ final readonly class DeaddropImageStorage
 
         $target = imagecreatetruecolor($targetWidth, $targetHeight);
         imagecopyresampled($target, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height);
+        unset($source);
 
         ob_start();
         imagewebp($target, null, self::QUALITY);
         $encoded = (string) ob_get_clean();
+        unset($target);
 
         $filename = bin2hex(random_bytes(16)).'.webp';
         $this->filesystem->dumpFile($this->path($filename), $encoded);

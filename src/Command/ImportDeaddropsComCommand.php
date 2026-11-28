@@ -20,6 +20,8 @@ use Symfony\Component\Lock\LockFactory;
           <info>%command.full_name%</info>                    import every drop (ids 1 to the newest one)
           <info>%command.full_name% --new</info>              only drops newer than the last imported one
           <info>%command.full_name% --from=100 --to=200</info>
+
+        Run it with <comment>--no-debug</comment> (or in the prod environment): the debug mode keeps every SQL query in memory.
         HELP,
 )]
 final class ImportDeaddropsComCommand

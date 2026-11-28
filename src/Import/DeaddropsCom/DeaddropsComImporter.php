@@ -69,6 +69,8 @@ final readonly class DeaddropsComImporter
 
             $this->entityManager->flush();
             $this->entityManager->clear();
+            unset($responses);
+            gc_collect_cycles();
         }
 
         return $result;

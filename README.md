@@ -17,7 +17,7 @@ Symfony 8.1, PHP 8.4+, MySQL 8.4, Doctrine ORM, API Platform, Symfony UX (Map/Le
 composer install
 symfony serve -d          # starts MySQL + Mailpit (Docker), Tailwind watch and the Messenger worker
 symfony console doctrine:migrations:migrate -n
-symfony console app:deaddrops:import          # all drops from deaddrops.com (with pictures)
+symfony console app:deaddrops:import --no-debug   # all drops from deaddrops.com (with pictures)
 ```
 
 Emails (welcome, new login, password reset) are sent asynchronously and caught by Mailpit: `symfony open:local:webmail`.
@@ -25,7 +25,7 @@ Emails (welcome, new login, password reset) are sent asynchronously and caught b
 Keep the database up to date with the newest drops:
 
 ```bash
-symfony console app:deaddrops:import --new
+symfony console app:deaddrops:import --new --no-debug
 ```
 
 ## Tests
