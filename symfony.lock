@@ -426,7 +426,13 @@
         }
     },
     "tales-from-a-dev/twig-tailwind-extra": {
-        "version": "v1.5.0"
+        "version": "1.5",
+        "recipe": {
+            "repo": "github.com/symfony/recipes-contrib",
+            "branch": "main",
+            "version": "0.2",
+            "ref": "7243ab070ed66198eb82c026684e9b9773e7b64a"
+        }
     },
     "twig/extra-bundle": {
         "version": "v3.31.0"
