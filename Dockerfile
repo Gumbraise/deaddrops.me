@@ -7,9 +7,12 @@ FROM dunglas/frankenphp:1-php8.5 AS base
 
 WORKDIR /app
 
+# Inter and JetBrains Mono (OFL): used to draw the Open Graph images (App\Seo\OgImageRenderer)
 RUN apt-get update && apt-get install -y --no-install-recommends \
         acl \
         file \
+        fonts-inter \
+        fonts-jetbrains-mono \
         git \
         unzip \
     && rm -rf /var/lib/apt/lists/*
