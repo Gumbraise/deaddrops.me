@@ -1,0 +1,14 @@
+{% extends 'layout/page.html.twig' %}
+
+{% block breadcrumbs %}{{ include('layout/_breadcrumbs.html.twig', {items: [['Map', path('app_home')], [title, null]]}) }}{% endblock %}
+
+{% block page_header %}
+    <p class="font-mono text-xs tracking-widest text-muted-foreground uppercase">Legal</p>
+    <h1 class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">{{ title }}</h1>
+{% endblock %}
+
+{% block page_content %}
+    <article class="prose-page">
+        {{ body|markdown_to_html }}
+    </article>
+{% endblock %}

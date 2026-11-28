@@ -55,6 +55,18 @@ final class PageController extends AbstractController
         ]);
     }
 
+    #[Route('/terms', name: 'app_terms', methods: ['GET'])]
+    public function terms(): Response
+    {
+        return $this->legal('app_terms', 'terms', 'Terms of use', 'The rules for using deaddrops.me, its API and its mobile apps: your account, your safety around USB devices, what you can publish and our responsibilities.');
+    }
+
+    #[Route('/privacy', name: 'app_privacy', methods: ['GET'])]
+    public function privacy(): Response
+    {
+        return $this->legal('app_privacy', 'privacy', 'Privacy policy', 'What personal data deaddrops.me collects, why, who sees it, how long it is kept and how to exercise your rights. Your location never leaves your device.');
+    }
+
     #[Route('/guide', name: 'app_guide', methods: ['GET'])]
     public function guide(): Response
     {
@@ -208,4 +220,20 @@ final class PageController extends AbstractController
         ));
     }
 
+
+    private function legal(string $route, string $content, string $title, string $description): Response
+    {
+        $meta = $this->seo->page(
+            title: $title.' — deaddrops.me',
+            description: $description,
+            route: $route,
+            jsonLd: [$this->seo->breadcrumbs([['Map', $this->seo->url('app_home')], [$title, $this->seo->url($route)]])],
+        );
+
+        return $this->render('page/legal.html.twig', [
+            'meta' => $meta,
+            'title' => $title,
+            'body' => $this->content->markdown($content),
+        ]);
+    }
 }
