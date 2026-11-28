@@ -1,0 +1,12 @@
+<turbo-frame id="drawer" class="flex min-h-0 flex-1 flex-col">
+    <header data-slot="sheet-header" class="flex flex-col gap-0.5 p-4 border-b pe-12">
+        <h2 id="sheet-deaddrop-title" class="font-medium text-foreground text-lg">Add a drop</h2>
+        <p id="sheet-deaddrop-description" class="text-sm text-muted-foreground">Share a dead drop you made or found.</p>
+    </header>
+    <div class="p-4">
+        {{ include('deaddrop/_members_only.html.twig', {
+            title: 'Log in to add a drop',
+            text: 'Drops added here stay on deaddrops.me. You need an account so the community knows who to thank (and to keep spam away).',
+        }) }}
+    </div>
+</turbo-frame>

@@ -1,0 +1,112 @@
+{% import 'deaddrop/_macros.html.twig' as ui %}
+<turbo-frame id="drawer" data-deaddrop-id="{{ deaddrop.id }}" data-deaddrop-precise="{{ members ? 'true' : 'false' }}" class="flex min-h-0 flex-1 flex-col">
+    <header data-slot="sheet-header" class="flex flex-col gap-0.5 p-4 gap-2 border-b pe-12">
+        <div class="flex flex-wrap items-center gap-1.5">
+            {{ ui.status_badge(deaddrop.status) }}
+            <twig:Badge variant="secondary">{{ deaddrop.type.label }}</twig:Badge>
+            {% if deaddrop.sizeMb %}<twig:Badge variant="secondary">{{ deaddrop.sizeMb|format_capacity }}</twig:Badge>{% endif %}
+        </div>
+        <h2 id="sheet-deaddrop-title" class="font-medium text-foreground text-lg leading-snug">{{ deaddrop.name }}</h2>
+        <p id="sheet-deaddrop-description" class="text-sm text-muted-foreground">
+            {% if deaddrop.countryCode %}{{ deaddrop.countryCode|country_label }} · {% endif %}
+            {% if deaddrop.source.value == 'deaddrops_com' %}From the deaddrops.com database{% else %}Added by {{ deaddrop.author ? '@' ~ deaddrop.author.username : 'a former member' }}{% endif %}
+        </p>
+    </header>
+
+    <div class="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4">
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+            <div>
+                <dt class="text-muted-foreground">Created</dt>
+                <dd><time datetime="{{ deaddrop.createdAt|date('c') }}">{{ deaddrop.createdAt|date('M j, Y') }}</time></dd>
+            </div>
+            <div>
+                <dt class="text-muted-foreground">Status updated</dt>
+                <dd>{{ deaddrop.statusUpdatedAt ? deaddrop.statusUpdatedAt|time_ago : 'Never' }}</dd>
+            </div>
+            {% if members %}
+                <div class="col-span-2">
+                    <dt class="text-muted-foreground">Position</dt>
+                    <dd class="flex items-center gap-2 font-mono text-xs">
+                        {{ deaddrop.latitude|number_format(6, '.') }}, {{ deaddrop.longitude|number_format(6, '.') }}
+                    </dd>
+                </div>
+                {% if deaddrop.address %}
+                    <div class="col-span-2">
+                        <dt class="text-muted-foreground">Address</dt>
+                        <dd>{{ deaddrop.address }}</dd>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="col-span-2">
+                    <dt class="text-muted-foreground">Position</dt>
+                    <dd>Approximate area (about 1 km)</dd>
+                </div>
+            {% endif %}
+        </dl>
+
+        {% if members %}
+            <div class="grid grid-cols-2 gap-2">
+                <twig:Button as="a" variant="outline" target="_blank" rel="noopener noreferrer"
+                    href="https://www.openstreetmap.org/directions?route=%3B{{ deaddrop.latitude }}%2C{{ deaddrop.longitude }}#map=17/{{ deaddrop.latitude }}/{{ deaddrop.longitude }}">
+                    <twig:ux:icon name="lucide:navigation" /> Directions
+                </twig:Button>
+                <twig:Button variant="outline" data-action="deaddrop-map#copyPosition" data-position="{{ deaddrop.latitude }}, {{ deaddrop.longitude }}">
+                    <twig:ux:icon name="lucide:copy" /> Copy position
+                </twig:Button>
+            </div>
+
+            {% if deaddrop.images is not empty %}
+                <section class="flex flex-col gap-2">
+                    <h3 class="text-sm font-medium">Pictures</h3>
+                    <div class="grid grid-cols-3 gap-2">
+                        {% for image in deaddrop.images %}
+                            <a href="{{ path('app_deaddrop_image', {filename: image.filename}) }}" target="_blank" class="group relative block aspect-square overflow-hidden rounded-lg bg-muted" data-turbo="false">
+                                <img src="{{ path('app_deaddrop_image', {filename: image.filename}) }}" alt="{{ image.kind.label }} of {{ deaddrop.name }}" loading="lazy" class="size-full object-cover transition group-hover:scale-105">
+                                <span class="absolute inset-x-0 bottom-0 bg-black/60 px-1.5 py-0.5 text-[10px] text-white">{{ image.kind.label }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+
+            {% if deaddrop.about %}
+                <section class="flex flex-col gap-2">
+                    <h3 class="text-sm font-medium">How to find it</h3>
+                    <p class="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{{ deaddrop.about }}</p>
+                </section>
+            {% endif %}
+
+            <twig:Separator />
+
+            <section class="flex flex-col gap-3">
+                <h3 class="text-sm font-medium">Been there?</h3>
+                {{ form_start(report_form, {attr: {class: 'flex flex-col gap-3', novalidate: 'novalidate'}}) }}
+                    {% for error in report_form.vars.errors %}
+                        <twig:Alert variant="destructive"><twig:Alert:Description>{{ error.message }}</twig:Alert:Description></twig:Alert>
+                    {% endfor %}
+                    <twig:FormField :field="report_form.status" />
+                    <twig:FormField :field="report_form.comment" />
+                    {{ form_rest(report_form) }}
+                    <twig:Button type="submit" variant="secondary">Report status</twig:Button>
+                {{ form_end(report_form) }}
+            </section>
+
+            <section class="flex flex-col gap-3">
+                <h3 class="text-sm font-medium">History <span class="text-muted-foreground">({{ report_count }})</span></h3>
+                {% for report in reports %}
+                    <div class="flex flex-col gap-1 border-s-2 ps-3 text-sm">
+                        <div class="flex items-center gap-2">
+                            {{ ui.status_badge(report.status) }}
+                            <span class="text-xs text-muted-foreground">{{ report.author ? '@' ~ report.author.username : 'Anonymous' }} · {{ report.createdAt|time_ago }}</span>
+                        </div>
+                        {% if report.comment %}<p class="text-muted-foreground">{{ report.comment }}</p>{% endif %}
+                    </div>
+                {% else %}
+                    <p class="text-sm text-muted-foreground">No report yet on deaddrops.me. Be the first to tell if it still works.</p>
+                {% endfor %}
+            </section>
+        {% else %}
+            {{ include('deaddrop/_members_only.html.twig') }}
+        {% endif %}
+    </div>
+</turbo-frame>

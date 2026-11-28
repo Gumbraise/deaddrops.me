@@ -1,0 +1,39 @@
+<turbo-frame id="drawer" data-deaddrop-creating="true" class="flex min-h-0 flex-1 flex-col">
+    <header data-slot="sheet-header" class="flex flex-col gap-0.5 p-4 border-b pe-12">
+        <h2 id="sheet-deaddrop-title" class="font-medium text-foreground text-lg">Add a drop</h2>
+        <p id="sheet-deaddrop-description" class="text-sm text-muted-foreground">Click on the map to place it, then tell people how to find it. It stays on deaddrops.me.</p>
+    </header>
+    {{ form_start(form, {attr: {class: 'flex min-h-0 flex-1 flex-col', novalidate: 'novalidate'}}) }}
+        <div class="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4">
+            {% for error in form.vars.errors %}
+                <twig:Alert variant="destructive"><twig:ux:icon name="lucide:circle-alert" /><twig:Alert:Description>{{ error.message }}</twig:Alert:Description></twig:Alert>
+            {% endfor %}
+            <twig:FormField :field="form.name" />
+            <div class="grid grid-cols-2 gap-3">
+                <twig:FormField :field="form.type" />
+                <twig:FormField :field="form.sizeMb" />
+            </div>
+            <div class="flex flex-col gap-2">
+                <div class="grid grid-cols-2 gap-3">
+                    <twig:FormField :field="form.latitude" />
+                    <twig:FormField :field="form.longitude" />
+                </div>
+                <p class="flex items-center gap-1.5 text-xs text-muted-foreground"><twig:ux:icon name="lucide:mouse-pointer-click" class="size-3.5" /> Click on the map, then drag the pin to adjust.</p>
+            </div>
+            <twig:FormField :field="form.address" />
+            <twig:FormField :field="form.countryCode" />
+            <twig:FormField :field="form.about" />
+            <twig:Separator />
+            <div class="flex flex-col gap-3">
+                <p class="text-sm font-medium">Pictures <span class="font-normal text-muted-foreground">(optional, location data is removed)</span></p>
+                <twig:FormField :field="form.picture_overview" />
+                <twig:FormField :field="form.picture_medium_distance" />
+                <twig:FormField :field="form.picture_closeup" />
+            </div>
+            {{ form_rest(form) }}
+        </div>
+        <footer class="mt-auto flex flex-col gap-2 p-4 border-t">
+            <twig:Button type="submit" size="lg">Add the drop</twig:Button>
+        </footer>
+    {{ form_end(form) }}
+</turbo-frame>
