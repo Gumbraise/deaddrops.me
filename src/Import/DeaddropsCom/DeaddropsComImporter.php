@@ -10,6 +10,8 @@ use App\Repository\DeaddropRepository;
 use App\Storage\DeaddropImageStorage;
 use App\Storage\InvalidImageException;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bridge\Doctrine\Middleware\Debug\DebugDataHolder;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -27,6 +29,9 @@ final readonly class DeaddropsComImporter
         private DeaddropImageStorage $imageStorage,
         private EntityManagerInterface $entityManager,
         private LoggerInterface $logger,
+        /** Only in debug mode: keeps every query for the profiler, emptied between chunks. */
+        #[Autowire('@?doctrine.debug_data_holder')]
+        private ?DebugDataHolder $debugDataHolder = null,
     ) {
     }
 
@@ -69,6 +74,7 @@ final readonly class DeaddropsComImporter
 
             $this->entityManager->flush();
             $this->entityManager->clear();
+            $this->debugDataHolder?->reset();
             unset($responses);
             gc_collect_cycles();
         }
