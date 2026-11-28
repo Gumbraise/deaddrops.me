@@ -24,3 +24,5 @@ var/
 vendor/
 assets/vendor/
 design/
+# Editorial content of the site
+!content/*.md
