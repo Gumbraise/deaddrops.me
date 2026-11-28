@@ -1,6 +1,10 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
+    {# Blocks can't be overridden from inside a component's content: capture them first. #}
+    {% set _card_title %}{% block card_title %}{% endblock %}{% endset %}
+    {% set _card_description %}{% block card_description %}{% endblock %}{% endset %}
+    {% set _card_content %}{% block card_content %}{% endblock %}{% endset %}
     <div class="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/40 p-6 md:p-10">
         <div class="flex w-full max-w-sm flex-col gap-6">
             <div class="flex items-center justify-between">
@@ -12,11 +16,11 @@
             {{ include('layout/_flashes.html.twig') }}
             <twig:Card>
                 <twig:Card:Header>
-                    <twig:Card:Title class="text-lg">{% block card_title %}{% endblock %}</twig:Card:Title>
-                    <twig:Card:Description>{% block card_description %}{% endblock %}</twig:Card:Description>
+                    <twig:Card:Title class="text-lg">{{ _card_title }}</twig:Card:Title>
+                    <twig:Card:Description>{{ _card_description }}</twig:Card:Description>
                 </twig:Card:Header>
                 <twig:Card:Content>
-                    {% block card_content %}{% endblock %}
+                    {{ _card_content }}
                 </twig:Card:Content>
             </twig:Card>
             <div class="text-center text-sm text-muted-foreground">
