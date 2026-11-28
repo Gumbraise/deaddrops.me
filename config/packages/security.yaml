@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
@@ -17,6 +18,8 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+            # Re-check the user (still enabled...) each time the session is refreshed
+            user_checker_on_refresh: true
             # The website and the API share the session: the map calls the API with the session cookie.
             entry_point: App\Security\AuthenticationEntryPoint
             form_login:
