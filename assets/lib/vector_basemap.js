@@ -2,17 +2,16 @@ import { Map as MaplibreMap, setWorkerUrl } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.min.css';
 
 /*
- * Draws an OpenFreeMap vector basemap (OpenStreetMap data, rendered by MapLibre GL) underneath a Leaflet map.
- * Leaflet keeps all the interactions (pan, zoom, markers); MapLibre only paints the background and follows it.
- * MapLibre works with 512px tiles, so its zoom is Leaflet's zoom minus 1.
+ * OpenFreeMap vector basemap rendered by MapLibre GL underneath a Leaflet map: MapLibre only paints the background
+ * and follows Leaflet. MapLibre works with 512px tiles, so its zoom is Leaflet's zoom minus 1.
  */
 export class VectorBasemap {
-    constructor(L, map, { style, workerUrl, attribution }) {
+    constructor(L, map, { light, dark, attribution, workerUrl }, isDark) {
         setWorkerUrl(workerUrl);
 
-        this.L = L;
         this.map = map;
-        this.style = style;
+        this.styles = { light, dark };
+        this.style = isDark ? dark : light;
 
         this.container = L.DomUtil.create('div', 'vector-basemap');
         // Inline, so MapLibre's own stylesheet (.maplibregl-map { position: relative }) can't override it.
@@ -20,19 +19,24 @@ export class VectorBasemap {
         map.getContainer().prepend(this.container);
 
         const center = map.getCenter();
-        this.gl = new MaplibreMap({
-            container: this.container,
-            style,
-            center: [center.lng, center.lat],
-            zoom: map.getZoom() - 1,
-            interactive: false,
-            attributionControl: false,
-            fadeDuration: 0,
-        });
-
-        if (attribution) {
-            map.attributionControl?.addAttribution(attribution);
+        try {
+            // Throws when no WebGL2 context can be created.
+            this.gl = new MaplibreMap({
+                container: this.container,
+                style: this.style,
+                center: [center.lng, center.lat],
+                zoom: map.getZoom() - 1,
+                interactive: false,
+                attributionControl: false,
+                fadeDuration: 0,
+            });
+        } catch (error) {
+            this.container.remove();
+            throw error;
         }
+
+        this.attribution = attribution;
+        map.attributionControl?.addAttribution(attribution);
 
         this.onMove = () => this.sync();
         this.onZoomAnim = (event) => this.gl.easeTo({
@@ -53,7 +57,8 @@ export class VectorBasemap {
         this.gl.jumpTo({ center: [center.lng, center.lat], zoom: this.map.getZoom() - 1 });
     }
 
-    setStyle(style) {
+    setDark(isDark) {
+        const style = isDark ? this.styles.dark : this.styles.light;
         if (style !== this.style) {
             this.style = style;
             this.gl.setStyle(style);
@@ -64,6 +69,7 @@ export class VectorBasemap {
         this.map.off('move zoomend viewreset', this.onMove);
         this.map.off('zoomanim', this.onZoomAnim);
         this.map.off('resize', this.onResize);
+        this.map.attributionControl?.removeAttribution(this.attribution);
         this.gl.remove();
         this.container.remove();
     }

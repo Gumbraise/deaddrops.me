@@ -4,6 +4,21 @@
 {% block body_class %}h-svh overflow-hidden bg-background text-foreground antialiased{% endblock %}
 
 {% block body %}
+    {% set factory = 'App\\Map\\MapFactory' %}
+    {% set basemap = {
+        vector: {
+            light: constant(factory ~ '::LIGHT_STYLE'),
+            dark: constant(factory ~ '::DARK_STYLE'),
+            attribution: constant(factory ~ '::ATTRIBUTION'),
+            workerUrl: asset('vendor/maplibre-gl/dist/maplibre-gl-worker.mjs.js'),
+        },
+        raster: {
+            light: constant(factory ~ '::RASTER_LIGHT'),
+            dark: constant(factory ~ '::RASTER_DARK'),
+            attribution: constant(factory ~ '::RASTER_ATTRIBUTION'),
+            maxNativeZoom: constant(factory ~ '::RASTER_MAX_NATIVE_ZOOM'),
+        },
+    } %}
     <main
         class="relative h-svh w-full"
         data-controller="deaddrop-map"
@@ -11,10 +26,7 @@
         data-deaddrop-map-show-url-value="{{ path('app_deaddrop_show', {id: 0})|slice(0, -1) }}"
         data-deaddrop-map-new-url-value="{{ path('app_deaddrop_new') }}"
         data-deaddrop-map-home-url-value="{{ path('app_home') }}"
-        data-deaddrop-map-light-style-value="{{ constant('App\\Map\\MapFactory::LIGHT_STYLE') }}"
-        data-deaddrop-map-dark-style-value="{{ constant('App\\Map\\MapFactory::DARK_STYLE') }}"
-        data-deaddrop-map-attribution-value="{{ constant('App\\Map\\MapFactory::ATTRIBUTION') }}"
-        data-deaddrop-map-worker-url-value="{{ asset('vendor/maplibre-gl/dist/maplibre-gl-worker.mjs.js') }}"
+        data-deaddrop-map-basemap-value="{{ basemap|json_encode }}"
         data-deaddrop-map-open-url-value="{{ open_url ?? '' }}"
         data-deaddrop-map-selected-id-value="{{ selected_id ?? 0 }}"
         data-deaddrop-map-restore-view-value="{{ restore_view ? 'true' : 'false' }}"

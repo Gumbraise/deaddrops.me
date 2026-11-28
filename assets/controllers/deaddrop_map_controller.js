@@ -1,5 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
-import { VectorBasemap } from '../lib/vector_basemap.js';
+import { createBasemap } from '../lib/basemap.js';
 
 const VIEW_STORAGE_KEY = 'deaddrops:view';
 
@@ -11,7 +11,7 @@ const PALETTES = {
 /*
  * Drives the full-screen map rendered by Symfony UX Map (Leaflet):
  *  - loads the drops of the visible area from the API (/api/markers) and draws them on a canvas;
- *  - draws an OpenFreeMap vector basemap that follows the light/dark theme (white or black map);
+ *  - draws the background (white or black map, following the theme), see lib/basemap.js;
  *  - opens drops and the "add a drop" form in the drawer (a Turbo Frame inside the shadcn Sheet);
  *  - lets the user pick the position of a new drop on the map.
  */
@@ -23,10 +23,7 @@ export default class extends Controller {
         showUrl: String,
         newUrl: String,
         homeUrl: String,
-        lightStyle: String,
-        darkStyle: String,
-        attribution: String,
-        workerUrl: String,
+        basemap: Object,
         openUrl: String,
         selectedId: Number,
         restoreView: Boolean,
@@ -55,6 +52,8 @@ export default class extends Controller {
         this.fetchController?.abort();
         clearTimeout(this.fetchTimer);
         this.basemap?.destroy();
+        this.basemap = null;
+        this.map = null;
     }
 
     // --- Map ---------------------------------------------------------------
@@ -64,11 +63,19 @@ export default class extends Controller {
         this.map = map;
         this.L = L;
         this.renderer = L.canvas({ padding: 0.5, tolerance: 8 });
-        this.basemap = new VectorBasemap(L, map, {
-            style: this.isDark() ? this.darkStyleValue : this.lightStyleValue,
-            workerUrl: this.workerUrlValue,
-            attribution: this.attributionValue,
-        });
+        // The background loads on its own: a failure there must never prevent the drops from showing.
+        createBasemap(L, map, { ...this.basemapValue, dark: this.isDark() })
+            .then((basemap) => {
+                if (this.map !== map) {
+                    // The page changed while the background was loading.
+                    basemap.destroy();
+
+                    return;
+                }
+                this.basemap = basemap;
+                basemap.setDark(this.isDark());
+            })
+            .catch((error) => console.error('The map background could not be loaded.', error));
 
 
         if (this.restoreViewValue) {
@@ -93,7 +100,7 @@ export default class extends Controller {
     }
 
     applyTheme() {
-        this.basemap?.setStyle(this.isDark() ? this.darkStyleValue : this.lightStyleValue);
+        this.basemap?.setDark(this.isDark());
         this.markers.forEach((marker, id) => marker.setStyle(this.markerStyle(marker.options.status, id === this.selectedIdValue)));
     }
 
