@@ -1,0 +1,20 @@
+{#
+    Modal over the current page. Links with data-turbo-frame="modal" load their page in it and change the URL.
+    "modal_content" is set when a modal page is opened directly: the modal is then open from the start.
+#}
+<div
+    data-controller="modal"
+    data-modal-open-value="{{ modal_content is defined ? 'true' : 'false' }}"
+    data-modal-background-url-value="{{ modal_background_url|default(path('app_home')) }}"
+    data-action="turbo:before-fetch-request->modal#loading turbo:frame-load->modal#loaded"
+>
+    <twig:Dialog id="modal">
+        <twig:Dialog:Content class="max-h-[calc(100svh-2rem)] overflow-y-auto p-6 sm:max-w-md" data-modal-target="dialog">
+            {% if modal_content is defined %}
+                {{ modal_content|raw }}
+            {% else %}
+                <turbo-frame id="modal" data-turbo-action="advance" data-modal-target="frame"></turbo-frame>
+            {% endif %}
+        </twig:Dialog:Content>
+    </twig:Dialog>
+</div>
