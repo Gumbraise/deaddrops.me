@@ -33,7 +33,7 @@ final readonly class OgCardFactory
             'guide' === $slug => $this->page(
                 'Guide',
                 'How to find, use and hide a USB dead drop',
-                'Step by step: hunt, plug in safely, share, report, hide your own.',
+                'Step by step: hunt, plug in safely, share, sign the logbook, hide your own.',
             ),
             'countries' === $slug => $this->page(
                 'Dead drops by country',

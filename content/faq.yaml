@@ -5,7 +5,7 @@
   answer: "Open the deaddrops.me map and search your city, or use the \"show my position\" button. Every dot is a dead drop; open one to see its status and, with a free account, its exact position, pictures and hints."
 
 - question: "Is deaddrops.me free?"
-  answer: "Yes. Browsing the map is free and open to everyone. A free account unlocks exact positions, pictures, the history of reports and lets you add your own drops."
+  answer: "Yes. Browsing the map is free and open to everyone. A free account unlocks exact positions, pictures, the logbook of every drop, and lets you sign logbooks and add your own drops."
 
 - question: "Is it safe to plug into a dead drop?"
   answer: "Treat a dead drop like any unknown device. Use a spare or freshly reset laptop, or a phone with a USB adapter, turn off autorun, never run programs from the drop and scan files before opening them."

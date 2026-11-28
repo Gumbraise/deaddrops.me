@@ -13,7 +13,7 @@ final readonly class Seo
 {
     public const string SITE_NAME = 'deaddrops.me';
     public const string TAGLINE = 'The map of USB dead drops: hidden, offline, anonymous file sharing in public space';
-    public const string DEFAULT_DESCRIPTION = 'Find USB dead drops near you: USB sticks hidden in walls that anyone can plug into to share files offline and anonymously. Explore the world map, hunt them down, report if they still work and hide your own.';
+    public const string DEFAULT_DESCRIPTION = 'Find USB dead drops near you: USB sticks hidden in walls that anyone can plug into to share files offline and anonymously. Explore the world map, hunt them down, sign their logbook and hide your own.';
 
     public function __construct(private UrlGeneratorInterface $urlGenerator)
     {
@@ -100,7 +100,7 @@ final readonly class Seo
             'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
             'featureList' => [
                 'World map of USB dead drops',
-                'Status reports from people who found them',
+                'A logbook signed by the people who found them',
                 'Add your own dead drop',
                 'City search',
             ],

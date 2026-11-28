@@ -17,12 +17,12 @@ People love dead drops because they combine:
 ## How deaddrops.me works
 
 1. **Explore the map.** Every dot is a drop. Zoomed out, drops are grouped; zoom in to see them one by one. Search a city to jump there.
-2. **Open a drop.** See its type, capacity, status and when it was last checked. Members also get the exact position, the pictures, the hints and the history of reports.
+2. **Open a drop.** See its type, capacity, status and when it was last checked. Members also get the exact position, the pictures, the hints and the logbook, where hunters write when they found it, missed it or saw it dead.
 3. **Go find it.** Use the directions link, look for the spot in the pictures, then plug in.
 4. **Report what you found.** Tell everyone if the drop still works, could not be found, or is gone. This keeps the map useful for the next hunter.
 5. **Hide your own.** Add your drop to the map in a minute, with pictures and hints.
 
-Creating an account is free. It unlocks exact positions, pictures and reports, and lets you add drops. Positions shown to visitors without an account are rounded to about a kilometre, so the hunt stays a hunt and drops stay a little secret.
+Creating an account is free. It unlocks exact positions, pictures and logbooks, and lets you sign logbooks and add drops. Positions shown to visitors without an account are rounded to about a kilometre, so the hunt stays a hunt and drops stay a little secret.
 
 ## Statuses
 

@@ -11,7 +11,7 @@ A dead drop is anonymous: you can't know who plugged in before you. A few habits
 ## Dead drop etiquette
 
 - **Leave it as you found it**, or better. Don't delete other people's files; add your own next to them.
-- **Report the status** after every visit, even when you could not find the drop. Reports are what keep the map alive.
+- **Sign the logbook** after every visit: found it, couldn't find it, it's dead, or just a note. Entries, even the ones that say you could not find it, are what keep the map alive.
 - **Be discreet**: a drop is a small secret shared with strangers. Don't draw attention to it.
 - **Respect places and people**: no trespassing, no damage to private walls, no drops on protected monuments.
 - **Share something worth finding**: a song you made, photos of the neighbourhood, a story, a game, a note for the next hunter.

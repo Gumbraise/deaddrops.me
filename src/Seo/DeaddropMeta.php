@@ -26,7 +26,7 @@ final readonly class DeaddropMeta
         $what = $deaddrop->getType()->label().(null !== $capacity ? ' of '.$capacity : '');
         $where = null !== $country ? ' hidden in '.$country : ' hidden in public space';
         $description = \sprintf(
-            '%s%s since %s. Status: %s. Find it on the deaddrops.me map, read the hints and report whether it still works.',
+            '%s%s since %s. Status: %s. Find it on the deaddrops.me map, read the hints and sign its logbook.',
             $what,
             $where,
             $deaddrop->getCreatedAt()->format('Y'),

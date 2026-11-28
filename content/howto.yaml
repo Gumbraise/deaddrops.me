@@ -4,7 +4,7 @@ intro: |
 guides:
   - id: find
     name: "How to find and use a USB dead drop"
-    description: "Find a hidden USB dead drop near you, plug in safely, share files and report its status."
+    description: "Find a hidden USB dead drop near you, plug in safely, share files and sign its logbook."
     totalTime: "PT1H"
     tools:
       - A spare laptop, or a phone with a USB-OTG adapter
@@ -20,8 +20,8 @@ guides:
         text: "Connect a spare laptop or a phone with a USB adapter. Turn off autorun, never run programs from the drop and scan files before opening them."
       - name: "Share something"
         text: "Copy the files you like and leave something of yours for the next person, without deleting what others left."
-      - name: "Report the status"
-        text: "Tell everyone whether the drop works, could not be found or is gone. Your report keeps the map accurate."
+      - name: "Sign the logbook"
+        text: "Write whether you found it, could not find it or saw it dead, or just leave a note. Your entry keeps the map accurate and tells the next hunters who came before them."
 
   - id: hide
     name: "How to hide your own USB dead drop"
