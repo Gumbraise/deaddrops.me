@@ -1,2 +1,7 @@
 framework:
-    lock: '%env(LOCK_DSN)%'
+    # Locks live in Redis, shared by every container (imports, scheduler).
+    lock: '%env(REDIS_URL)%'
+
+when@test:
+    framework:
+        lock: 'flock'
