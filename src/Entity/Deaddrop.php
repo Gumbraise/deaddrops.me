@@ -69,6 +69,10 @@ class Deaddrop
     #[ORM\Column(length: 20, enumType: DeaddropState::class, options: ['default' => 'published'])]
     private DeaddropState $state = DeaddropState::Published;
 
+    /** Paid drop: the tokens it costs to see it. Null for a free drop. */
+    #[ORM\Column(nullable: true)]
+    private ?int $tokenPrice = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
@@ -301,6 +305,23 @@ class Deaddrop
         $this->state = $state;
 
         return $this;
+    }
+
+    public function getTokenPrice(): ?int
+    {
+        return $this->tokenPrice;
+    }
+
+    public function setTokenPrice(?int $tokenPrice): static
+    {
+        $this->tokenPrice = $tokenPrice;
+
+        return $this;
+    }
+
+    public function isPaid(): bool
+    {
+        return null !== $this->tokenPrice;
     }
 
     /**

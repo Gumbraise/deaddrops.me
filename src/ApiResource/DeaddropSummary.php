@@ -84,8 +84,12 @@ final class DeaddropSummary
     public ?string $countryCode = null;
     public float $latitude;
     public float $longitude;
-    #[ApiProperty(description: 'False when the position was rounded to about 1 km (anonymous visitors).')]
+    #[ApiProperty(description: 'False when the position was rounded to about 1 km (anonymous visitors, paid drops not unlocked).')]
     public bool $precise = false;
+    #[ApiProperty(description: 'Paid drop: what it costs to unlock, in tokens. Null for a free drop.')]
+    public ?int $tokenPrice = null;
+    #[ApiProperty(description: 'A paid drop the visitor has not unlocked.')]
+    public bool $locked = false;
     #[ApiProperty(description: 'Members only. The first picture of the drop.')]
     public ?string $coverUrl = null;
     public \DateTimeImmutable $createdAt;

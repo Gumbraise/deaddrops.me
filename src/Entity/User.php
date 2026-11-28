@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
@@ -78,6 +79,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /** Whether the user wants news, tips and offers by email. */
     #[ORM\Column(options: ['default' => false])]
     private bool $marketingOptIn = false;
+
+    /** Sum of the token transactions, kept here to read it without adding them up. */
+    #[ORM\Column(options: ['default' => 0])]
+    private int $tokenBalance = 0;
+
+    #[ORM\Column(length: 50, nullable: true)]
+    private ?string $stripeCustomerId = null;
+
+    private const string BILLING_NAMESPACE = '6f1c3e2a-8d4b-5a7e-9c1f-2b3d4e5f6a7b';
 
     /** No 0/O, 1/I: codes are read aloud and typed. */
     public const string FRIEND_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -272,5 +282,37 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->friendCode = $friendCode;
 
         return $this;
+    }
+
+    public function getTokenBalance(): int
+    {
+        return $this->tokenBalance;
+    }
+
+    /**
+     * Only through TokenWallet, which writes the matching transaction.
+     */
+    public function addTokens(int $amount): void
+    {
+        $this->tokenBalance += $amount;
+    }
+
+    public function getStripeCustomerId(): ?string
+    {
+        return $this->stripeCustomerId;
+    }
+
+    public function setStripeCustomerId(?string $stripeCustomerId): void
+    {
+        $this->stripeCustomerId = $stripeCustomerId;
+    }
+
+    /**
+     * Ties the purchases made in the apps to this account: the appAccountToken of StoreKit,
+     * the obfuscatedAccountId of Google Play. Not personal data: nothing can be read from it.
+     */
+    public function getBillingAccountId(): string
+    {
+        return Uuid::v5(Uuid::fromString(self::BILLING_NAMESPACE), (string) $this->id)->toRfc4122();
     }
 }

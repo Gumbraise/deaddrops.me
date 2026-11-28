@@ -5,6 +5,7 @@ namespace App\State\Deaddrop;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\DeaddropSummary;
+use App\Billing\PaidDropAccess;
 use App\Deaddrop\LocationPrecision;
 use App\Entity\Deaddrop;
 use App\Entity\User;
@@ -28,6 +29,7 @@ final readonly class DeaddropSummaryProvider implements ProviderInterface
         private DeaddropRepository $deaddropRepository,
         private DeaddropReportRepository $reportRepository,
         private PictureUrls $pictureUrls,
+        private PaidDropAccess $paidDropAccess,
         private Security $security,
     ) {
     }
@@ -61,9 +63,10 @@ final readonly class DeaddropSummaryProvider implements ProviderInterface
             default => throw new \LogicException('Unknown operation.'),
         };
 
-        $precise = $this->security->isGranted(DeaddropVoter::VIEW_DETAILS);
+        $members = $this->security->isGranted(DeaddropVoter::VIEW_DETAILS);
+        $locked = $this->paidDropAccess->lockedAmong($user, array_map(static fn (Deaddrop $deaddrop): int => (int) $deaddrop->getId(), $deaddrops));
 
-        return array_map(fn (Deaddrop $deaddrop): DeaddropSummary => $this->summary($deaddrop, $precise), $deaddrops);
+        return array_map(fn (Deaddrop $deaddrop): DeaddropSummary => $this->summary($deaddrop, $members, isset($locked[$deaddrop->getId()])), $deaddrops);
     }
 
     /**
@@ -82,8 +85,9 @@ final readonly class DeaddropSummaryProvider implements ProviderInterface
         return [] === $ids ? [] : $this->deaddropRepository->findBy(['id' => $ids], ['name' => 'ASC']);
     }
 
-    private function summary(Deaddrop $deaddrop, bool $precise): DeaddropSummary
+    private function summary(Deaddrop $deaddrop, bool $members, bool $locked = false): DeaddropSummary
     {
+        $precise = $members && !$locked;
         $summary = new DeaddropSummary();
         $summary->id = (int) $deaddrop->getId();
         $summary->name = $deaddrop->getName();
@@ -95,6 +99,8 @@ final readonly class DeaddropSummaryProvider implements ProviderInterface
         $summary->latitude = $precise ? $deaddrop->getLatitude() : LocationPrecision::approximate($deaddrop->getLatitude());
         $summary->longitude = $precise ? $deaddrop->getLongitude() : LocationPrecision::approximate($deaddrop->getLongitude());
         $summary->coverUrl = $precise ? $this->pictureUrls->deaddropCover($deaddrop) : null;
+        $summary->tokenPrice = $deaddrop->getTokenPrice();
+        $summary->locked = $locked;
         $summary->createdAt = $deaddrop->getCreatedAt();
 
         return $summary;

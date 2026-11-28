@@ -305,4 +305,33 @@ class DeaddropRepository extends ServiceEntityRepository
 
         return null === $max ? null : (int) $max;
     }
+
+    /**
+     * Among the given drops, the paid ones with their creator.
+     *
+     * @param list<int> $ids
+     *
+     * @return array<int, int|null> creator ID keyed by drop ID
+     */
+    public function findPaidAuthorsAmong(array $ids): array
+    {
+        if ([] === $ids) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('d')
+            ->select('d.id', 'IDENTITY(d.author) AS authorId')
+            ->where('d.id IN (:ids)')
+            ->andWhere('d.tokenPrice IS NOT NULL')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->getArrayResult();
+
+        $authors = [];
+        foreach ($rows as $row) {
+            $authors[(int) $row['id']] = null === $row['authorId'] ? null : (int) $row['authorId'];
+        }
+
+        return $authors;
+    }
 }

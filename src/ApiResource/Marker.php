@@ -57,8 +57,10 @@ final readonly class Marker
         public int $working,
         #[ApiProperty(description: 'Status of the drop, null for a cluster.')]
         public ?DeaddropStatus $status,
-        #[ApiProperty(description: 'False when positions were rounded to about 1 km (anonymous visitors).')]
+        #[ApiProperty(description: 'False when positions were rounded to about 1 km (anonymous visitors, paid drops not unlocked).')]
         public bool $precise,
+        #[ApiProperty(description: 'A paid drop the visitor has not unlocked.')]
+        public bool $locked = false,
     ) {
     }
 }

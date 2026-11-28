@@ -36,6 +36,7 @@ final class ApiTest extends WebTestCase
             'working' => 1,
             'status' => 'working',
             'precise' => false,
+            'locked' => false,
         ]], $markers);
     }
 
