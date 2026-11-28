@@ -1,0 +1,38 @@
+# deaddrops.me
+
+> {{ description }}
+
+deaddrops.me is a free world map of USB dead drops: USB sticks cemented into walls and other public structures, with only the connector sticking out. Anyone can plug in a laptop or a phone to anonymously drop and pick up files, without internet. Finding them is an urban treasure hunt; hiding one is a small art project.
+
+Key facts:
+- {{ stats.total|number_format }} dead drops listed in {{ stats.countries }} countries, {{ stats.working|number_format }} confirmed working.
+- Statuses: Working (recently confirmed), Unconfirmed (not checked lately), Dead (broken, stolen or gone).
+- Browsing is free. A free account unlocks exact positions, pictures, hints and status reports, and lets people add drops.
+- Visitors without an account see positions rounded to about 1 km.
+- Safety: use a spare device, disable autorun, never run programs found on a drop, scan files.
+
+## Pages
+
+- [World map]({{ url('app_home') }}): every dead drop on an interactive map, with city search.
+- [What is a USB dead drop?]({{ url('app_about') }}): the concept, how the site works, safety and FAQ.
+- [How to find, use and hide a dead drop]({{ url('app_guide') }}): step-by-step guides, tools and etiquette.
+- [Dead drops by country]({{ url('app_countries') }}): every country with its number of drops.
+- Each drop has its own page: {{ url('app_home') }}d/{id}
+
+## Countries with the most dead drops
+
+{% for country in countries|slice(0, 15) %}
+- [{{ country.name }}]({{ url('app_country', {code: country.countryCode|lower}) }}): {{ country.total }} drops, {{ country.working }} working
+{% endfor %}
+
+## API
+
+- [API documentation]({{ url('api_doc') }}): public JSON API (API Platform).
+- [Markers]({{ url('_api_/markers_get_collection') }}?bbox=-180,-85,180,85&zoom=2): drops or clusters inside a bounding box.
+- [Drop]({{ url('app_home') }}api/deaddrops/{id}): public details of a drop.
+- [Places]({{ url('_api_/places_get_collection') }}?q=Berlin): city search.
+
+## Optional
+
+- [Full text]({{ url('app_llms_full_txt') }}): the complete guide and FAQ in one file.
+- [Sitemap]({{ url('app_sitemap') }})

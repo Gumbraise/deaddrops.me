@@ -1,0 +1,47 @@
+# deaddrops.me — complete guide to USB dead drops
+
+> {{ description }}
+
+Source: {{ url('app_home') }} — {{ stats.total|number_format }} dead drops in {{ stats.countries }} countries, {{ stats.working|number_format }} confirmed working.
+
+# What is a USB dead drop?
+
+{{ about|raw }}
+
+# {{ howTo.guides|map(g => g.name)|join(' / ') }}
+
+{{ howTo.intro|raw }}
+{% for guide in howTo.guides %}
+
+## {{ guide.name }}
+
+{{ guide.description }}
+{% if guide.supplies is defined %}
+
+Supplies: {{ guide.supplies|join(', ') }}.
+{% endif %}
+{% if guide.tools is defined %}
+
+Tools: {{ guide.tools|join(', ') }}.
+{% endif %}
+
+{% for step in guide.steps %}
+{{ loop.index }}. **{{ step.name }}.** {{ step.text }}
+{% endfor %}
+{% endfor %}
+
+{{ guide|raw }}
+
+# Frequently asked questions
+{% for item in faq %}
+
+## {{ item.question }}
+
+{{ item.answer }}
+{% endfor %}
+
+# Dead drops by country
+
+{% for country in countries %}
+- {{ country.name }}: {{ country.total }} drops ({{ country.working }} working) — {{ url('app_country', {code: country.countryCode|lower}) }}
+{% endfor %}

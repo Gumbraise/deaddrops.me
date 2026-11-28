@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>{{ url('app_home') }}</loc>
+        <lastmod>{{ lastUpdate|date('Y-m-d') }}</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>1.0</priority>
+    </url>
+{% for route in ['app_about', 'app_guide'] %}
+    <url>
+        <loc>{{ url(route) }}</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+{% endfor %}
+    <url>
+        <loc>{{ url('app_countries') }}</loc>
+        <lastmod>{{ lastUpdate|date('Y-m-d') }}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+{% for country in countries %}
+    <url>
+        <loc>{{ url('app_country', {code: country.countryCode|lower}) }}</loc>
+        <lastmod>{{ country.lastUpdate|date('Y-m-d') }}</lastmod>
+        <changefreq>weekly</changefreq>
+        <priority>0.7</priority>
+    </url>
+{% endfor %}
+{% for deaddrop in deaddrops %}
+    <url>
+        <loc>{{ url('app_deaddrop_show', {id: deaddrop.id}) }}</loc>
+        <lastmod>{{ deaddrop.updatedAt|date('Y-m-d') }}</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.5</priority>
+    </url>
+{% endfor %}
+</urlset>

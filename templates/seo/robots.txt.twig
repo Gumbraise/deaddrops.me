@@ -1,0 +1,15 @@
+# {{ url('app_home') }}
+# Every crawler is welcome, AI assistants included: {{ url('app_llms_txt') }} summarises the site.
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /new
+Disallow: /login
+Disallow: /logout
+Disallow: /register
+Disallow: /reset-password
+Disallow: /deaddrops/images/
+Disallow: /*/report$
+
+Sitemap: {{ url('app_sitemap') }}
