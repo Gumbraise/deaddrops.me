@@ -44,6 +44,7 @@ final class RegistrationController extends ModalController
             /** @var string $plainPassword */
             $plainPassword = $form->get('plainPassword')->getData();
             $user->setPassword($passwordHasher->hashPassword($user, $plainPassword));
+            $user->acceptTerms();
 
             $entityManager->persist($user);
             $entityManager->flush();

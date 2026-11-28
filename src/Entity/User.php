@@ -48,6 +48,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $lastLoginAt = null;
 
+    /** When the user accepted the terms of use and the privacy policy. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $termsAcceptedAt = null;
+
+    /** Whether the user wants news, tips and offers by email. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $marketingOptIn = false;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -146,5 +154,29 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
 
         return $data;
+    }
+
+    public function getTermsAcceptedAt(): ?\DateTimeImmutable
+    {
+        return $this->termsAcceptedAt;
+    }
+
+    public function acceptTerms(?\DateTimeImmutable $at = null): static
+    {
+        $this->termsAcceptedAt = $at ?? new \DateTimeImmutable();
+
+        return $this;
+    }
+
+    public function isMarketingOptIn(): bool
+    {
+        return $this->marketingOptIn;
+    }
+
+    public function setMarketingOptIn(bool $marketingOptIn): static
+    {
+        $this->marketingOptIn = $marketingOptIn;
+
+        return $this;
     }
 }

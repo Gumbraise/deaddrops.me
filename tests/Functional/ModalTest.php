@@ -71,6 +71,7 @@ final class ModalTest extends WebTestCase
             'registration_form[email]' => 'bob@example.test',
             'registration_form[plainPassword][first]' => self::PASSWORD,
             'registration_form[plainPassword][second]' => self::PASSWORD,
+            'registration_form[agreeTerms]' => true,
             '_target_path' => '/d/7',
         ], serverParameters: self::MODAL_FORM);
 
@@ -86,6 +87,7 @@ final class ModalTest extends WebTestCase
             'registration_form[email]' => 'eve@example.test',
             'registration_form[plainPassword][first]' => self::PASSWORD,
             'registration_form[plainPassword][second]' => self::PASSWORD,
+            'registration_form[agreeTerms]' => true,
             '_target_path' => '//evil.example/phish',
         ], serverParameters: self::MODAL_FORM);
 

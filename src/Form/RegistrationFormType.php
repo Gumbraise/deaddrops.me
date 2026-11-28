@@ -4,10 +4,12 @@ namespace App\Form;
 
 use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * @extends AbstractType<User>
@@ -32,6 +34,16 @@ final class RegistrationFormType extends AbstractType
             ])
             ->add('plainPassword', NewPasswordType::class, [
                 'mapped' => false,
+            ])
+            ->add('agreeTerms', CheckboxType::class, [
+                'mapped' => false,
+                'label' => 'I accept the <a href="/terms" target="_blank" class="underline underline-offset-4">terms of use</a> and the <a href="/privacy" target="_blank" class="underline underline-offset-4">privacy policy</a>',
+                'label_html' => true,
+                'constraints' => [new Assert\IsTrue(message: 'You must accept the terms of use and the privacy policy.')],
+            ])
+            ->add('marketingOptIn', CheckboxType::class, [
+                'label' => 'Email me news, tips and offers',
+                'required' => false,
             ]);
     }
 

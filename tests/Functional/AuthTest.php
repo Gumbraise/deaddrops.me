@@ -21,11 +21,15 @@ final class AuthTest extends WebTestCase
             'registration_form[email]' => 'Bob@Example.test',
             'registration_form[plainPassword][first]' => self::PASSWORD,
             'registration_form[plainPassword][second]' => self::PASSWORD,
+            'registration_form[agreeTerms]' => true,
+            'registration_form[marketingOptIn]' => true,
         ]);
 
         self::assertResponseRedirects();
         $user = static::getContainer()->get(UserRepository::class)->findOneByEmail('bob@example.test');
         self::assertInstanceOf(User::class, $user);
+        self::assertNotNull($user->getTermsAcceptedAt());
+        self::assertTrue($user->isMarketingOptIn());
         self::assertNotSame(self::PASSWORD, $user->getPassword());
 
         self::assertQueuedEmailCount(1);
@@ -62,7 +66,7 @@ final class AuthTest extends WebTestCase
         $client->submitForm('Create account');
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorCount(3, '[data-slot=field-error]'); // username, email, password
+        self::assertSelectorCount(4, '[data-slot=field-error]'); // username, email, password, terms
     }
 
     public function testLoginSendsANewLoginNotification(): void
@@ -140,5 +144,32 @@ final class AuthTest extends WebTestCase
 
         self::assertResponseRedirects('/reset-password/check-email');
         self::assertQueuedEmailCount(0);
+    }
+
+    public function testRegistrationRequiresTheTerms(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/register');
+        $client->submitForm('Create account', [
+            'registration_form[username]' => 'bob',
+            'registration_form[email]' => 'bob@example.test',
+            'registration_form[plainPassword][first]' => self::PASSWORD,
+            'registration_form[plainPassword][second]' => self::PASSWORD,
+        ]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('form', 'You must accept the terms of use and the privacy policy.');
+        self::assertNull(static::getContainer()->get(UserRepository::class)->findOneByEmail('bob@example.test'));
+    }
+
+    public function testTheLegalPagesAreOnline(): void
+    {
+        $client = static::createClient();
+        foreach (['/terms' => 'Terms of use', '/privacy' => 'Privacy policy'] as $url => $title) {
+            $client->request('GET', $url);
+            self::assertResponseIsSuccessful();
+            self::assertSelectorTextContains('h1', $title);
+            self::assertSelectorExists('footer a[href="'.$url.'"]');
+        }
     }
 }
