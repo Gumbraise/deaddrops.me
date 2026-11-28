@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 final class RegistrationController extends ModalController
 {
@@ -22,6 +23,7 @@ final class RegistrationController extends ModalController
         EntityManagerInterface $entityManager,
         Security $security,
         AccountMailer $mailer,
+        #[Target('registration')]
         RateLimiterFactoryInterface $registrationLimiter,
     ): Response {
         if (null !== $this->getUser()) {

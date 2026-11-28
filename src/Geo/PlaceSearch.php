@@ -18,6 +18,7 @@ final readonly class PlaceSearch
     public const int MAX_RESULTS = 8;
 
     public function __construct(
+        #[Target('open_meteo_geocoding.client')]
         private HttpClientInterface $openMeteoGeocodingClient,
         #[Target('places.cache')]
         private CacheInterface $cache,

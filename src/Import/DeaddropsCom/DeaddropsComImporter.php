@@ -16,6 +16,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Pulls drops from the public deaddrops.com database. Read-only: nothing is ever sent back to deaddrops.com.
@@ -23,6 +24,7 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
 final readonly class DeaddropsComImporter
 {
     public function __construct(
+        #[Target('deaddrops_com.client')]
         private HttpClientInterface $deaddropsComClient,
         private DeaddropsComPageParser $parser,
         private DeaddropRepository $deaddropRepository,

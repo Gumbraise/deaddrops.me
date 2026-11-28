@@ -12,6 +12,7 @@ use App\Enum\ImageKind;
 use App\Storage\DeaddropImageStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Writes on drops, shared by the website and the API. Drops added here stay on deaddrops.me.
@@ -21,7 +22,9 @@ final readonly class DeaddropManager
     public function __construct(
         private EntityManagerInterface $entityManager,
         private DeaddropImageStorage $imageStorage,
+        #[Target('deaddrop_creation')]
         private RateLimiterFactoryInterface $deaddropCreationLimiter,
+        #[Target('deaddrop_report')]
         private RateLimiterFactoryInterface $deaddropReportLimiter,
     ) {
     }

@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Component\DependencyInjection\Attribute\Target;
 
 /**
  * Protects /api before anything else runs:
@@ -18,7 +19,10 @@ use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 20)]
 final readonly class ApiRequestGuard
 {
-    public function __construct(private RateLimiterFactoryInterface $apiReadLimiter)
+    public function __construct(
+        #[Target('api_read')]
+        private RateLimiterFactoryInterface $apiReadLimiter,
+    )
     {
     }
 
