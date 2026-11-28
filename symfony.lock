@@ -115,6 +115,15 @@
             "config/packages/debug.yaml"
         ]
     },
+    "symfony/firebase-notifier": {
+        "version": "8.2",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "8.2",
+            "ref": "c6e9661886b634c10533b0c584c75a44478f2a67"
+        }
+    },
     "symfony/flex": {
         "version": "2.12",
         "recipe": {
