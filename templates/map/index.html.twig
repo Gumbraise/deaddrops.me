@@ -25,6 +25,7 @@
         data-deaddrop-map-show-url-value="{{ path('app_deaddrop_show', {id: 0})|slice(0, -1) }}"
         data-deaddrop-map-new-url-value="{{ path('app_deaddrop_new') }}"
         data-deaddrop-map-home-url-value="{{ path('app_home') }}"
+        data-deaddrop-map-home-title-value="{{ seo_default_meta().title }}"
         data-deaddrop-map-basemap-value="{{ basemap|json_encode }}"
         data-deaddrop-map-open-url-value="{{ open_url ?? '' }}"
         data-deaddrop-map-selected-id-value="{{ selected_id ?? 0 }}"
