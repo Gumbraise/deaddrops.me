@@ -1,0 +1,16 @@
+{% apply inky_to_html|inline_css(source('emails/email.css')) %}
+    <table class="spacer"><tr><td>&nbsp;</td></tr></table>
+    <container>
+        <wrapper class="wrapper-inner">
+            <a class="brand" href="{{ url('app_home') }}">deaddrops<span>.me</span></a>
+            {% block content %}{% endblock %}
+        </wrapper>
+    </container>
+    <table class="footer" align="center">
+        <tr>
+            <td>
+                <p>{% block footer %}You receive this email because you have an account on <a href="{{ url('app_home') }}">deaddrops.me</a>.{% endblock %}</p>
+            </td>
+        </tr>
+    </table>
+{% endapply %}

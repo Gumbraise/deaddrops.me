@@ -1,0 +1,18 @@
+{% extends 'emails/layout.html.twig' %}
+
+{% block content %}
+    <h1>New login to your account</h1>
+    <p>Hi {{ username }}, someone just logged in to your deaddrops.me account.</p>
+    <table class="details">
+        <tr><td class="label">When</td><td>{{ login.at|date('l j F Y, H:i', 'UTC') }} (UTC)</td></tr>
+        <tr><td class="label">Browser</td><td>{{ login.browser }}</td></tr>
+        <tr><td class="label">System</td><td>{{ login.operatingSystem }}</td></tr>
+        <tr><td class="label">Device</td><td>{{ login.device }}</td></tr>
+        <tr><td class="label">IP address</td><td>{{ login.ipAddress ?? 'Unknown' }}</td></tr>
+    </table>
+    <p>If this was you, you can ignore this email.</p>
+    <p><strong>Not you?</strong> Change your password right away: it also logs out every device that stayed connected.</p>
+    <button class="button" href="{{ url('app_forgot_password_request') }}">Reset my password</button>
+{% endblock %}
+
+{% block footer %}This security notification is sent on every new login to your <a href="{{ url('app_home') }}">deaddrops.me</a> account.{% endblock %}
