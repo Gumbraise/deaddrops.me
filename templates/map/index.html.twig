@@ -85,7 +85,7 @@
         </div>
 
         <div class="pointer-events-none absolute right-3 bottom-24 z-10 flex flex-col items-end gap-2 sm:right-4">
-            <twig:Button variant="outline" size="icon-lg" class="pointer-events-auto bg-background/90 shadow-sm backdrop-blur" data-action="deaddrop-map#locate" aria-label="Show my position" title="Show my position">
+            <twig:Button variant="outline" size="icon-lg" class="pointer-events-auto bg-background/90 shadow-sm backdrop-blur data-[state=active]:text-blue-500 data-[state=denied]:text-muted-foreground data-[state=searching]:animate-pulse" data-deaddrop-map-target="locateButton" data-action="deaddrop-map#locate" aria-label="Show my position" title="Show my position">
                 <twig:ux:icon name="lucide:locate-fixed" />
             </twig:Button>
             <twig:Button size="lg" class="pointer-events-auto shadow-sm" data-action="deaddrop-map#startCreating">

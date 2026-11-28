@@ -18,12 +18,13 @@ const PALETTES = {
  *  - loads the drops of the visible area from the API (/api/markers) and draws them on a canvas;
  *  - draws the background (white or black map, following the theme), see lib/basemap.js;
  *  - opens drops and the "add a drop" form in the drawer (a Turbo Frame inside the shadcn Sheet);
- *  - lets the user pick the position of a new drop on the map.
+ *  - lets the user pick the position of a new drop on the map;
+ *  - shows the user's own position (it never leaves the browser).
  *
  * The drawer is a side panel on large screens and a bottom sheet on small ones (swipe its handle down to close it).
  */
 export default class extends Controller {
-    static targets = ['map', 'sheet', 'dialog', 'frame', 'counter', 'handle'];
+    static targets = ['map', 'sheet', 'dialog', 'frame', 'counter', 'handle', 'locateButton'];
 
     static values = {
         markersUrl: String,
@@ -45,6 +46,11 @@ export default class extends Controller {
     creating = false;
     fetchController = null;
     fetchTimer = null;
+    locationWatch = null;
+    locationMarker = null;
+    locationAccuracy = null;
+    lastLocation = null;
+    flyToNextLocation = false;
 
     connect() {
         this.themeObserver = new MutationObserver(() => this.applyTheme());
@@ -60,6 +66,7 @@ export default class extends Controller {
         clearTimeout(this.fetchTimer);
         this.basemap?.destroy();
         this.basemap = null;
+        this.stopLocating();
         this.map = null;
     }
 
@@ -95,6 +102,7 @@ export default class extends Controller {
         map.on('click', (e) => this.mapClicked(e));
 
         this.fetchMarkers();
+        this.resumeLocating();
 
         if (this.openUrlValue) {
             this.openDrawer(this.openUrlValue, { push: false });
@@ -228,15 +236,125 @@ export default class extends Controller {
         localStorage.setItem(VIEW_STORAGE_KEY, JSON.stringify({ lat: center.lat, lng: center.lng, zoom: this.map.getZoom() }));
     }
 
+    // --- User position ----------------------------------------------------
+
+    /*
+     * "Show my position" button: starts following the position and centers the map on it.
+     */
     locate() {
-        if (!navigator.geolocation) {
+        if (!navigator.geolocation || !this.map) {
             return;
         }
-        navigator.geolocation.getCurrentPosition(
-            ({ coords }) => this.map?.flyTo([coords.latitude, coords.longitude], 14),
-            () => {},
-            { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+        if (this.lastLocation) {
+            this.map.flyTo(this.lastLocation, Math.max(this.map.getZoom(), 15));
+        } else {
+            this.flyToNextLocation = true;
+        }
+        this.startLocating();
+    }
+
+    /*
+     * The user already allowed the location for this site: show the dot right away, without moving the map.
+     */
+    async resumeLocating() {
+        try {
+            const permission = await navigator.permissions?.query({ name: 'geolocation' });
+            if (permission?.state === 'granted') {
+                this.startLocating();
+            }
+        } catch {
+            // Permissions API not available: wait for the button.
+        }
+    }
+
+    startLocating() {
+        if (this.locationWatch !== null || !navigator.geolocation) {
+            return;
+        }
+        this.setLocateState('searching');
+        this.locationWatch = navigator.geolocation.watchPosition(
+            (position) => this.locationFound(position),
+            (error) => this.locationFailed(error),
+            { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 },
         );
+    }
+
+    stopLocating() {
+        if (this.locationWatch !== null) {
+            navigator.geolocation.clearWatch(this.locationWatch);
+            this.locationWatch = null;
+        }
+        this.locationMarker?.remove();
+        this.locationAccuracy?.remove();
+        this.locationMarker = null;
+        this.locationAccuracy = null;
+    }
+
+    locationFound({ coords }) {
+        if (!this.map) {
+            return;
+        }
+        const latlng = [coords.latitude, coords.longitude];
+        this.lastLocation = latlng;
+
+        if (!this.locationMarker) {
+            this.locationAccuracy = this.L.circle(latlng, {
+                radius: coords.accuracy,
+                color: '#3b82f6',
+                weight: 1,
+                opacity: 0.5,
+                fillColor: '#3b82f6',
+                fillOpacity: 0.1,
+                interactive: false,
+            }).addTo(this.map);
+            this.locationMarker = this.L.marker(latlng, {
+                icon: this.L.divIcon({
+                    className: '',
+                    html: '<span class="relative flex size-4"><span class="absolute inline-flex size-full animate-ping rounded-full bg-blue-500/60"></span><span class="relative inline-flex size-4 rounded-full border-2 border-white bg-blue-500 shadow-md"></span></span>',
+                    iconSize: [16, 16],
+                    iconAnchor: [8, 8],
+                }),
+                interactive: false,
+                keyboard: false,
+                zIndexOffset: 1000,
+                title: 'Your position',
+            }).addTo(this.map);
+        } else {
+            this.locationMarker.setLatLng(latlng);
+            this.locationAccuracy.setLatLng(latlng).setRadius(coords.accuracy);
+        }
+
+        this.setLocateState('active');
+        if (this.flyToNextLocation) {
+            this.flyToNextLocation = false;
+            this.map.flyTo(latlng, Math.max(this.map.getZoom(), 15));
+        }
+    }
+
+    locationFailed(error) {
+        if (error.code === error.PERMISSION_DENIED) {
+            this.stopLocating();
+            this.setLocateState('denied');
+        } else if (!this.lastLocation) {
+            // Position unavailable or too slow: keep watching, it may come later.
+            this.setLocateState('searching');
+        }
+        this.flyToNextLocation = false;
+    }
+
+    setLocateState(state) {
+        if (!this.hasLocateButtonTarget) {
+            return;
+        }
+        const button = this.locateButtonTarget;
+        button.dataset.state = state;
+        const titles = {
+            searching: 'Looking for your position…',
+            active: 'Center on my position',
+            denied: 'Location is blocked: allow it in your browser settings',
+        };
+        button.title = titles[state] ?? 'Show my position';
+        button.setAttribute('aria-label', button.title);
     }
 
     // --- Drawer ------------------------------------------------------------
