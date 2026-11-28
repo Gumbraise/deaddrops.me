@@ -45,7 +45,7 @@ final class DeaddropDrawerTest extends WebTestCase
         $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
 
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('turbo-frame#drawer h2', 'Pont Neuf');
+        self::assertSelectorTextContains('turbo-frame#drawer h1', 'Pont Neuf');
         self::assertSelectorTextContains('turbo-frame#drawer', 'Approximate area');
         self::assertSelectorTextContains('turbo-frame#drawer', 'Create an account');
         self::assertSelectorTextNotContains('turbo-frame#drawer', 'Secret street');
