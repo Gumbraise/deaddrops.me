@@ -196,12 +196,16 @@ final class ApiTest extends WebTestCase
         self::assertSame('dead', $entry['status']);
         self::assertSame('alice', $entry['author']);
 
-        $note = $this->postJson('/api/deaddrops/'.$deaddrop->getId().'/reports', ['type' => 'note', 'comment' => 'Hope someone fixes it.']);
+        self::assertSame(new \DateTimeImmutable('today')->format('Y-m-d'), $entry['visitedOn']);
+        self::assertNull($entry['photo']);
+
+        $note = $this->postJson('/api/deaddrops/'.$deaddrop->getId().'/reports', ['type' => 'note', 'comment' => 'Hope someone fixes it.', 'visitedOn' => '2025-03-02']);
         self::assertResponseStatusCodeSame(201);
         self::assertNull($note['status']);
+        self::assertSame('2025-03-02', $note['visitedOn']);
 
         $entries = $this->getJson('/api/deaddrops/'.$deaddrop->getId().'/reports');
-        self::assertSame(['note', 'dead'], array_column($entries, 'type'));
+        self::assertSame(['dead', 'note'], array_column($entries, 'type'));
 
         $this->em()->clear();
         self::assertSame(DeaddropStatus::Dead, $this->em()->find(Deaddrop::class, $deaddrop->getId())?->getStatus());

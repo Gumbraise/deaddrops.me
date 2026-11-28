@@ -32,7 +32,7 @@
             {%- endfor -%}
         </twig:NativeSelect>
     {%- else -%}
-        {%- set type = 'password' in prefixes ? 'password' : ('email' in prefixes ? 'email' : ('file' in prefixes ? 'file' : ('number' in prefixes ? 'number' : 'text'))) -%}
+        {%- set type = 'password' in prefixes ? 'password' : ('email' in prefixes ? 'email' : ('file' in prefixes ? 'file' : ('number' in prefixes ? 'number' : ('date' in prefixes ? 'date' : 'text')))) -%}
         <twig:Input type="{{ type }}" value="{{ type in ['password', 'file'] ? false : vars.value }}" {{ ...input_attrs }} />
     {%- endif -%}
     {%- if description or vars.help -%}

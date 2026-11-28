@@ -5,7 +5,6 @@ namespace App\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\ReportView;
-use App\Entity\DeaddropReport;
 use App\Repository\DeaddropReportRepository;
 use App\Repository\DeaddropRepository;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -20,6 +19,7 @@ final readonly class ReportCollectionProvider implements ProviderInterface
     public function __construct(
         private DeaddropRepository $deaddropRepository,
         private DeaddropReportRepository $reportRepository,
+        private ReportViewFactory $viewFactory,
     ) {
     }
 
@@ -32,20 +32,8 @@ final readonly class ReportCollectionProvider implements ProviderInterface
             ?? throw new NotFoundHttpException('Drop not found.');
 
         return array_map(
-            static fn (DeaddropReport $report): ReportView => self::toView($report),
+            $this->viewFactory->create(...),
             $this->reportRepository->findLatestFor($deaddrop, self::LIMIT),
-        );
-    }
-
-    public static function toView(DeaddropReport $report): ReportView
-    {
-        return new ReportView(
-            id: (int) $report->getId(),
-            type: $report->getType(),
-            status: $report->getStatus(),
-            comment: $report->getComment(),
-            author: $report->getAuthor()?->getUsername(),
-            createdAt: $report->getCreatedAt(),
         );
     }
 }

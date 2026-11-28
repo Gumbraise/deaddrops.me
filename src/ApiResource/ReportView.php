@@ -12,6 +12,8 @@ use App\Enum\LogType;
 use App\Security\DeaddropVoter;
 use App\State\CreateReportProcessor;
 use App\State\ReportCollectionProvider;
+use Symfony\Component\Serializer\Attribute\Context;
+use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 
 /**
  * An entry of the logbook of a drop: found it, couldn't find it, it's dead, or a note. Members only.
@@ -50,6 +52,11 @@ final readonly class ReportView
         public ?DeaddropStatus $status,
         public ?string $comment,
         public ?string $author,
+        #[ApiProperty(description: 'The day of the visit.')]
+        #[Context([DateTimeNormalizer::FORMAT_KEY => 'Y-m-d'])]
+        public \DateTimeImmutable $visitedOn,
+        #[ApiProperty(description: 'Picture taken during the visit.')]
+        public ?string $photo,
         public \DateTimeImmutable $createdAt,
     ) {
     }

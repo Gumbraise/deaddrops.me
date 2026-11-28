@@ -20,4 +20,9 @@ final class ReportInput
         constraints: [new Assert\NotBlank(message: 'Write a message for your note.', normalizer: 'trim')],
     )]
     public ?string $comment = null;
+
+    /** The day of the visit, today when not given. */
+    #[Assert\LessThanOrEqual('today', message: 'The visit cannot be in the future.')]
+    #[Assert\GreaterThanOrEqual('2010-01-01', message: 'Dead drops did not exist yet.')]
+    public ?\DateTimeImmutable $visitedOn = null;
 }

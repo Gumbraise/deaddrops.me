@@ -22,6 +22,7 @@ final readonly class CreateReportProcessor implements ProcessorInterface
         private DeaddropRepository $deaddropRepository,
         private DeaddropManager $manager,
         private Security $security,
+        private ReportViewFactory $viewFactory,
     ) {
     }
 
@@ -37,6 +38,6 @@ final readonly class CreateReportProcessor implements ProcessorInterface
 
         \assert(null !== $data->type);
 
-        return ReportCollectionProvider::toView($this->manager->log($deaddrop, $data->type, $user, $data->comment));
+        return $this->viewFactory->create($this->manager->log($deaddrop, $data->type, $user, $data->comment, $data->visitedOn));
     }
 }

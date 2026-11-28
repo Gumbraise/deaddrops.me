@@ -76,11 +76,15 @@ final readonly class DeaddropManager
     }
 
     /**
-     * Writes an entry in the logbook of a drop. Every entry but a note updates the status of the drop.
+     * Writes an entry in the logbook of a drop. Every entry but a note updates the status of the drop,
+     * unless the drop got a newer status than the day of the visit.
+     *
+     * @param string|null $photo raw image contents
      *
      * @throws RateLimitExceededException
+     * @throws \App\Storage\InvalidImageException
      */
-    public function log(Deaddrop $deaddrop, LogType $type, User $author, ?string $comment = null): DeaddropReport
+    public function log(Deaddrop $deaddrop, LogType $type, User $author, ?string $comment = null, ?\DateTimeImmutable $visitedOn = null, ?string $photo = null): DeaddropReport
     {
         if (!\in_array($type, LogType::writable(), true)) {
             throw new \InvalidArgumentException(\sprintf('A visitor cannot write a "%s" entry.', $type->value));
@@ -88,14 +92,28 @@ final readonly class DeaddropManager
 
         $this->throttle($this->deaddropReportLimiter, $author);
 
-        $report = new DeaddropReport($deaddrop, $type, $author, $this->nullIfBlank($comment));
-        if (null !== $status = $type->status()) {
-            // The latest entry that tells the status gives the current status of the drop.
-            $deaddrop->setStatus($status, $report->getCreatedAt())->touch();
+        $report = new DeaddropReport($deaddrop, $type, $author, $this->nullIfBlank($comment), visitedOn: $visitedOn);
+        $status = $type->status();
+        $known = $deaddrop->getStatusUpdatedAt()?->setTime(0, 0);
+        if (null !== $status && (null === $known || $report->getVisitedOn() >= $known)) {
+            // A visit today is dated now, an older visit from its day.
+            $visitedToday = $report->getVisitedOn() == $report->getCreatedAt()->setTime(0, 0);
+            $deaddrop->setStatus($status, $visitedToday ? $report->getCreatedAt() : $report->getVisitedOn())->touch();
         }
 
-        $this->entityManager->persist($report);
-        $this->entityManager->flush();
+        $filename = null === $photo ? null : $this->imageStorage->store($photo);
+        $report->setPhoto($filename);
+
+        try {
+            $this->entityManager->persist($report);
+            $this->entityManager->flush();
+        } catch (\Throwable $e) {
+            if (null !== $filename) {
+                $this->imageStorage->remove($filename);
+            }
+
+            throw $e;
+        }
 
         return $report;
     }

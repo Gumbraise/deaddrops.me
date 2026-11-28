@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
  * An entry of the logbook of a drop: someone found it, could not find it, saw it dead, or left a note.
  */
 #[ORM\Entity(repositoryClass: DeaddropReportRepository::class)]
-#[ORM\Index(name: 'idx_report_deaddrop_created', fields: ['deaddrop', 'createdAt'])]
+#[ORM\Index(name: 'idx_report_deaddrop_visited', fields: ['deaddrop', 'visitedOn'])]
 class DeaddropReport
 {
     #[ORM\Id]
@@ -34,16 +34,25 @@ class DeaddropReport
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $comment;
 
+    /** The day of the visit, which can be before the day the entry was written. */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE)]
+    private \DateTimeImmutable $visitedOn;
+
+    /** File name of the picture taken during the visit, in the drop picture storage. */
+    #[ORM\Column(length: 40, nullable: true)]
+    private ?string $photo = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
-    public function __construct(Deaddrop $deaddrop, LogType $type, ?User $author = null, ?string $comment = null, ?\DateTimeImmutable $createdAt = null)
+    public function __construct(Deaddrop $deaddrop, LogType $type, ?User $author = null, ?string $comment = null, ?\DateTimeImmutable $createdAt = null, ?\DateTimeImmutable $visitedOn = null)
     {
         $this->deaddrop = $deaddrop;
         $this->type = $type;
         $this->author = $author;
         $this->comment = $comment;
         $this->createdAt = $createdAt ?? new \DateTimeImmutable();
+        $this->visitedOn = ($visitedOn ?? $this->createdAt)->setTime(0, 0);
     }
 
     public function getId(): ?int
@@ -77,6 +86,23 @@ class DeaddropReport
     public function getComment(): ?string
     {
         return $this->comment;
+    }
+
+    public function getVisitedOn(): \DateTimeImmutable
+    {
+        return $this->visitedOn;
+    }
+
+    public function getPhoto(): ?string
+    {
+        return $this->photo;
+    }
+
+    public function setPhoto(?string $photo): static
+    {
+        $this->photo = $photo;
+
+        return $this;
     }
 
     public function getCreatedAt(): \DateTimeImmutable
