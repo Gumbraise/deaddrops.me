@@ -7,6 +7,10 @@
         <meta name="description" content="{% block description %}Find USB dead drops near you, an anonymous, offline, peer-to-peer file-sharing network in public space.{% endblock %}">
         <meta name="color-scheme" content="light dark">
         <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="manifest" href="/manifest.webmanifest">
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+        <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
         <script>
             {# Applied before the first paint to avoid a flash of the wrong theme #}
             (() => {
