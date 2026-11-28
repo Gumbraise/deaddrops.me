@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Deaddrop;
 use App\Enum\DeaddropSource;
 use App\Enum\DeaddropStatus;
+use App\Enum\DropType;
 use App\Geo\BoundingBox;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -72,6 +73,108 @@ class DeaddropRepository extends ServiceEntityRepository
             ->addGroupBy('cellLng')
             ->getQuery()
             ->getScalarResult();
+    }
+
+    /**
+     * @return list<array{id: int, updatedAt: \DateTimeImmutable}>
+     */
+    public function findSitemapEntries(): array
+    {
+        /** @var list<array{id: int, updatedAt: \DateTimeImmutable}> */
+        return $this->createQueryBuilder('d')
+            ->select('d.id', 'd.updatedAt')
+            ->orderBy('d.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * Number of drops (and working ones) per country, most drops first.
+     *
+     * @return list<array{countryCode: string, total: int, working: int, latitude: float, longitude: float, lastUpdate: string}>
+     */
+    public function countByCountry(): array
+    {
+        $rows = $this->createQueryBuilder('d')
+            ->select(
+                'd.countryCode',
+                'COUNT(d.id) AS total',
+                'SUM(CASE WHEN d.status = :working THEN 1 ELSE 0 END) AS working',
+                'AVG(d.latitude) AS latitude',
+                'AVG(d.longitude) AS longitude',
+                'MAX(d.updatedAt) AS lastUpdate',
+            )
+            ->where('d.countryCode IS NOT NULL')
+            ->setParameter('working', DeaddropStatus::Working->value)
+            ->groupBy('d.countryCode')
+            ->orderBy('total', 'DESC')
+            ->addOrderBy('d.countryCode', 'ASC')
+            ->getQuery()
+            ->getScalarResult();
+
+        return array_map(static fn (array $row): array => [
+            'countryCode' => (string) $row['countryCode'],
+            'total' => (int) $row['total'],
+            'working' => (int) $row['working'],
+            'latitude' => (float) $row['latitude'],
+            'longitude' => (float) $row['longitude'],
+            'lastUpdate' => (string) $row['lastUpdate'],
+        ], $rows);
+    }
+
+    /**
+     * Public fields of the drops of a country, working ones first.
+     *
+     * @return list<array{id: int, name: string, type: DropType, sizeMb: ?int, status: DeaddropStatus, createdAt: \DateTimeImmutable}>
+     */
+    public function findPublicByCountry(string $countryCode, int $limit = 1000): array
+    {
+        /** @var list<array{id: int, name: string, type: DropType, sizeMb: ?int, status: DeaddropStatus, createdAt: \DateTimeImmutable}> */
+        return $this->createQueryBuilder('d')
+            ->select('d.id', 'd.name', 'd.type', 'd.sizeMb', 'd.status', 'd.createdAt')
+            ->where('d.countryCode = :country')
+            ->setParameter('country', strtoupper($countryCode))
+            ->addOrderBy('CASE WHEN d.status = :working THEN 0 WHEN d.status = :unconfirmed THEN 1 ELSE 2 END', 'ASC')
+            ->addOrderBy('d.createdAt', 'DESC')
+            ->setParameter('working', DeaddropStatus::Working->value)
+            ->setParameter('unconfirmed', DeaddropStatus::Unconfirmed->value)
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * @return array{total: int, working: int, countries: int}
+     */
+    public function statistics(): array
+    {
+        $row = $this->createQueryBuilder('d')
+            ->select(
+                'COUNT(d.id) AS total',
+                'SUM(CASE WHEN d.status = :working THEN 1 ELSE 0 END) AS working',
+                'COUNT(DISTINCT d.countryCode) AS countries',
+            )
+            ->setParameter('working', DeaddropStatus::Working->value)
+            ->getQuery()
+            ->getSingleResult();
+
+        return ['total' => (int) $row['total'], 'working' => (int) $row['working'], 'countries' => (int) $row['countries']];
+    }
+
+    /**
+     * Positions only, to draw the dots of the Open Graph images.
+     *
+     * @return list<array{latitude: float, longitude: float, status: DeaddropStatus}>
+     */
+    public function findCoordinates(?string $countryCode = null): array
+    {
+        $qb = $this->createQueryBuilder('d')->select('d.latitude', 'd.longitude', 'd.status');
+        if (null !== $countryCode) {
+            $qb->where('d.countryCode = :country')->setParameter('country', strtoupper($countryCode));
+        }
+
+        /** @var list<array{latitude: float, longitude: float, status: DeaddropStatus}> */
+        return $qb->getQuery()->getArrayResult();
     }
 
     /**

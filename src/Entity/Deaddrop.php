@@ -13,6 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: DeaddropRepository::class)]
 #[ORM\Index(name: 'idx_deaddrop_coordinates', fields: ['latitude', 'longitude'])]
+#[ORM\Index(name: 'idx_deaddrop_country', fields: ['countryCode'])]
 #[ORM\UniqueConstraint(name: 'uniq_deaddrop_source_external', fields: ['source', 'externalId'])]
 class Deaddrop
 {
