@@ -1,6 +1,5 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ page_title is defined ? page_title ~ ' — deaddrops.me' : parent() }}{% endblock %}
 {% block body_class %}h-svh overflow-hidden bg-background text-foreground antialiased{% endblock %}
 
 {% block body %}
@@ -32,6 +31,9 @@
         data-deaddrop-map-restore-view-value="{{ restore_view ? 'true' : 'false' }}"
         data-action="ux:map:connect->deaddrop-map#mapConnected turbo:frame-load->deaddrop-map#frameLoaded popstate@window->deaddrop-map#popState"
     >
+        {% if drawer_content is not defined %}
+            <h1 class="sr-only">deaddrops.me — the world map of USB dead drops: find hidden USB sticks near you and share files offline</h1>
+        {% endif %}
         {{ ux_map(map, {class: 'absolute inset-0 z-0 bg-background', 'data-deaddrop-map-target': 'map', 'aria-label': 'Map of dead drops'}) }}
 
         {#
@@ -119,6 +121,10 @@
                 <li class="flex items-center gap-1.5"><span class="inline-block size-2.5 rounded-full bg-foreground"></span>Working</li>
                 <li class="flex items-center gap-1.5"><span class="inline-block size-2.5 rounded-full border-2 border-foreground"></span>Unconfirmed</li>
                 <li class="flex items-center gap-1.5"><span class="inline-block size-2 rounded-full bg-muted-foreground/50"></span>Dead</li>
+                <li class="hidden h-3 w-px bg-border sm:block" aria-hidden="true"></li>
+                <li class="hidden sm:block"><a href="{{ path('app_about') }}" class="hover:text-foreground">About</a></li>
+                <li class="hidden sm:block"><a href="{{ path('app_guide') }}" class="hover:text-foreground">Guide</a></li>
+                <li class="hidden sm:block"><a href="{{ path('app_countries') }}" class="hover:text-foreground">Countries</a></li>
             </ul>
         </div>
 
@@ -143,13 +149,18 @@
                 <div class="flex shrink-0 cursor-grab touch-none justify-center pt-2 pb-1 sm:hidden" data-deaddrop-map-target="handle" data-action="pointerdown->deaddrop-map#dragStart" aria-hidden="true">
                     <span class="h-1.5 w-10 rounded-full bg-muted-foreground/30"></span>
                 </div>
-                <turbo-frame id="drawer" data-deaddrop-map-target="frame" class="flex min-h-0 flex-1 flex-col" aria-busy="true">
-                    <div class="flex flex-col gap-3 p-4">
-                        <twig:Skeleton class="h-5 w-24" />
-                        <twig:Skeleton class="h-7 w-3/4" />
-                        <twig:Skeleton class="h-4 w-1/2" />
-                    </div>
-                </turbo-frame>
+                {% if drawer_content is defined %}
+                    {# Rendered by the server: readable without JavaScript #}
+                    {{ drawer_content|raw }}
+                {% else %}
+                    <turbo-frame id="drawer" data-deaddrop-map-target="frame" class="flex min-h-0 flex-1 flex-col" aria-busy="true">
+                        <div class="flex flex-col gap-3 p-4">
+                            <twig:Skeleton class="h-5 w-24" />
+                            <twig:Skeleton class="h-7 w-3/4" />
+                            <twig:Skeleton class="h-4 w-1/2" />
+                        </div>
+                    </turbo-frame>
+                {% endif %}
             </twig:Sheet:Content>
         </twig:Sheet>
     </main>

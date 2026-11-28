@@ -108,7 +108,9 @@ export default class extends Controller {
         this.resumeLocating();
 
         if (this.openUrlValue) {
-            this.openDrawer(this.openUrlValue, { push: false });
+            // A drop page opened directly comes with its drawer already rendered by the server.
+            const preloaded = this.frameTarget.hasAttribute('data-deaddrop-id');
+            this.openDrawer(this.openUrlValue, { push: false, load: !preloaded });
             // Opened on a drop: the map is centered on it, move it out from under the drawer.
             if (this.selectedIdValue) {
                 requestAnimationFrame(() => this.reveal(map.getCenter(), false));
@@ -528,11 +530,13 @@ export default class extends Controller {
         }
     }
 
-    openDrawer(url, { push = true } = {}) {
+    openDrawer(url, { push = true, load = true } = {}) {
         if (push && window.location.pathname !== url) {
             window.history.pushState({ drawer: url }, '', url);
         }
-        if (this.frameTarget.getAttribute('src') === url) {
+        if (!load) {
+            // Already there
+        } else if (this.frameTarget.getAttribute('src') === url) {
             this.frameTarget.reload();
         } else {
             this.frameTarget.src = url;

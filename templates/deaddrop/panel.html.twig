@@ -1,12 +1,12 @@
 {% import 'deaddrop/_macros.html.twig' as ui %}
-<turbo-frame id="drawer" data-deaddrop-id="{{ deaddrop.id }}" data-deaddrop-precise="{{ members ? 'true' : 'false' }}" class="flex min-h-0 flex-1 flex-col">
+<turbo-frame id="drawer" data-deaddrop-map-target="frame" data-deaddrop-id="{{ deaddrop.id }}" data-deaddrop-precise="{{ members ? 'true' : 'false' }}" class="flex min-h-0 flex-1 flex-col">
     <header data-slot="sheet-header" class="flex flex-col gap-0.5 p-4 gap-2 border-b pe-12">
         <div class="flex flex-wrap items-center gap-1.5">
             {{ ui.status_badge(deaddrop.status) }}
             <twig:Badge variant="secondary">{{ deaddrop.type.label }}</twig:Badge>
             {% if deaddrop.sizeMb %}<twig:Badge variant="secondary">{{ deaddrop.sizeMb|format_capacity }}</twig:Badge>{% endif %}
         </div>
-        <h2 id="sheet-deaddrop-title" class="font-medium text-foreground text-lg leading-snug">{{ deaddrop.name }}</h2>
+        <h1 id="sheet-deaddrop-title" class="font-medium text-foreground text-lg leading-snug">{{ deaddrop.name }}</h1>
         <p id="sheet-deaddrop-description" class="text-sm text-muted-foreground">
             {%- set added_by = deaddrop.source.value == 'local' ? 'Added by ' ~ (deaddrop.author ? '@' ~ deaddrop.author.username : 'a former member') : null -%}
             {{ [deaddrop.countryCode ? deaddrop.countryCode|country_label : null, added_by]|filter(v => v)|join(' · ') }}

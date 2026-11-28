@@ -4,15 +4,18 @@ namespace App\Controller;
 
 use App\ApiResource\ReportInput;
 use App\Deaddrop\DeaddropManager;
+use App\Deaddrop\LocationPrecision;
 use App\Deaddrop\NewDeaddrop;
 use App\Deaddrop\RateLimitExceededException;
 use App\Entity\User;
 use App\Enum\ImageKind;
 use App\Form\DeaddropType;
 use App\Form\ReportType;
+use App\Map\MapFactory;
 use App\Repository\DeaddropReportRepository;
 use App\Repository\DeaddropRepository;
 use App\Security\DeaddropVoter;
+use App\Seo\DeaddropMeta;
 use App\Storage\InvalidImageException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -22,10 +25,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\UX\Map\Point;
 
 /**
  * The drawer of the map. Each action renders a <turbo-frame id="drawer"> when loaded in the drawer,
  * or the full map page with the drawer open when the URL is opened directly.
+ * A drop page opened directly has its drawer rendered by the server: search engines read it without JavaScript.
  */
 final class DeaddropController extends AbstractController
 {
@@ -38,13 +43,28 @@ final class DeaddropController extends AbstractController
     }
 
     #[Route('/d/{id}', name: 'app_deaddrop_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(int $id, Request $request): Response
+    public function show(int $id, Request $request, MapFactory $mapFactory, DeaddropMeta $deaddropMeta): Response
     {
-        if (!$this->isDrawerRequest($request)) {
-            return $this->forward(MapController::class.'::deaddrop', ['id' => $id]);
+        if ($this->isDrawerRequest($request)) {
+            return $this->renderPanel($id);
         }
 
-        return $this->renderPanel($id);
+        $panel = $this->renderPanel($id);
+        $deaddrop = $this->deaddropRepository->find($id) ?? throw $this->createNotFoundException();
+        $precise = $this->isGranted(DeaddropVoter::VIEW_DETAILS);
+        $center = new Point(
+            $precise ? $deaddrop->getLatitude() : LocationPrecision::approximate($deaddrop->getLatitude()),
+            $precise ? $deaddrop->getLongitude() : LocationPrecision::approximate($deaddrop->getLongitude()),
+        );
+
+        return $this->render('map/index.html.twig', [
+            'map' => $mapFactory->create($center, $precise ? 17 : 14),
+            'open_url' => $this->generateUrl('app_deaddrop_show', ['id' => $id]),
+            'drawer_content' => $panel->getContent(),
+            'selected_id' => $id,
+            'restore_view' => false,
+            'meta' => $deaddropMeta->create($deaddrop),
+        ]);
     }
 
     #[Route('/d/{id}/report', name: 'app_deaddrop_report', requirements: ['id' => '\d+'], methods: ['POST'])]
