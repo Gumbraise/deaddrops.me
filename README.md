@@ -2,7 +2,7 @@
 
 A map of USB dead drops — the offline, peer-to-peer file-sharing network hidden in walls — mixed with a bit of geocaching.
 
-- Full-screen Leaflet map (Symfony UX Map), black or white depending on the theme.
+- Full-screen Leaflet map (Symfony UX Map) on an [OpenFreeMap](https://openfreemap.org) vector basemap (MapLibre GL): white or black depending on the theme, free and without API key.
 - Drops imported from the public [deaddrops.com](https://deaddrops.com/db/) database (read-only: nothing is ever sent back).
 - Members see the exact position, pictures, hints and history of a drop, can report its status and add their own drops.
 - API Platform API (`/api`), sharing the website session.
