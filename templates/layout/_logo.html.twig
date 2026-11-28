@@ -1,7 +1,6 @@
 {# compact: on small screens, only the icon #}
 <a href="{{ path('app_home') }}" aria-label="deaddrops.me" class="inline-flex items-center gap-2 font-mono text-sm font-semibold tracking-tight text-foreground" data-turbo-frame="_top">
-    <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-foreground text-background">
-        <twig:ux:icon name="lucide:usb" class="size-4" />
-    </span>
+    {# The pictogram of the app icon (assets/icons/deaddrops.svg), without its background, in the text color #}
+    <twig:ux:icon name="deaddrops" class="size-7 shrink-0" />
     <span class="{{ (compact ?? false) ? 'max-sm:hidden' }}" aria-hidden="true">deaddrops<span class="text-muted-foreground">.me</span></span>
 </a>
