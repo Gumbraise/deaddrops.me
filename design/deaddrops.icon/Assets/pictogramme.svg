@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"
+     role="img" aria-label="deaddrops.me" fill="currentColor">
+  <!-- Deux briques encadrent la fiche USB ajourée. -->
+  <path fill-rule="evenodd"
+        d="M12 12h16v8H12z M12 44h16v8H12z
+           M12 24h20v-4h16q4 0 4 4v16q0 4-4 4H32v-4H12z
+           M40 24h8v4h-8z M40 36h8v4h-8z"/>
+</svg>
