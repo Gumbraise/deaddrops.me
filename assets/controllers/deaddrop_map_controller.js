@@ -126,6 +126,15 @@ export default class extends Controller {
             return;
         }
 
+        // On the first load the container may not be laid out yet: the bounds would be a single point.
+        this.map.invalidateSize({ pan: false });
+        const size = this.map.getSize();
+        if (!size.x || !size.y) {
+            requestAnimationFrame(() => this.fetchMarkers());
+
+            return;
+        }
+
         const bounds = this.map.getBounds().pad(0.25);
         const bbox = [
             bounds.getWest(),
