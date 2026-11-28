@@ -1,7 +1,0 @@
-workers:
-    docker_compose: ~
-    tailwind:
-        cmd: ['symfony', 'console', 'tailwind:build', '--watch']
-    messenger_consume_async:
-        cmd: ['symfony', 'console', 'messenger:consume', 'async']
-        watch: ['config', 'src', 'templates', 'vendor/composer']
