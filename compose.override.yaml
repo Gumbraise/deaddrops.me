@@ -1,5 +1,48 @@
+# Development: code mounted from the host, Mailpit catches every email.
+x-php-dev: &php-dev
+  build:
+    context: .
+    target: dev
+  volumes:
+    - ./:/app
+  environment:
+    DATABASE_URL: mysql://${MYSQL_USER:-app}:${MYSQL_PASSWORD:-!ChangeMe!}@database:3306/${MYSQL_DATABASE:-app}?serverVersion=${MYSQL_VERSION:-8.4}&charset=utf8mb4
+    REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+    MESSENGER_TRANSPORT_DSN: ${MESSENGER_TRANSPORT_DSN:-redis://redis:6379/messages}
+    DEFAULT_URI: ${DEFAULT_URI:-http://localhost:8000}
+    MAILER_DSN: smtp://mailer:1025
+    XDEBUG_MODE: ${XDEBUG_MODE:-off}
+  extra_hosts:
+    - host.docker.internal:host-gateway
 
 services:
+  php:
+    <<: *php-dev
+    ports:
+      - "${HTTP_PORT:-8000}:80"
+    tty: true
+
+  worker:
+    <<: *php-dev
+
+  scheduler:
+    <<: *php-dev
+
+  # Rebuilds the CSS when templates change
+  tailwind:
+    <<: *php-dev
+    image: ${IMAGES_PREFIX:-}deaddrops-php
+    command: ['php', 'bin/console', 'tailwind:build', '--watch', '--poll']
+    restart: unless-stopped
+    tty: true
+    depends_on:
+      php:
+        condition: service_started
+
+  redis:
+    ports:
+      - "6379"
+
 ###> doctrine/doctrine-bundle ###
   database:
     ports:
@@ -11,7 +54,7 @@ services:
     image: axllent/mailpit
     ports:
       - "1025"
-      - "8025"
+      - "${MAILPIT_PORT:-8025}:8025"
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
