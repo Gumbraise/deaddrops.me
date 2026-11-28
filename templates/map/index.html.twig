@@ -44,9 +44,10 @@
             data-place-search-url-value="{{ path('_api_/places_get_collection') }}"
             data-action="keydown->place-search#keydown click@window->place-search#clickOutside place-search:select->deaddrop-map#goToPlace"
         >
-            <div class="pointer-events-auto flex min-w-0 items-center gap-3 rounded-xl border bg-background/90 px-2.5 py-2 shadow-sm backdrop-blur sm:px-3">
+            {# Straight on the map, no card: a halo in the background color keeps it readable over the tiles #}
+            <div class="pointer-events-auto flex min-w-0 items-center gap-3 py-1.5 drop-shadow-[0_0_6px_var(--color-background)] [text-shadow:0_0_6px_var(--color-background),0_0_2px_var(--color-background)]">
                 {{ include('layout/_logo.html.twig', {compact: true}) }}
-                <span class="hidden h-4 w-px bg-border sm:block"></span>
+                <span class="hidden h-4 w-px bg-foreground/20 sm:block"></span>
                 <span class="hidden text-xs text-muted-foreground sm:block" data-deaddrop-map-target="counter">Loading drops…</span>
             </div>
 
