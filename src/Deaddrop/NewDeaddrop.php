@@ -2,6 +2,7 @@
 
 namespace App\Deaddrop;
 
+use App\Enum\DeaddropState;
 use App\Enum\DropType;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -38,4 +39,8 @@ final class NewDeaddrop
 
     #[Assert\Length(max: 2000)]
     public ?string $about = null;
+
+    /** Save as a draft to publish it later, or publish it right away. */
+    #[Assert\Choice(choices: [DeaddropState::Draft, DeaddropState::Published], message: 'A new drop is a draft or published.')]
+    public DeaddropState $state = DeaddropState::Published;
 }

@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Enum\DeaddropSource;
+use App\Enum\DeaddropState;
 use App\Enum\DeaddropStatus;
 use App\Enum\DropType;
 use App\Repository\DeaddropRepository;
@@ -14,6 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: DeaddropRepository::class)]
 #[ORM\Index(name: 'idx_deaddrop_coordinates', fields: ['latitude', 'longitude'])]
 #[ORM\Index(name: 'idx_deaddrop_country', fields: ['countryCode'])]
+#[ORM\Index(name: 'idx_deaddrop_author_state', fields: ['author', 'state'])]
 #[ORM\UniqueConstraint(name: 'uniq_deaddrop_source_external', fields: ['source', 'externalId'])]
 class Deaddrop
 {
@@ -63,6 +65,9 @@ class Deaddrop
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?User $author = null;
+
+    #[ORM\Column(length: 20, enumType: DeaddropState::class, options: ['default' => 'published'])]
+    private DeaddropState $state = DeaddropState::Published;
 
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
@@ -284,5 +289,25 @@ class Deaddrop
         $this->images->removeElement($image);
 
         return $this;
+    }
+
+    public function getState(): DeaddropState
+    {
+        return $this->state;
+    }
+
+    public function setState(DeaddropState $state): static
+    {
+        $this->state = $state;
+
+        return $this;
+    }
+
+    /**
+     * Published drops are seen by everyone, the others only by their owner.
+     */
+    public function isVisibleTo(?User $user): bool
+    {
+        return DeaddropState::Published === $this->state || (null !== $user && $user === $this->author);
     }
 }

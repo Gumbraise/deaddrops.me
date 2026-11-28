@@ -8,6 +8,7 @@ use App\Entity\DeaddropReport;
 use App\Entity\User;
 use App\Event\LogbookSigned;
 use App\Enum\DeaddropSource;
+use App\Enum\DeaddropState;
 use App\Enum\DeaddropStatus;
 use App\Enum\ImageKind;
 use App\Enum\LogType;
@@ -54,6 +55,7 @@ final readonly class DeaddropManager
             ->setCountryCode($this->nullIfBlank($data->countryCode))
             ->setAbout($this->nullIfBlank($data->about))
             ->setAuthor($author)
+            ->setState($data->state)
             ->setStatus(DeaddropStatus::Working);
 
         $stored = [];
@@ -121,6 +123,22 @@ final readonly class DeaddropManager
         $this->eventDispatcher->dispatch(new LogbookSigned($report));
 
         return $report;
+    }
+
+    /**
+     * Publishes or hides a drop of its owner.
+     */
+    public function changeState(Deaddrop $deaddrop, DeaddropState $state): void
+    {
+        if ($deaddrop->getState() === $state) {
+            return;
+        }
+        if (!$deaddrop->getState()->canBecome($state)) {
+            throw new \DomainException(\sprintf('A %s drop cannot become %s.', strtolower($deaddrop->getState()->label()), strtolower($state->label())));
+        }
+
+        $deaddrop->setState($state)->touch();
+        $this->entityManager->flush();
     }
 
     private function throttle(RateLimiterFactoryInterface $factory, User $user): void

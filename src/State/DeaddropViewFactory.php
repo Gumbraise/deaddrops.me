@@ -32,6 +32,7 @@ final readonly class DeaddropViewFactory
         $view->type = $deaddrop->getType();
         $view->sizeMb = $deaddrop->getSizeMb();
         $view->status = $deaddrop->getStatus();
+        $view->state = $deaddrop->getState();
         $view->statusUpdatedAt = $deaddrop->getStatusUpdatedAt();
         $view->countryCode = $deaddrop->getCountryCode();
         $view->author = $deaddrop->getAuthor()?->getUsername();

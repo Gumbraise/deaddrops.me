@@ -83,7 +83,7 @@ final readonly class OgCardFactory
 
     private function drop(int $id): ?OgCard
     {
-        $deaddrop = $this->deaddropRepository->find($id);
+        $deaddrop = $this->deaddropRepository->findOneVisibleTo($id, null);
         if (null === $deaddrop) {
             return null;
         }

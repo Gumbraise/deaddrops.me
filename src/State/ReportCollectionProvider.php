@@ -5,8 +5,10 @@ namespace App\State;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\ReportView;
+use App\Entity\User;
 use App\Repository\DeaddropReportRepository;
 use App\Repository\DeaddropRepository;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -20,6 +22,7 @@ final readonly class ReportCollectionProvider implements ProviderInterface
         private DeaddropRepository $deaddropRepository,
         private DeaddropReportRepository $reportRepository,
         private ReportViewFactory $viewFactory,
+        private Security $security,
     ) {
     }
 
@@ -28,7 +31,8 @@ final readonly class ReportCollectionProvider implements ProviderInterface
      */
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): array
     {
-        $deaddrop = $this->deaddropRepository->find((int) ($uriVariables['deaddropId'] ?? 0))
+        $user = $this->security->getUser();
+        $deaddrop = $this->deaddropRepository->findOneVisibleTo((int) ($uriVariables['deaddropId'] ?? 0), $user instanceof User ? $user : null)
             ?? throw new NotFoundHttpException('Drop not found.');
 
         return array_map(

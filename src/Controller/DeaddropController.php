@@ -53,7 +53,7 @@ final class DeaddropController extends AbstractController
             return $panel;
         }
 
-        $deaddrop = $this->deaddropRepository->find($id) ?? throw $this->createNotFoundException();
+        $deaddrop = $this->deaddropRepository->findOneVisibleTo($id, $this->getAppUser()) ?? throw $this->createNotFoundException();
 
         return $this->renderMapPage($mapFactory, $deaddrop, $panel, $deaddropMeta->create($deaddrop));
     }
@@ -64,7 +64,7 @@ final class DeaddropController extends AbstractController
     #[Route('/d/{id}/log', name: 'app_deaddrop_log', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function log(int $id, Request $request, DeaddropManager $manager, MapFactory $mapFactory, DeaddropMeta $deaddropMeta, #[CurrentUser] ?User $user): Response
     {
-        $deaddrop = $this->deaddropRepository->find($id) ?? throw $this->createNotFoundException();
+        $deaddrop = $this->deaddropRepository->findOneVisibleTo($id, $user) ?? throw $this->createNotFoundException();
         if (null === $user || !$this->isGranted(DeaddropVoter::REPORT, $deaddrop)) {
             return $this->redirectToRoute('app_deaddrop_show', ['id' => $id], Response::HTTP_SEE_OTHER);
         }
@@ -142,7 +142,7 @@ final class DeaddropController extends AbstractController
 
     private function renderPanel(int $id): Response
     {
-        $deaddrop = $this->deaddropRepository->findOneForDisplay($id) ?? throw $this->createNotFoundException('This drop does not exist.');
+        $deaddrop = $this->deaddropRepository->findOneForDisplay($id, $this->getAppUser()) ?? throw $this->createNotFoundException('This drop does not exist.');
         $members = $this->isGranted(DeaddropVoter::VIEW_DETAILS, $deaddrop);
 
         $response = $this->render('deaddrop/panel.html.twig', [
@@ -192,6 +192,13 @@ final class DeaddropController extends AbstractController
         }
 
         return $pictures;
+    }
+
+    private function getAppUser(): ?User
+    {
+        $user = $this->getUser();
+
+        return $user instanceof User ? $user : null;
     }
 
     private function isDrawerRequest(Request $request): bool

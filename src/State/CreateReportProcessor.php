@@ -9,6 +9,8 @@ use App\ApiResource\ReportView;
 use App\Deaddrop\DeaddropManager;
 use App\Entity\User;
 use App\Repository\DeaddropRepository;
+use App\Storage\InvalidImageException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
@@ -33,11 +35,17 @@ final readonly class CreateReportProcessor implements ProcessorInterface
             throw new AccessDeniedException();
         }
 
-        $deaddrop = $this->deaddropRepository->find((int) ($uriVariables['deaddropId'] ?? 0))
+        $deaddrop = $this->deaddropRepository->findOneVisibleTo((int) ($uriVariables['deaddropId'] ?? 0), $user)
             ?? throw new NotFoundHttpException('Drop not found.');
 
         \assert(null !== $data->type);
 
-        return $this->viewFactory->create($this->manager->log($deaddrop, $data->type, $user, $data->comment, $data->visitedOn));
+        try {
+            $report = $this->manager->log($deaddrop, $data->type, $user, $data->comment, $data->visitedOn, null === $data->photo ? null : (string) file_get_contents($data->photo->getPathname()));
+        } catch (InvalidImageException $e) {
+            throw new UnprocessableEntityHttpException($e->getMessage(), $e);
+        }
+
+        return $this->viewFactory->create($report);
     }
 }

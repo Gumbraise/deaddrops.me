@@ -4,6 +4,8 @@ namespace App\Repository;
 
 use App\Entity\Deaddrop;
 use App\Enum\DeaddropSource;
+use App\Entity\User;
+use App\Enum\DeaddropState;
 use App\Enum\DeaddropStatus;
 use App\Enum\DropType;
 use App\Geo\BoundingBox;
@@ -31,6 +33,8 @@ class DeaddropRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('d')
             ->select('d.id', 'd.latitude', 'd.longitude', 'd.status')
             ->where('d.latitude BETWEEN :south AND :north')
+            ->andWhere('d.state = :published')
+            ->setParameter('published', DeaddropState::Published->value)
             ->setParameter('south', $box->south)
             ->setParameter('north', $box->north)
             ->orderBy('d.id', 'DESC')
@@ -67,6 +71,8 @@ class DeaddropRepository extends ServiceEntityRepository
                 'MIN(d.id) AS firstId',
                 'MIN(d.status) AS firstStatus',
             )
+            ->where('d.state = :published')
+            ->setParameter('published', DeaddropState::Published->value)
             ->setParameter('cell', $cellSize)
             ->setParameter('working', DeaddropStatus::Working->value)
             ->groupBy('cellLat')
@@ -83,6 +89,8 @@ class DeaddropRepository extends ServiceEntityRepository
         /** @var list<array{id: int, updatedAt: \DateTimeImmutable}> */
         return $this->createQueryBuilder('d')
             ->select('d.id', 'd.updatedAt')
+            ->where('d.state = :published')
+            ->setParameter('published', DeaddropState::Published->value)
             ->orderBy('d.id', 'ASC')
             ->getQuery()
             ->getArrayResult();
@@ -105,6 +113,8 @@ class DeaddropRepository extends ServiceEntityRepository
                 'MAX(d.updatedAt) AS lastUpdate',
             )
             ->where('d.countryCode IS NOT NULL')
+            ->andWhere('d.state = :published')
+            ->setParameter('published', DeaddropState::Published->value)
             ->setParameter('working', DeaddropStatus::Working->value)
             ->groupBy('d.countryCode')
             ->orderBy('total', 'DESC')
@@ -133,6 +143,8 @@ class DeaddropRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('d')
             ->select('d.id', 'd.name', 'd.type', 'd.sizeMb', 'd.status', 'd.createdAt')
             ->where('d.countryCode = :country')
+            ->andWhere('d.state = :published')
+            ->setParameter('published', DeaddropState::Published->value)
             ->setParameter('country', strtoupper($countryCode))
             ->addOrderBy('CASE WHEN d.status = :working THEN 0 WHEN d.status = :unconfirmed THEN 1 ELSE 2 END', 'ASC')
             ->addOrderBy('d.createdAt', 'DESC')
@@ -154,6 +166,8 @@ class DeaddropRepository extends ServiceEntityRepository
                 'SUM(CASE WHEN d.status = :working THEN 1 ELSE 0 END) AS working',
                 'COUNT(DISTINCT d.countryCode) AS countries',
             )
+            ->where('d.state = :published')
+            ->setParameter('published', DeaddropState::Published->value)
             ->setParameter('working', DeaddropStatus::Working->value)
             ->getQuery()
             ->getSingleResult();
@@ -168,9 +182,12 @@ class DeaddropRepository extends ServiceEntityRepository
      */
     public function findCoordinates(?string $countryCode = null): array
     {
-        $qb = $this->createQueryBuilder('d')->select('d.latitude', 'd.longitude', 'd.status');
+        $qb = $this->createQueryBuilder('d')
+            ->select('d.latitude', 'd.longitude', 'd.status')
+            ->where('d.state = :published')
+            ->setParameter('published', DeaddropState::Published->value);
         if (null !== $countryCode) {
-            $qb->where('d.countryCode = :country')->setParameter('country', strtoupper($countryCode));
+            $qb->andWhere('d.countryCode = :country')->setParameter('country', strtoupper($countryCode));
         }
 
         /** @var list<array{latitude: float, longitude: float, status: DeaddropStatus}> */
@@ -178,11 +195,12 @@ class DeaddropRepository extends ServiceEntityRepository
     }
 
     /**
-     * Loads a drop with its author and images in a single query.
+     * Loads a drop with its author and images in a single query, if the viewer may see it:
+     * published, or owned by the viewer.
      */
-    public function findOneForDisplay(int $id): ?Deaddrop
+    public function findOneForDisplay(int $id, ?User $viewer = null): ?Deaddrop
     {
-        return $this->createQueryBuilder('d')
+        $deaddrop = $this->createQueryBuilder('d')
             ->addSelect('a', 'i')
             ->leftJoin('d.author', 'a')
             ->leftJoin('d.images', 'i')
@@ -190,6 +208,77 @@ class DeaddropRepository extends ServiceEntityRepository
             ->setParameter('id', $id)
             ->getQuery()
             ->getOneOrNullResult();
+
+        return $deaddrop?->isVisibleTo($viewer) ? $deaddrop : null;
+    }
+
+    public function findOneVisibleTo(int $id, ?User $viewer): ?Deaddrop
+    {
+        $deaddrop = $this->find($id);
+
+        return $deaddrop?->isVisibleTo($viewer) ? $deaddrop : null;
+    }
+
+    /**
+     * The drops a user added, in one state, newest first.
+     *
+     * @return list<Deaddrop>
+     */
+    public function findByAuthor(User $author, DeaddropState $state, int $limit = 100): array
+    {
+        return $this->createQueryBuilder('d')
+            ->addSelect('i')
+            ->leftJoin('d.images', 'i')
+            ->where('d.author = :author')
+            ->andWhere('d.state = :state')
+            ->setParameter('author', $author)
+            ->setParameter('state', $state->value)
+            ->orderBy('d.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return array<value-of<DeaddropState>, int>
+     */
+    public function countByAuthorAndState(User $author): array
+    {
+        $counts = array_fill_keys(array_map(static fn (DeaddropState $state): string => $state->value, DeaddropState::cases()), 0);
+        $rows = $this->createQueryBuilder('d')
+            ->select('d.state AS state', 'COUNT(d.id) AS total')
+            ->where('d.author = :author')
+            ->setParameter('author', $author)
+            ->groupBy('d.state')
+            ->getQuery()
+            ->getScalarResult();
+        foreach ($rows as $row) {
+            $counts[(string) $row['state']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * Published drops whose name contains the query, closest names first.
+     *
+     * @return list<Deaddrop>
+     */
+    public function searchByName(string $query, int $limit = 20): array
+    {
+        $query = mb_strtolower(trim($query));
+
+        return $this->createQueryBuilder('d')
+            ->where('LOWER(d.name) LIKE :contains')
+            ->andWhere('d.state = :published')
+            ->setParameter('contains', '%'.addcslashes($query, '%_\\').'%')
+            ->setParameter('starts', addcslashes($query, '%_\\').'%')
+            ->setParameter('published', DeaddropState::Published->value)
+            ->orderBy('CASE WHEN LOWER(d.name) LIKE :starts THEN 0 ELSE 1 END', 'ASC')
+            ->addOrderBy('d.name', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 
     public function findOneByExternalId(DeaddropSource $source, int $externalId): ?Deaddrop
