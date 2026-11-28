@@ -1,0 +1,30 @@
+{# Title, description, canonical URL, Open Graph, Twitter card and schema.org data of the page. #}
+<title>{{ meta.title }}</title>
+<meta name="description" content="{{ meta.description }}">
+<link rel="canonical" href="{{ meta.canonical }}">
+<meta name="robots" content="{{ meta.indexable ? 'index, follow, max-image-preview:large, max-snippet:-1' : 'noindex, follow' }}">
+
+<meta property="og:site_name" content="deaddrops.me">
+<meta property="og:locale" content="en_US">
+<meta property="og:type" content="{{ meta.type }}">
+<meta property="og:title" content="{{ meta.title }}">
+<meta property="og:description" content="{{ meta.description }}">
+<meta property="og:url" content="{{ meta.canonical }}">
+<meta property="og:image" content="{{ meta.image }}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ meta.imageAlt }}">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ meta.title }}">
+<meta name="twitter:description" content="{{ meta.description }}">
+<meta name="twitter:image" content="{{ meta.image }}">
+<meta name="twitter:image:alt" content="{{ meta.imageAlt }}">
+
+{# For AI assistants and crawlers: a plain-text summary of the site #}
+<link rel="alternate" type="text/plain" title="LLM summary" href="{{ url('app_llms_txt') }}">
+
+{% for graph in seo_site_graph()|merge(meta.jsonLd) %}
+<script type="application/ld+json">{{ graph|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_HEX_TAG'))|raw }}</script>
+{% endfor %}

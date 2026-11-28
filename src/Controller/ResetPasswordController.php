@@ -43,7 +43,7 @@ final class ResetPasswordController extends ModalController
 
         return $this->renderModal($request, 'reset_password/request.html.twig', [
             'requestForm' => $form,
-        ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+        ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK), title: 'Forgot your password?');
     }
 
     #[Route('/check-email', name: 'app_check_email', methods: ['GET'])]
@@ -54,7 +54,7 @@ final class ResetPasswordController extends ModalController
 
         return $this->renderModal($request, 'reset_password/check_email.html.twig', [
             'resetToken' => $resetToken,
-        ]);
+        ], title: 'Check your inbox');
     }
 
     #[Route('/reset/{token}', name: 'app_reset_password', methods: ['GET', 'POST'])]
@@ -101,7 +101,7 @@ final class ResetPasswordController extends ModalController
 
         return $this->renderModal($request, 'reset_password/reset.html.twig', [
             'resetForm' => $form,
-        ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+        ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK), title: 'Choose a new password');
     }
 
     private function processSendingPasswordResetEmail(?User $user, AccountMailer $mailer): RedirectResponse

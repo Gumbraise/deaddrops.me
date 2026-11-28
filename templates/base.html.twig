@@ -3,8 +3,8 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <title>{% block title %}deaddrops.me — offline file sharing in public space{% endblock %}</title>
-        <meta name="description" content="{% block description %}Find USB dead drops near you, an anonymous, offline, peer-to-peer file-sharing network in public space.{% endblock %}">
+        {% set meta = meta ?? seo_default_meta() %}
+        {% block meta %}{{ include('seo/_head.html.twig') }}{% endblock %}
         <meta name="color-scheme" content="light dark">
         <link rel="icon" type="image/svg+xml" href="{{ asset('images/favicon.svg') }}">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">

@@ -58,6 +58,6 @@ final class RegistrationController extends ModalController
 
         return $this->renderModal($request, 'registration/register.html.twig', [
             'form' => $form,
-        ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+        ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK), title: 'Create an account');
     }
 }

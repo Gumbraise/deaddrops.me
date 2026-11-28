@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Map\MapFactory;
+use App\Seo\Seo;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -20,13 +21,14 @@ abstract class ModalController extends AbstractController
 
     public static function getSubscribedServices(): array
     {
-        return parent::getSubscribedServices() + [MapFactory::class];
+        return parent::getSubscribedServices() + [MapFactory::class, Seo::class];
     }
 
     /**
      * @param array<string, mixed> $parameters
+     * @param string               $title      title of the page when opened directly (these pages are not indexed)
      */
-    protected function renderModal(Request $request, string $template, array $parameters = [], ?Response $response = null): Response
+    protected function renderModal(Request $request, string $template, array $parameters = [], ?Response $response = null, string $title = 'deaddrops.me'): Response
     {
         $response ??= new Response();
         $content = $this->renderView($template, $parameters);
@@ -37,6 +39,9 @@ abstract class ModalController extends AbstractController
                 'open_url' => null,
                 'restore_view' => true,
                 'modal_content' => $content,
+                'meta' => $this->container->get(Seo::class)
+                    ->page($title.' — deaddrops.me', Seo::DEFAULT_DESCRIPTION, (string) $request->attributes->get('_route'), $request->attributes->get('_route_params', []))
+                    ->withoutIndexing(),
             ]);
         }
 

@@ -19,7 +19,7 @@ final class SecurityController extends ModalController
         return $this->renderModal($request, 'security/login.html.twig', [
             'last_username' => $authenticationUtils->getLastUsername(),
             'error' => $authenticationUtils->getLastAuthenticationError(),
-        ]);
+        ], title: 'Log in');
     }
 
     #[Route('/logout', name: 'app_logout', methods: ['GET', 'POST'])]
