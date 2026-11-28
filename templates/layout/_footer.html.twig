@@ -13,6 +13,9 @@
             <a href="{{ path('app_llms_txt') }}" class="hover:text-foreground">llms.txt</a>
             <a href="{{ path('app_terms') }}" class="hover:text-foreground">Terms of use</a>
             <a href="{{ path('app_privacy') }}" class="hover:text-foreground">Privacy policy</a>
+            {% if google_analytics_id %}
+                <button type="button" data-analytics-consent-open class="text-left hover:text-foreground">Cookie settings</button>
+            {% endif %}
         </nav>
     </div>
 </footer>

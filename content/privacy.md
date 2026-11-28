@@ -23,7 +23,7 @@ This policy explains what personal data deaddrops.me collects when you use the w
 - If you turn on notifications in the mobile app, the push token of your device and its system (iOS or Android), so we can notify you of new messages, friend requests and entries in the logbooks of your drops. A notification shows the username of the sender and the text of the message, on your lock screen too unless you hide previews in the settings of your phone.
 
 **Usage statistics**
-- Only if you agree in the mobile app: anonymous statistics on how the app is used, such as the screens you open, the app and system versions and your approximate country. They never include your messages, your position, your email address or your username, and no advertising identifier is collected.
+- Only if you agree, in the mobile app or in the banner of the website: statistics on how they are used, such as the pages and screens you open, the app, browser and system versions, and your approximate country. They never include your messages, your position, your email address or your username, and nothing is collected for advertising.
 
 **Your location**
 - The mobile apps ask for your location to show where you are on the map and the drops around you. **Your position stays on your device**: it is never sent to us or stored on our servers. Searches for a city are sent to our server without your position.
@@ -34,7 +34,7 @@ This policy explains what personal data deaddrops.me collects when you use the w
 - To keep the service and your account secure, for example the new login emails and rate limits (legitimate interest).
 - To send news, tips and offers, only if you agreed (consent). Untick the box in your settings or use the link in any of these emails to stop them.
 - To send notifications, only if you turned them on (consent). Turn them off in the settings of the app or of your phone.
-- To understand how the app is used and improve it, only if you agreed (consent). Turn the usage statistics off in the settings of the app at any time.
+- To understand how the website and the app are used and improve them, only if you agreed (consent). Change your mind at any time with "Cookie settings" at the bottom of the website, or in the settings of the app.
 
 We do not sell your data and we do not use it for advertising.
 
@@ -61,7 +61,9 @@ You can access, correct, export or delete your data, object to its use and withd
 
 ## Cookies
 
-The website only uses the cookies it needs to work: your session, "remember me" if you ticked it, and your light or dark theme. No tracking or advertising cookies.
+The website uses the cookies it needs to work: your session, "remember me" if you ticked it, and your light or dark theme.
+
+Only if you accept in the banner, Google Analytics sets its own cookies (`_ga` and `_ga_…`, kept up to 13 months) to count visits. If you decline, Google Analytics is not loaded at all. Your choice is remembered on your device: we ask again after 13 months if you accepted, and after 6 months if you declined. Change it at any time with "Cookie settings" in the footer of the website. No advertising cookies.
 
 ## Changes
 
