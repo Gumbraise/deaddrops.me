@@ -55,6 +55,16 @@ final class AuthTest extends WebTestCase
         self::assertSelectorTextContains('body', 'at least 10 characters');
     }
 
+    public function testAnEmptyRegistrationFormShowsErrors(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/register');
+        $client->submitForm('Create account');
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorCount(3, '[data-slot=field-error]'); // username, email, password
+    }
+
     public function testLoginSendsANewLoginNotification(): void
     {
         $client = static::createClient();

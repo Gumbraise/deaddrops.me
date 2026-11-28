@@ -19,11 +19,14 @@ final class RegistrationFormType extends AbstractType
         $builder
             ->add('username', TextType::class, [
                 'label' => 'Username',
+                // An empty field gives '', not null: the validator reports it instead of a type error.
+                'empty_data' => '',
                 'help' => 'Public. Shown next to the drops and reports you add.',
                 'attr' => ['autocomplete' => 'username', 'maxlength' => 32],
             ])
             ->add('email', EmailType::class, [
                 'label' => 'Email',
+                'empty_data' => '',
                 'help' => 'Private. Used to log in and for security notifications.',
                 'attr' => ['autocomplete' => 'email'],
             ])
