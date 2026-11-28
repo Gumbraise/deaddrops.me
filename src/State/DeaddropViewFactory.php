@@ -8,6 +8,7 @@ use App\Entity\Deaddrop;
 use App\Repository\DeaddropReportRepository;
 use App\Security\DeaddropVoter;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Intl\Countries;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
@@ -35,6 +36,7 @@ final readonly class DeaddropViewFactory
         $view->state = $deaddrop->getState();
         $view->statusUpdatedAt = $deaddrop->getStatusUpdatedAt();
         $view->countryCode = $deaddrop->getCountryCode();
+        $view->countryName = null !== $view->countryCode && Countries::exists($view->countryCode) ? Countries::getName($view->countryCode, 'en') : null;
         $view->author = $deaddrop->getAuthor()?->getUsername();
         $view->createdAt = $deaddrop->getCreatedAt();
         $view->precise = $precise;

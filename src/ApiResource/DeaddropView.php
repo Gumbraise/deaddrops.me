@@ -60,6 +60,8 @@ final class DeaddropView
     public DeaddropState $state = DeaddropState::Published;
     public ?\DateTimeImmutable $statusUpdatedAt = null;
     public ?string $countryCode = null;
+    #[ApiProperty(description: 'The English name of the country.')]
+    public ?string $countryName = null;
     public ?string $author = null;
     public \DateTimeImmutable $createdAt;
     public float $latitude;
