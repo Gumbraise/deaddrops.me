@@ -48,7 +48,7 @@ final class DeaddropDrawerTest extends WebTestCase
             $crawler = $client->request('GET', '/d/'.$deaddrop->getId(), server: $server);
             $frame = $crawler->filter('turbo-frame#drawer');
 
-            self::assertSame(['id', 'data-deaddrop-map-target', 'class'], array_map(static fn (\DOMAttr $a): string => $a->name, iterator_to_array($frame->getNode(0)->attributes)));
+            self::assertSame(['id', 'data-deaddrop-map-target', 'class'], array_values(array_map(static fn (\DOMAttr $a): string => $a->name, iterator_to_array($frame->getNode(0)->attributes))));
             self::assertSame((string) $deaddrop->getId(), $frame->filter('[data-deaddrop-panel]')->attr('data-deaddrop-panel'));
             self::assertStringStartsWith('Pont Neuf — USB dead drop in France', (string) $frame->filter('[data-deaddrop-title]')->attr('data-deaddrop-title'));
         }
