@@ -24,4 +24,4 @@ p { font-size: 14px; line-height: 22px; margin: 0 0 16px; color: #3f3f46; }
 .quote td { padding: 12px 16px; }
 .quote-author { font-size: 12px; line-height: 18px; color: #71717a; margin: 0 0 4px; }
 .quote-text { font-size: 14px; line-height: 22px; color: #18181b; margin: 0; }
-.photo { display: block; width: 100%; max-width: 496px; height: auto; margin: 0 0 20px; border: 0; border-radius: 8px; }
+.photo { display: block; width: 240px; max-width: 100%; height: auto; margin: 0 0 20px; border: 0; border-radius: 8px; }
