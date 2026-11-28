@@ -15,6 +15,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'uniq_user_email', fields: ['email'])]
 #[ORM\UniqueConstraint(name: 'uniq_user_username', fields: ['username'])]
+#[ORM\UniqueConstraint(name: 'uniq_user_friend_code', fields: ['friendCode'])]
 #[ORM\UniqueConstraint(name: 'uniq_user_apple', fields: ['appleId'])]
 #[ORM\UniqueConstraint(name: 'uniq_user_google', fields: ['googleId'])]
 #[ORM\UniqueConstraint(name: 'uniq_user_facebook', fields: ['facebookId'])]
@@ -56,6 +57,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $termsAcceptedAt = null;
 
+    /** File name of the profile photo, in the picture storage. */
+    #[ORM\Column(length: 40, nullable: true)]
+    private ?string $avatar = null;
+
+    /** Short code to give to friends, shown as XXXX-XXXX and in a QR code. */
+    #[ORM\Column(length: 8)]
+    private string $friendCode;
+
     /** Accounts at the sign-in providers, as the identifier ("sub") each provider gives. */
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $appleId = null;
@@ -70,9 +79,36 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(options: ['default' => false])]
     private bool $marketingOptIn = false;
 
+    /** No 0/O, 1/I: codes are read aloud and typed. */
+    public const string FRIEND_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
+        $this->friendCode = self::generateFriendCode();
+    }
+
+    public static function generateFriendCode(): string
+    {
+        $code = '';
+        for ($i = 0; $i < 8; ++$i) {
+            $code .= self::FRIEND_CODE_ALPHABET[random_int(0, \strlen(self::FRIEND_CODE_ALPHABET) - 1)];
+        }
+
+        return $code;
+    }
+
+    /**
+     * "abcd-efgh", "ABCDEFGH" or a scanned "deaddrops://friend/ABCDEFGH" give "ABCDEFGH".
+     */
+    public static function normalizeFriendCode(string $input): string
+    {
+        $input = strtoupper(trim($input));
+        if (preg_match('#/FRIEND/([A-Z0-9-]+)$#', $input, $match)) {
+            $input = $match[1];
+        }
+
+        return str_replace(['-', ' '], '', $input);
     }
 
     public function getId(): ?int
@@ -210,6 +246,30 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
             SocialProvider::Google => $this->googleId = $id,
             SocialProvider::Facebook => $this->facebookId = $id,
         };
+
+        return $this;
+    }
+
+    public function getAvatar(): ?string
+    {
+        return $this->avatar;
+    }
+
+    public function setAvatar(?string $avatar): static
+    {
+        $this->avatar = $avatar;
+
+        return $this;
+    }
+
+    public function getFriendCode(): string
+    {
+        return $this->friendCode;
+    }
+
+    public function setFriendCode(string $friendCode): static
+    {
+        $this->friendCode = $friendCode;
 
         return $this;
     }
