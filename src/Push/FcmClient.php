@@ -56,8 +56,8 @@ final readonly class FcmClient
             'json' => ['message' => [
                 'token' => $token,
                 'notification' => ['title' => $title, 'body' => $body],
-                // FCM data values must be strings
-                'data' => array_map('strval', $data),
+                // FCM data values must be strings, in an object even when empty
+                'data' => (object) array_map('strval', $data),
                 'android' => ['priority' => 'high', 'notification' => ['sound' => 'default']],
                 'apns' => ['payload' => ['aps' => ['sound' => 'default']]],
             ]],

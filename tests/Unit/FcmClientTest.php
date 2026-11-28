@@ -43,6 +43,8 @@ final class FcmClientTest extends TestCase
         self::assertSame('device-token', $message['token']);
         self::assertSame(['title' => 'Hello', 'body' => 'World'], $message['notification']);
         self::assertSame(['url' => 'deaddrops://chat/1'], $message['data']);
+        // Without data: an empty JSON object, FCM refuses a list
+        self::assertStringContainsString('"data":{}', $requests[2][2]['body']);
     }
 
     public function testAnUnregisteredPhoneIsReported(): void
