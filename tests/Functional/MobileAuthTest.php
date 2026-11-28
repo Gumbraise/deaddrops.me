@@ -170,4 +170,11 @@ final class MobileAuthTest extends WebTestCase
 
         return (new CompactSerializer())->serialize($jws, 0);
     }
+
+    public function testTheAppleWebFlowHandsTheTokenToTheApp(): void
+    {
+        $this->client->request('POST', '/auth/apple/callback', ['id_token' => 'a.b.c', 'state' => 'xyz', 'user' => '{"name":{"firstName":"Ada","lastName":"Lovelace"}}']);
+
+        self::assertResponseRedirects('deaddrops://auth/apple#id_token=a.b.c&state=xyz&name=Ada+Lovelace', 303);
+    }
 }
