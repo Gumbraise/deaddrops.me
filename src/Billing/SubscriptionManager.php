@@ -35,8 +35,7 @@ final readonly class SubscriptionManager
     }
 
     /**
-     * The tokens of a paid period, once: the period reference is the ID of its payment
-     * (Apple transaction, Google order, Stripe invoice).
+     * The tokens of a paid period, once: the period reference is the ID of its payment at the store.
      *
      * @return bool whether tokens were given
      */

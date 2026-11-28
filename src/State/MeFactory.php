@@ -8,11 +8,13 @@ use App\Enum\LogType;
 use App\Profile\PictureUrls;
 use App\Repository\DeaddropReportRepository;
 use App\Repository\DeaddropRepository;
+use App\Repository\SubscriptionRepository;
 
 final readonly class MeFactory
 {
     public function __construct(
         private PictureUrls $pictureUrls,
+        private SubscriptionRepository $subscriptionRepository,
         private DeaddropRepository $deaddropRepository,
         private DeaddropReportRepository $reportRepository,
     ) {
@@ -20,6 +22,8 @@ final readonly class MeFactory
 
     public function create(User $user): Me
     {
+        $subscription = $this->subscriptionRepository->findActiveFor($user);
+
         return new Me(
             id: (int) $user->getId(),
             username: $user->getUsername(),
@@ -30,6 +34,12 @@ final readonly class MeFactory
             friendCode: $user->getFriendCode(),
             deaddropCounts: $this->deaddropRepository->countByAuthorAndState($user),
             foundCount: $this->reportRepository->countDeaddropsLoggedBy($user, LogType::Found),
+            tokenBalance: $user->getTokenBalance(),
+            subscribed: null !== $subscription,
+            subscriptionExpiresAt: $subscription?->getExpiresAt(),
+            subscriptionRenews: $subscription?->isAutoRenew() ?? false,
+            subscriptionStore: $subscription?->getProvider()->value,
+            billingId: $user->getBillingId(),
         );
     }
 }

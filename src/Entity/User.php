@@ -84,10 +84,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(options: ['default' => 0])]
     private int $tokenBalance = 0;
 
-    #[ORM\Column(length: 50, nullable: true)]
-    private ?string $stripeCustomerId = null;
-
-    private const string BILLING_NAMESPACE = '6f1c3e2a-8d4b-5a7e-9c1f-2b3d4e5f6a7b';
+    /** The app user ID of the account at RevenueCat: random, so nobody can claim the purchases of someone else. */
+    #[ORM\Column(length: 36, unique: true)]
+    private string $billingId;
 
     /** No 0/O, 1/I: codes are read aloud and typed. */
     public const string FRIEND_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -96,6 +95,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->friendCode = self::generateFriendCode();
+        $this->billingId = Uuid::v4()->toRfc4122();
     }
 
     public static function generateFriendCode(): string
@@ -297,22 +297,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->tokenBalance += $amount;
     }
 
-    public function getStripeCustomerId(): ?string
-    {
-        return $this->stripeCustomerId;
-    }
-
-    public function setStripeCustomerId(?string $stripeCustomerId): void
-    {
-        $this->stripeCustomerId = $stripeCustomerId;
-    }
-
     /**
-     * Ties the purchases made in the apps to this account: the appAccountToken of StoreKit,
-     * the obfuscatedAccountId of Google Play. Not personal data: nothing can be read from it.
+     * Ties the purchases made in the apps and on the website to this account at RevenueCat.
      */
-    public function getBillingAccountId(): string
+    public function getBillingId(): string
     {
-        return Uuid::v5(Uuid::fromString(self::BILLING_NAMESPACE), (string) $this->id)->toRfc4122();
+        return $this->billingId;
     }
 }

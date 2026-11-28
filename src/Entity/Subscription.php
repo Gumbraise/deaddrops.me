@@ -8,8 +8,8 @@ use App\Repository\SubscriptionRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * A deaddrops.me subscription, bought on the App Store, Google Play or the website (Stripe).
- * Kept up to date from the notifications of the store.
+ * A deaddrops.me subscription, bought on the App Store, Google Play or the website.
+ * Kept up to date from RevenueCat.
  */
 #[ORM\Entity(repositoryClass: SubscriptionRepository::class)]
 #[ORM\UniqueConstraint(name: 'uniq_subscription_external', fields: ['provider', 'externalId'])]
@@ -27,7 +27,7 @@ class Subscription
     #[ORM\Column(length: 10, enumType: BillingProvider::class)]
     private BillingProvider $provider;
 
-    /** Apple: original transaction ID. Google: purchase token. Stripe: subscription ID. */
+    /** The product at RevenueCat, prefixed by the account: "<billing ID>:<product>". */
     #[ORM\Column(length: 191)]
     private string $externalId;
 

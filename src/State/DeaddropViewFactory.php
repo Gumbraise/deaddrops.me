@@ -25,7 +25,8 @@ final readonly class DeaddropViewFactory
 
     public function create(Deaddrop $deaddrop): DeaddropView
     {
-        $precise = $this->security->isGranted(DeaddropVoter::VIEW_DETAILS);
+        // Members see the details, except for a paid drop they have not unlocked
+        $precise = $this->security->isGranted(DeaddropVoter::VIEW_DETAILS, $deaddrop);
 
         $view = new DeaddropView();
         $view->id = (int) $deaddrop->getId();
@@ -40,6 +41,8 @@ final readonly class DeaddropViewFactory
         $view->author = $deaddrop->getAuthor()?->getUsername();
         $view->createdAt = $deaddrop->getCreatedAt();
         $view->precise = $precise;
+        $view->tokenPrice = $deaddrop->getTokenPrice();
+        $view->locked = $deaddrop->isPaid() && !$precise;
         $view->latitude = $precise ? $deaddrop->getLatitude() : LocationPrecision::approximate($deaddrop->getLatitude());
         $view->longitude = $precise ? $deaddrop->getLongitude() : LocationPrecision::approximate($deaddrop->getLongitude());
 

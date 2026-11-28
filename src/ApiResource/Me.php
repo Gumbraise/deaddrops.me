@@ -83,6 +83,18 @@ final readonly class Me
         public array $deaddropCounts = [],
         #[ApiProperty(description: 'Number of drops the user found.')]
         public int $foundCount = 0,
+        #[ApiProperty(description: 'Tokens to unlock paid drops.')]
+        public int $tokenBalance = 0,
+        #[ApiProperty(description: 'Whether the user has an active subscription: they can sell their drops for tokens.')]
+        public bool $subscribed = false,
+        #[ApiProperty(description: 'End of the current period of the subscription.')]
+        public ?\DateTimeImmutable $subscriptionExpiresAt = null,
+        #[ApiProperty(description: 'False when the subscription was cancelled and ends at subscriptionExpiresAt.')]
+        public bool $subscriptionRenews = false,
+        #[ApiProperty(description: 'Where the subscription is paid: apple, google or web. Manage it there.')]
+        public ?string $subscriptionStore = null,
+        #[ApiProperty(description: 'The app user ID to give to the RevenueCat SDK.')]
+        public string $billingId = '',
     ) {
     }
 }

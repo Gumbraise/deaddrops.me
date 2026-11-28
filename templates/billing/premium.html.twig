@@ -1,0 +1,52 @@
+{% extends 'layout/page.html.twig' %}
+
+{% block breadcrumbs %}{{ include('layout/_breadcrumbs.html.twig', {items: [['Map', path('app_home')], ['Premium', null]]}) }}{% endblock %}
+
+{% block page_header %}
+    <p class="font-mono text-xs tracking-widest text-muted-foreground uppercase">deaddrops.me Premium</p>
+    <h1 class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">Hunt more, share your best spots</h1>
+{% endblock %}
+
+{% block page_content %}
+    <div class="flex flex-col gap-10">
+        <ul class="flex flex-col gap-3">
+            <li class="flex gap-3"><twig:ux:icon name="lucide:coins" class="mt-0.5 size-5 shrink-0" /><span><strong>{{ monthly_tokens }} tokens every month</strong> to unlock paid drops.</span></li>
+            <li class="flex gap-3"><twig:ux:icon name="lucide:map-pin-plus" class="mt-0.5 size-5 shrink-0" /><span><strong>Sell your drops for tokens.</strong> Set a price on the drops you hide and get {{ creator_share }}% of it each time a member unlocks one.</span></li>
+        </ul>
+
+        {% if subscription %}
+            <section class="flex flex-col gap-3 rounded-xl border p-4"
+                     {% if subscription.provider.value == 'web' %}data-controller="revenuecat" data-revenuecat-api-key-value="{{ revenuecat_key }}" data-revenuecat-app-user-id-value="{{ app.user.billingId }}" data-revenuecat-offering-value="premium" data-revenuecat-me-url-value="{{ path('_api_/me_get') }}"{% endif %}>
+                <p class="font-medium">You are subscribed.</p>
+                <p class="text-sm text-muted-foreground">
+                    {{ subscription.autoRenew ? 'Renews' : 'Ends' }} on {{ subscription.expiresAt|date('F j, Y') }}.
+                    {% if subscription.provider.value == 'apple' %}Manage it in the settings of your iPhone, under your Apple ID.
+                    {% elseif subscription.provider.value == 'google' %}Manage it in the Google Play app, under Payments &amp; subscriptions.{% endif %}
+                </p>
+                {% if subscription.provider.value == 'web' %}
+                    <twig:Button as="a" variant="outline" href="#" hidden data-revenuecat-target="manage" target="_blank" rel="noopener">Manage or cancel</twig:Button>
+                    <template data-revenuecat-target="template"><span></span></template>
+                    <div data-revenuecat-target="packages" hidden></div>
+                    <p data-revenuecat-target="status" role="status" hidden class="text-sm text-muted-foreground"></p>
+                {% endif %}
+            </section>
+        {% elseif app.user %}
+            <section class="flex flex-col gap-4"
+                     data-controller="revenuecat"
+                     data-revenuecat-api-key-value="{{ revenuecat_key }}"
+                     data-revenuecat-app-user-id-value="{{ app.user.billingId }}"
+                     data-revenuecat-offering-value="premium"
+                     data-revenuecat-me-url-value="{{ path('_api_/me_get') }}">
+                <h2 class="text-lg font-medium">Subscribe</h2>
+                <label class="flex items-start gap-2 text-sm text-muted-foreground">
+                    <input type="checkbox" data-revenuecat-target="consent" class="mt-0.5 size-4 accent-current">
+                    <span>I want my subscription to start right away, and I understand that I then lose my 14-day right of withdrawal.</span>
+                </label>
+                {{ include('billing/_packages.html.twig') }}
+                <p class="text-xs text-muted-foreground">Renews every month until you cancel. Cancel in two clicks from this page.</p>
+            </section>
+        {% else %}
+            {{ include('deaddrop/_members_only.html.twig', {title: 'Subscribe with your account', text: 'Create a free account or log in to subscribe.'}) }}
+        {% endif %}
+    </div>
+{% endblock %}

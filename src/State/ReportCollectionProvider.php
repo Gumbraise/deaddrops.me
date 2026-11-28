@@ -8,7 +8,9 @@ use App\ApiResource\ReportView;
 use App\Entity\User;
 use App\Repository\DeaddropReportRepository;
 use App\Repository\DeaddropRepository;
+use App\Security\DeaddropVoter;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -34,6 +36,9 @@ final readonly class ReportCollectionProvider implements ProviderInterface
         $user = $this->security->getUser();
         $deaddrop = $this->deaddropRepository->findOneVisibleTo((int) ($uriVariables['deaddropId'] ?? 0), $user instanceof User ? $user : null)
             ?? throw new NotFoundHttpException('Drop not found.');
+        if (!$this->security->isGranted(DeaddropVoter::VIEW_DETAILS, $deaddrop)) {
+            throw new AccessDeniedHttpException('Unlock this drop to read its logbook.');
+        }
 
         return array_map(
             $this->viewFactory->create(...),

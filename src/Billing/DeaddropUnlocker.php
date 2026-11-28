@@ -33,7 +33,8 @@ final readonly class DeaddropUnlocker
             throw UnlockException::ownDrop();
         }
 
-        $this->entityManager->wrapInTransaction(function () use ($buyer, $creator, $deaddrop): void {
+        // A refusal is returned rather than thrown: an exception inside wrapInTransaction() closes the entity manager
+        $refusal = $this->entityManager->wrapInTransaction(function () use ($buyer, $creator, $deaddrop): ?UnlockException {
             // Always in the same order, so two users unlocking each other's drops cannot deadlock
             $users = array_filter([$buyer, $creator]);
             usort($users, static fn (User $a, User $b): int => $a->getId() <=> $b->getId());
@@ -42,12 +43,15 @@ final readonly class DeaddropUnlocker
             }
             $this->entityManager->refresh($deaddrop);
 
-            $price = $deaddrop->getTokenPrice() ?? throw UnlockException::notForSale();
+            $price = $deaddrop->getTokenPrice();
+            if (null === $price) {
+                return UnlockException::notForSale();
+            }
             if ($this->unlockRepository->isUnlocked($buyer, $deaddrop)) {
-                return;
+                return null;
             }
             if ($buyer->getTokenBalance() < $price) {
-                throw UnlockException::notEnoughTokens($price, $buyer->getTokenBalance());
+                return UnlockException::notEnoughTokens($price, $buyer->getTokenBalance());
             }
 
             $this->wallet->record($buyer, -$price, TokenTransactionType::Unlock, null, $deaddrop);
@@ -57,6 +61,12 @@ final readonly class DeaddropUnlocker
             if (null !== $creator && $share > 0 && $this->subscriptionManager->isSubscribed($creator)) {
                 $this->wallet->record($creator, $share, TokenTransactionType::Sale, null, $deaddrop);
             }
+
+            return null;
         });
+
+        if (null !== $refusal) {
+            throw $refusal;
+        }
     }
 }

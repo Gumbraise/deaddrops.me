@@ -2,13 +2,12 @@
 
 namespace App\Billing;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-
 /**
- * What can be bought, and the rules of the tokens. Prices in money are set in the stores and in Stripe:
+ * What can be bought, and the rules of the tokens. Prices in money are set in the stores and in RevenueCat:
  * deaddrops.me itself only talks in tokens.
  *
- * Product IDs are the same on the App Store and Google Play.
+ * Product IDs are the same on the App Store, Google Play and RevenueCat Web Billing.
+ * Google Play subscriptions are reported as "<product>:<base plan>": the base plan is ignored.
  */
 final readonly class Catalog
 {
@@ -30,46 +29,28 @@ final readonly class Catalog
     public const int MIN_DROP_PRICE = 1;
     public const int MAX_DROP_PRICE = 1000;
 
-    /**
-     * @param array<string, string> $stripePrices Stripe price ID of each product, e.g. {"tokens_100": "price_..."}
-     */
-    public function __construct(
-        #[Autowire('%env(json:STRIPE_PRICES)%')]
-        private array $stripePrices = [],
-    ) {
-    }
-
     public function tokensInPack(string $productId): ?int
     {
-        return self::TOKEN_PACKS[$productId] ?? null;
+        return self::TOKEN_PACKS[self::product($productId)] ?? null;
     }
 
     public function isSubscription(string $productId): bool
     {
-        return isset(self::SUBSCRIPTIONS[$productId]);
+        return isset(self::SUBSCRIPTIONS[self::product($productId)]);
     }
 
     public function monthlyAllowance(string $productId): int
     {
-        return self::SUBSCRIPTIONS[$productId] ?? 0;
+        return self::SUBSCRIPTIONS[self::product($productId)] ?? 0;
+    }
+
+    private static function product(string $productId): string
+    {
+        return explode(':', $productId, 2)[0];
     }
 
     public function creatorShare(int $price): int
     {
         return intdiv($price * self::CREATOR_SHARE_PERCENT, 100);
-    }
-
-    public function stripePrice(string $productId): ?string
-    {
-        $price = $this->stripePrices[$productId] ?? null;
-
-        return \is_string($price) && '' !== $price ? $price : null;
-    }
-
-    public function productForStripePrice(string $priceId): ?string
-    {
-        $productId = array_search($priceId, $this->stripePrices, true);
-
-        return \is_string($productId) ? $productId : null;
     }
 }

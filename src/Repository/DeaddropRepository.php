@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Deaddrop;
+use App\Entity\DeaddropReport;
 use App\Enum\DeaddropSource;
 use App\Entity\User;
 use App\Enum\DeaddropState;
@@ -333,5 +334,24 @@ class DeaddropRepository extends ServiceEntityRepository
         }
 
         return $authors;
+    }
+
+    /**
+     * The drop a stored picture belongs to: one of its own pictures, or the photo of a logbook entry.
+     */
+    public function findOneByPicture(string $filename): ?Deaddrop
+    {
+        return $this->createQueryBuilder('d')
+            ->leftJoin('d.images', 'i', 'WITH', 'i.filename = :filename')
+            ->where('i.id IS NOT NULL')
+            ->orWhere('d.id IN ('.$this->getEntityManager()->createQueryBuilder()
+                ->select('IDENTITY(r.deaddrop)')
+                ->from(DeaddropReport::class, 'r')
+                ->where('r.photo = :filename')
+                ->getDQL().')')
+            ->setParameter('filename', $filename)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 }

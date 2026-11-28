@@ -3,6 +3,8 @@
 namespace App\Controller;
 
 use App\ApiResource\ReportInput;
+use App\Billing\DeaddropUnlocker;
+use App\Billing\UnlockException;
 use App\Deaddrop\DeaddropManager;
 use App\Deaddrop\LocationPrecision;
 use App\Deaddrop\NewDeaddrop;
@@ -28,6 +30,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\Map\Point;
 
 /**
@@ -56,6 +59,27 @@ final class DeaddropController extends AbstractController
         $deaddrop = $this->deaddropRepository->findOneVisibleTo($id, $this->getAppUser()) ?? throw $this->createNotFoundException();
 
         return $this->renderMapPage($mapFactory, $deaddrop, $panel, $deaddropMeta->create($deaddrop));
+    }
+
+    /**
+     * Unlocks a paid drop with tokens, then shows it.
+     */
+    #[Route('/d/{id}/unlock', name: 'app_deaddrop_unlock', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function unlock(int $id, Request $request, DeaddropUnlocker $unlocker, #[CurrentUser] User $user): Response
+    {
+        $deaddrop = $this->deaddropRepository->findOneVisibleTo($id, $user) ?? throw $this->createNotFoundException();
+        if (!$this->isCsrfTokenValid('unlock-'.$id, $request->request->getString('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+
+        try {
+            $unlocker->unlock($user, $deaddrop);
+        } catch (UnlockException $e) {
+            $this->addFlash('error', $e->getMessage());
+        }
+
+        return $this->redirectToRoute('app_deaddrop_show', ['id' => $id], Response::HTTP_SEE_OTHER);
     }
 
     /**
@@ -162,7 +186,7 @@ final class DeaddropController extends AbstractController
      */
     private function renderMapPage(MapFactory $mapFactory, Deaddrop $deaddrop, Response $panel, PageMeta $meta, ?string $openUrl = null): Response
     {
-        $precise = $this->isGranted(DeaddropVoter::VIEW_DETAILS);
+        $precise = $this->isGranted(DeaddropVoter::VIEW_DETAILS, $deaddrop);
         $center = new Point(
             $precise ? $deaddrop->getLatitude() : LocationPrecision::approximate($deaddrop->getLatitude()),
             $precise ? $deaddrop->getLongitude() : LocationPrecision::approximate($deaddrop->getLongitude()),

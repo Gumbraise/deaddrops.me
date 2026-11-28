@@ -41,12 +41,4 @@ class SubscriptionRepository extends ServiceEntityRepository
             ->getQuery()
             ->getOneOrNullResult();
     }
-
-    /**
-     * The latest Stripe subscription of the user, to manage it on the website.
-     */
-    public function findLatestStripeFor(User $user): ?Subscription
-    {
-        return $this->findOneBy(['user' => $user, 'provider' => BillingProvider::Stripe], ['expiresAt' => 'DESC']);
-    }
 }

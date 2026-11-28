@@ -1,0 +1,56 @@
+{% extends 'layout/page.html.twig' %}
+
+{% block breadcrumbs %}{{ include('layout/_breadcrumbs.html.twig', {items: [['Map', path('app_home')], ['Tokens', null]]}) }}{% endblock %}
+
+{% block page_header %}
+    <p class="font-mono text-xs tracking-widest text-muted-foreground uppercase">Your tokens</p>
+    <h1 class="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{{ app.user.tokenBalance }} {{ app.user.tokenBalance == 1 ? 'token' : 'tokens' }}</h1>
+    <p class="text-muted-foreground">Unlock paid drops with tokens: their creators share the exact spot, the pictures and the hints with you, for good.</p>
+{% endblock %}
+
+{% block page_content %}
+    <div class="flex flex-col gap-10">
+        <section class="flex flex-col gap-4"
+                 data-controller="revenuecat"
+                 data-revenuecat-api-key-value="{{ revenuecat_key }}"
+                 data-revenuecat-app-user-id-value="{{ app.user.billingId }}"
+                 data-revenuecat-offering-value="tokens"
+                 data-revenuecat-me-url-value="{{ path('_api_/me_get') }}"
+                 data-revenuecat-tokens-value="{{ packs|json_encode }}">
+            <h2 class="text-lg font-medium">Get tokens</h2>
+            <label class="flex items-start gap-2 text-sm text-muted-foreground">
+                <input type="checkbox" data-revenuecat-target="consent" class="mt-0.5 size-4 accent-current">
+                <span>I want my tokens right away, and I understand that I then lose my 14-day right of withdrawal.</span>
+            </label>
+            {{ include('billing/_packages.html.twig') }}
+            <p class="text-sm text-muted-foreground">
+                Subscribers get tokens every month and can sell their own drops for tokens.
+                <a href="{{ path('app_premium') }}" class="font-medium text-foreground underline underline-offset-4">See Premium</a>
+            </p>
+        </section>
+
+        <section class="flex flex-col gap-3" aria-labelledby="history-title">
+            <h2 id="history-title" class="text-lg font-medium">History</h2>
+            {% if transactions is empty %}
+                <p class="text-sm text-muted-foreground">No tokens yet.</p>
+            {% else %}
+                <ol class="divide-y rounded-xl border">
+                    {% for transaction in transactions %}
+                        <li class="flex items-center justify-between gap-4 px-4 py-3 text-sm">
+                            <div class="flex min-w-0 flex-col">
+                                <span class="font-medium">
+                                    {{- {purchase: 'Tokens bought', allowance: 'Monthly tokens', unlock: 'Drop unlocked', sale: 'Drop unlocked by a member', refund: 'Tokens refunded'}[transaction.type.value] -}}
+                                </span>
+                                <span class="truncate text-muted-foreground">
+                                    {%- if transaction.deaddrop %}<a href="{{ path('app_deaddrop_show', {id: transaction.deaddrop.id}) }}" class="underline underline-offset-4">{{ transaction.deaddrop.name }}</a> · {% endif -%}
+                                    <time datetime="{{ transaction.createdAt|date('c') }}">{{ transaction.createdAt|date('M j, Y') }}</time>
+                                </span>
+                            </div>
+                            <span class="shrink-0 font-mono {{ transaction.amount > 0 ? 'text-foreground' : 'text-muted-foreground' }}">{{ transaction.amount > 0 ? '+' }}{{ transaction.amount }}</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

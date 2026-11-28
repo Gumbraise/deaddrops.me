@@ -7,6 +7,7 @@
             {{ ui.status_badge(deaddrop.status) }}
             <twig:Badge variant="secondary">{{ deaddrop.type.label }}</twig:Badge>
             {% if deaddrop.sizeMb %}<twig:Badge variant="secondary">{{ deaddrop.sizeMb|format_capacity }}</twig:Badge>{% endif %}
+            {% if deaddrop.paid %}<twig:Badge variant="outline"><twig:ux:icon name="lucide:coins" /> {{ deaddrop.tokenPrice }} tokens</twig:Badge>{% endif %}
         </div>
         <h1 id="sheet-deaddrop-title" class="font-medium text-foreground text-lg leading-snug">{{ deaddrop.name }}</h1>
         <p id="sheet-deaddrop-description" class="text-sm text-muted-foreground">
@@ -117,6 +118,8 @@
                     <p class="text-sm text-muted-foreground">Nobody signed the logbook yet. Been there? <a class="font-medium text-foreground underline underline-offset-4" href="{{ path('app_deaddrop_log', {id: deaddrop.id}) }}">Be the first to log it</a>.</p>
                 {% endif %}
             </section>
+        {% elseif app.user and deaddrop.paid %}
+            {{ include('deaddrop/_locked.html.twig') }}
         {% else %}
             {{ include('deaddrop/_members_only.html.twig') }}
         {% endif %}

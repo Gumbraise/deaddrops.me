@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\DeaddropRepository;
 use App\Security\DeaddropVoter;
 use App\Storage\DeaddropImageStorage;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -14,11 +15,14 @@ final class DeaddropImageController extends AbstractController
 {
     #[Route('/deaddrops/images/{filename}', name: 'app_deaddrop_image', requirements: ['filename' => '[a-f0-9]{32}\.webp'], methods: ['GET'])]
     #[IsGranted(DeaddropVoter::VIEW_DETAILS)]
-    public function __invoke(string $filename, DeaddropImageStorage $storage): BinaryFileResponse
+    public function __invoke(string $filename, DeaddropImageStorage $storage, DeaddropRepository $deaddropRepository): BinaryFileResponse
     {
-        if (!$storage->exists($filename)) {
+        $deaddrop = $deaddropRepository->findOneByPicture($filename);
+        if (null === $deaddrop || !$storage->exists($filename)) {
             throw $this->createNotFoundException();
         }
+        // A paid drop shows its pictures once unlocked
+        $this->denyAccessUnlessGranted(DeaddropVoter::VIEW_DETAILS, $deaddrop);
 
         $response = new BinaryFileResponse($storage->path($filename), headers: ['Content-Type' => 'image/webp'], autoEtag: true);
         $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_INLINE, $filename);

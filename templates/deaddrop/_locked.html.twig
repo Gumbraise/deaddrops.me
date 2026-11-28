@@ -1,0 +1,25 @@
+{# A paid drop the member has not unlocked: its price in tokens, and how to unlock it. #}
+<div class="rounded-xl border border-dashed p-4">
+    <div class="flex items-start gap-3">
+        <span class="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted">
+            <twig:ux:icon name="lucide:lock" class="size-4" />
+        </span>
+        <div class="flex flex-col gap-1">
+            <p class="font-medium">Unlock this drop for {{ deaddrop.tokenPrice }} {{ deaddrop.tokenPrice == 1 ? 'token' : 'tokens' }}</p>
+            <p class="text-sm text-muted-foreground">Its creator shares the exact spot, the pictures, the hints and the logbook with the members who unlock it. You keep access for good.</p>
+        </div>
+    </div>
+    {% set balance = app.user.tokenBalance %}
+    {% if balance >= deaddrop.tokenPrice %}
+        <form method="post" action="{{ path('app_deaddrop_unlock', {id: deaddrop.id}) }}" class="mt-4 flex flex-col gap-2">
+            <input type="hidden" name="_token" value="{{ csrf_token('unlock-' ~ deaddrop.id) }}">
+            <twig:Button type="submit"><twig:ux:icon name="lucide:lock-open" /> Unlock for {{ deaddrop.tokenPrice }} tokens</twig:Button>
+            <p class="text-center text-xs text-muted-foreground">You have {{ balance }} tokens.</p>
+        </form>
+    {% else %}
+        <div class="mt-4 flex flex-col gap-2">
+            <twig:Button as="a" href="{{ path('app_tokens') }}" data-turbo-frame="_top"><twig:ux:icon name="lucide:coins" /> Get tokens</twig:Button>
+            <p class="text-center text-xs text-muted-foreground">You have {{ balance }} {{ balance == 1 ? 'token' : 'tokens' }}.</p>
+        </div>
+    {% endif %}
+</div>

@@ -7,14 +7,17 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
-use App\Deaddrop\NewDeaddrop;
+use App\Billing\DeaddropPriceInput;
 use App\Deaddrop\DeaddropStateInput;
-use App\Enum\DeaddropStatus;
+use App\Deaddrop\NewDeaddrop;
 use App\Enum\DeaddropState;
+use App\Enum\DeaddropStatus;
 use App\Enum\DropType;
 use App\Security\DeaddropVoter;
-use App\State\CreateDeaddropProcessor;
+use App\State\Billing\SetDeaddropPriceProcessor;
+use App\State\Billing\UnlockDeaddropProcessor;
 use App\State\ChangeDeaddropStateProcessor;
+use App\State\CreateDeaddropProcessor;
 use App\State\DeaddropProvider;
 
 /**
@@ -36,6 +39,26 @@ use App\State\DeaddropProvider;
             input: DeaddropStateInput::class,
             read: false,
             processor: ChangeDeaddropStateProcessor::class,
+        ),
+        new Patch(
+            uriTemplate: '/deaddrops/{id}/price',
+            requirements: ['id' => '\d+'],
+            description: 'Sets the price of a drop in tokens, or makes it free with null. Selling needs a subscription. Owner only.',
+            security: 'is_granted("ROLE_USER")',
+            input: DeaddropPriceInput::class,
+            read: false,
+            processor: SetDeaddropPriceProcessor::class,
+        ),
+        new Post(
+            uriTemplate: '/deaddrops/{id}/unlock',
+            requirements: ['id' => '\d+'],
+            status: 200,
+            description: 'Unlocks a paid drop with tokens. 402 when the balance is too low.',
+            security: 'is_granted("ROLE_USER")',
+            input: false,
+            read: false,
+            deserialize: false,
+            processor: UnlockDeaddropProcessor::class,
         ),
         new Post(
             uriTemplate: '/deaddrops',
@@ -67,8 +90,12 @@ final class DeaddropView
     public float $latitude;
     public float $longitude;
 
-    #[ApiProperty(description: 'False when the position was rounded to about 1 km (anonymous visitors).')]
+    #[ApiProperty(description: 'False when the position was rounded to about 1 km (anonymous visitors, paid drops not unlocked).')]
     public bool $precise = false;
+    #[ApiProperty(description: 'Paid drop: what it costs to unlock, in tokens. Null for a free drop.')]
+    public ?int $tokenPrice = null;
+    #[ApiProperty(description: 'A paid drop the visitor has not unlocked: only its name and approximate area are shown.')]
+    public bool $locked = false;
 
     #[ApiProperty(description: 'Members only.')]
     public ?string $address = null;

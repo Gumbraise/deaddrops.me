@@ -20,19 +20,21 @@
  *     package_specifier?: string, // Remote "package-name/path" specifier, defaults to the import name
  *     type?: 'js'|'css'|'json',
  *     entrypoint?: bool,
+ *     esm?: bool,                 // Whether jsDelivr's ESM build is used, defaults to true
  * }>
  */
 return [
-    'app' => ['path' => './assets/app.js', 'entrypoint' => true],
     '@hotwired/stimulus' => ['version' => '3.2.2'],
-    '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
     '@hotwired/turbo' => ['version' => '8.0.23'],
+    '@revenuecat/purchases-js' => ['version' => '1.79.0'],
+    '@symfony/stimulus-bundle' => ['path' => './vendor/symfony/stimulus-bundle/assets/dist/loader.js'],
+    '@symfony/ux-leaflet-map' => ['path' => './vendor/symfony/ux-leaflet-map/assets/dist/map_controller.js'],
+    'app' => ['path' => './assets/app.js', 'entrypoint' => true],
     'leaflet' => ['version' => '1.9.4'],
     'leaflet/dist/leaflet.min.css' => ['version' => '1.9.4', 'type' => 'css'],
-    '@symfony/ux-leaflet-map' => ['path' => './vendor/symfony/ux-leaflet-map/assets/dist/map_controller.js'],
+    'maplibre-gl' => ['version' => '6.20.0'],
+    'maplibre-gl/dist/maplibre-gl-worker.mjs' => ['version' => '6.20.0'],
+    'maplibre-gl/dist/maplibre-gl.min.css' => ['version' => '6.20.0', 'type' => 'css'],
     'shadcn/dist/tailwind.css' => ['version' => '4.23.1', 'type' => 'css'],
     'tw-animate-css/dist/tw-animate.css' => ['version' => '1.4.0', 'type' => 'css'],
-    'maplibre-gl' => ['version' => '6.20.0'],
-    'maplibre-gl/dist/maplibre-gl.min.css' => ['version' => '6.20.0', 'type' => 'css'],
-    'maplibre-gl/dist/maplibre-gl-worker.mjs' => ['version' => '6.20.0'],
 ];

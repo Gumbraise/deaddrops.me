@@ -9,10 +9,12 @@ use App\ApiResource\ReportView;
 use App\Deaddrop\DeaddropManager;
 use App\Entity\User;
 use App\Repository\DeaddropRepository;
+use App\Security\DeaddropVoter;
 use App\Storage\InvalidImageException;
-use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
@@ -37,6 +39,9 @@ final readonly class CreateReportProcessor implements ProcessorInterface
 
         $deaddrop = $this->deaddropRepository->findOneVisibleTo((int) ($uriVariables['deaddropId'] ?? 0), $user)
             ?? throw new NotFoundHttpException('Drop not found.');
+        if (!$this->security->isGranted(DeaddropVoter::REPORT, $deaddrop)) {
+            throw new AccessDeniedHttpException('Unlock this drop to sign its logbook.');
+        }
 
         \assert(null !== $data->type);
 
