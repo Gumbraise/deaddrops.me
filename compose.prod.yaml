@@ -20,6 +20,10 @@ x-php-prod: &php-prod
     MERCURE_PUBLIC_URL: ${PROD_DEFAULT_URI:-https://deaddrops.me}/.well-known/mercure
     MERCURE_JWT_SECRET: ${PROD_MERCURE_SECRET:?PROD_MERCURE_SECRET is required}
     MERCURE_JWT_ISSUER: ${PROD_DEFAULT_URI:-https://deaddrops.me}
+    # Google Analytics on the website, after consent (public measurement ID)
+    GOOGLE_ANALYTICS_ID: ${PROD_GOOGLE_ANALYTICS_ID:-G-08S2WKXHXN}
+    # Push notifications: the JSON key of the Firebase service account, on one line
+    FIREBASE_CREDENTIALS: ${PROD_FIREBASE_CREDENTIALS:-}
   volumes:
     # Pictures of the drops
     - storage_data:/app/var/storage
