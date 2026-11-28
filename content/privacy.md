@@ -19,6 +19,12 @@ This policy explains what personal data deaddrops.me collects when you use the w
 - When you log in, the date, your IP address and the type of browser, system and device, so we can warn you by email of each new login.
 - A technical session or token that keeps you logged in.
 
+**Notifications**
+- If you turn on notifications in the mobile app, the push token of your device and its system (iOS or Android), so we can notify you of new messages, friend requests and entries in the logbooks of your drops. A notification shows the username of the sender and the text of the message, on your lock screen too unless you hide previews in the settings of your phone.
+
+**Usage statistics**
+- Only if you agree in the mobile app: anonymous statistics on how the app is used, such as the screens you open, the app and system versions and your approximate country. They never include your messages, your position, your email address or your username, and no advertising identifier is collected.
+
 **Your location**
 - The mobile apps ask for your location to show where you are on the map and the drops around you. **Your position stays on your device**: it is never sent to us or stored on our servers. Searches for a city are sent to our server without your position.
 
@@ -27,13 +33,16 @@ This policy explains what personal data deaddrops.me collects when you use the w
 - To run your account and the features you use (contract).
 - To keep the service and your account secure, for example the new login emails and rate limits (legitimate interest).
 - To send news, tips and offers, only if you agreed (consent). Untick the box in your settings or use the link in any of these emails to stop them.
+- To send notifications, only if you turned them on (consent). Turn them off in the settings of the app or of your phone.
+- To understand how the app is used and improve it, only if you agreed (consent). Turn the usage statistics off in the settings of the app at any time.
 
 We do not sell your data and we do not use it for advertising.
 
 ## Who else sees it
 
 - **Other members** see your username, your profile photo, the date you joined, the drops you added and the logbook entries you wrote. Your email address is never shown.
-- **Our service providers**, only for what they do for us: our hosting provider, and our email provider to deliver emails.
+- **Our service providers**, only for what they do for us: our hosting provider, our email provider to deliver emails, and Google (Firebase Cloud Messaging) to deliver notifications to Android phones and, through Apple, to iPhones.
+- **Google Analytics for Firebase**, only if you agreed to share usage statistics. Google may process this data outside the European Union, under the European Commission's standard contractual clauses.
 - **Apple, Google or Facebook**, if you choose to continue with them: they know you signed in to deaddrops.me.
 - **Map and search providers** (OpenFreeMap, Esri, Open-Meteo): your device loads map tiles from them, so they see your IP address, as any website you visit does.
 
@@ -41,6 +50,8 @@ We do not sell your data and we do not use it for advertising.
 
 - Your account data is kept while your account exists, and deleted within 30 days after you delete it.
 - Login information is kept for 12 months.
+- The push token of a device is deleted when you log out of it or turn notifications off, and after 6 months without use.
+- Usage statistics are kept for at most 14 months by Google Analytics.
 - Drops and logbook entries you published can stay on the map after you delete your account, without your name.
 - Private messages are deleted with your account, for you and for the people you wrote to.
 
