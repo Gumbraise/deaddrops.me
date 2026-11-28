@@ -8,8 +8,8 @@
         </div>
         <h2 id="sheet-deaddrop-title" class="font-medium text-foreground text-lg leading-snug">{{ deaddrop.name }}</h2>
         <p id="sheet-deaddrop-description" class="text-sm text-muted-foreground">
-            {% if deaddrop.countryCode %}{{ deaddrop.countryCode|country_label }} · {% endif %}
-            {% if deaddrop.source.value == 'deaddrops_com' %}From the deaddrops.com database{% else %}Added by {{ deaddrop.author ? '@' ~ deaddrop.author.username : 'a former member' }}{% endif %}
+            {%- set added_by = deaddrop.source.value == 'local' ? 'Added by ' ~ (deaddrop.author ? '@' ~ deaddrop.author.username : 'a former member') : null -%}
+            {{ [deaddrop.countryCode ? deaddrop.countryCode|country_label : null, added_by]|filter(v => v)|join(' · ') }}
         </p>
     </header>
 
