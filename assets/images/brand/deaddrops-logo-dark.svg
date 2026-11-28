@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 64" role="img" aria-label="deaddrops.me">
+  <!-- deaddrops.me logo: pictogram + monospace wordmark, for dark backgrounds -->
+  <path fill="#FAFAFA" fill-rule="evenodd" d="M12 12h16v8H12z M12 44h16v8H12z M12 24h20v-4h16q4 0 4 4v16q0 4-4 4H32v-4H12z M40 24h8v4h-8z M40 36h8v4h-8z"/>
+  <text x="70" y="42" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="30" font-weight="600" letter-spacing="-0.6" fill="#FAFAFA">deaddrops<tspan fill="#A3A3A3">.me</tspan></text>
+</svg>
