@@ -3,6 +3,7 @@
 namespace App\Tests\Functional;
 
 use App\Entity\Deaddrop;
+use App\Enum\DeaddropSource;
 use App\Enum\DeaddropStatus;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -161,13 +162,14 @@ final class ApiTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(201);
         self::assertSame('Canal wall', $data['name']);
-        self::assertSame('local', $data['source']);
+        self::assertArrayNotHasKey('source', $data);
         self::assertSame('alice', $data['author']);
         self::assertSame('working', $data['status']);
 
         $deaddrop = $this->em()->find(Deaddrop::class, $data['id']);
         self::assertNotNull($deaddrop);
         self::assertNull($deaddrop->getExternalId());
+        self::assertSame(DeaddropSource::Local, $deaddrop->getSource());
     }
 
     public function testAddingADropIsValidated(): void

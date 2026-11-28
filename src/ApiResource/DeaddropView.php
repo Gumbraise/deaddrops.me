@@ -7,7 +7,6 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\Post;
 use App\Deaddrop\NewDeaddrop;
-use App\Enum\DeaddropSource;
 use App\Enum\DeaddropStatus;
 use App\Enum\DropType;
 use App\Security\DeaddropVoter;
@@ -27,7 +26,7 @@ use App\State\DeaddropProvider;
         ),
         new Post(
             uriTemplate: '/deaddrops',
-            description: 'Adds a drop. It stays on deaddrops.me and is never sent to deaddrops.com.',
+            description: 'Adds a drop.',
             security: 'is_granted("'.DeaddropVoter::CREATE.'")',
             securityMessage: 'You must be logged in to add a drop.',
             input: NewDeaddrop::class,
@@ -45,7 +44,6 @@ final class DeaddropView
     public ?int $sizeMb = null;
     public DeaddropStatus $status;
     public ?\DateTimeImmutable $statusUpdatedAt = null;
-    public DeaddropSource $source;
     public ?string $countryCode = null;
     public ?string $author = null;
     public \DateTimeImmutable $createdAt;
