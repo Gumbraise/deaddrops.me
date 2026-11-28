@@ -9,31 +9,65 @@ A map of USB dead drops — the offline, peer-to-peer file-sharing network hidde
 
 ## Stack
 
-Symfony 8.1, PHP 8.4+, MySQL 8.4, Doctrine ORM, API Platform, Symfony UX (Map/Leaflet, Turbo, Twig components, shadcn kit), Tailwind CSS, Messenger, Mailer.
+Symfony 8.1, PHP 8.5 (FrankenPHP), MySQL 8.4, Redis, Doctrine ORM, API Platform, Symfony UX (Map/Leaflet, Turbo, Twig components, shadcn kit), Tailwind CSS, Messenger, Scheduler, Mailer.
 
 ## Getting started
 
+Everything runs in Docker:
+
 ```bash
-composer install
-symfony serve -d          # starts MySQL + Mailpit (Docker), Tailwind watch and the Messenger worker
-symfony console doctrine:migrations:migrate -n
-symfony console app:deaddrops:import --no-debug   # all drops from deaddrops.com (with pictures)
+docker compose up -d --build
 ```
 
-Emails (welcome, new login, password reset) are sent asynchronously and caught by Mailpit: `symfony open:local:webmail`.
+| Service | What it does |
+| --- | --- |
+| `php` | the website on http://localhost:8000 (runs the migrations on start) |
+| `worker` | async jobs from the Redis queue: emails, imports |
+| `scheduler` | pushes the recurring jobs (`src/Schedule.php`) to the Redis queue |
+| `tailwind` | rebuilds the CSS when templates change (dev only) |
+| `database` | MySQL |
+| `redis` | cache, sessions, locks, rate limiters and the Messenger queue |
+| `mailer` | Mailpit, catches every email: http://localhost:8025 |
 
-Keep the database up to date with the newest drops:
+Run commands in the `php` container:
 
 ```bash
-symfony console app:deaddrops:import --new --no-debug
+docker compose exec php bin/console app:deaddrops:import --no-debug   # first import of every drop
+```
+
+After changing PHP code used by a worker, restart it: `docker compose restart worker scheduler`.
+
+## Recurring jobs
+
+Declared in `src/Schedule.php` (Symfony Scheduler) and run by the `worker` container through Redis:
+
+| When | Job |
+| --- | --- |
+| every hour (:17) | import the new drops from deaddrops.com |
+| Sundays 03:30 | refresh every drop (statuses change on deaddrops.com) |
+| every night 04:45 | delete expired password reset requests |
+
+`docker compose exec php bin/console debug:scheduler` lists them with their next run.
+
+## Production
+
+```bash
+docker compose --env-file .env.prod -f compose.yaml -f compose.prod.yaml up -d --build
+```
+
+`.env.prod` provides `MYSQL_PASSWORD`, `PROD_APP_SECRET`, `PROD_MAILER_DSN` and optionally `PROD_DEFAULT_URI`.
+With Redis on a unix socket, mount its directory in the containers and set:
+
+```
+PROD_REDIS_URL=redis:///var/run/redis/redis.sock
+PROD_MESSENGER_TRANSPORT_DSN=redis:///var/run/redis/redis.sock?stream=messages
 ```
 
 ## Tests
 
 ```bash
-symfony console doctrine:database:create --env=test --if-not-exists
-symfony console doctrine:migrations:migrate --env=test -n
-symfony php bin/phpunit
+docker compose exec -e APP_ENV=test php bin/console doctrine:migrations:migrate -n
+docker compose exec -e APP_ENV=test php bin/phpunit
 ```
 
 ## API
