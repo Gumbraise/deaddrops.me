@@ -6,6 +6,7 @@ td, th { padding: 0; vertical-align: top; text-align: left; }
 .wrapper-inner { padding: 32px; }
 .brand { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; color: #18181b; text-decoration: none; }
 .brand span { color: #a1a1aa; }
+.brand-icon { display: inline-block; width: 32px; height: 32px; margin-right: 8px; vertical-align: middle; border: 0; }
 h1 { font-size: 20px; line-height: 28px; font-weight: 600; margin: 24px 0 8px; }
 p { font-size: 14px; line-height: 22px; margin: 0 0 16px; color: #3f3f46; }
 .muted { color: #71717a; font-size: 13px; line-height: 20px; }
