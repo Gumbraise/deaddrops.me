@@ -15,7 +15,8 @@ const PALETTES = {
 
 /*
  * Drives the full-screen map rendered by Symfony UX Map (Leaflet):
- *  - loads the drops of the visible area from the API (/api/markers) and draws them on a canvas;
+ *  - loads the drops of the visible area from the API (/api/markers): zoomed out, the server groups them in clusters
+ *    (drawn as counts), zoomed in they come one by one (drawn on a canvas);
  *  - draws the background (white or black map, following the theme), see lib/basemap.js;
  *  - opens drops and the "add a drop" form in the drawer (a Turbo Frame inside the shadcn Sheet);
  *  - lets the user pick the position of a new drop on the map;
@@ -40,7 +41,8 @@ export default class extends Controller {
     map = null;
     basemap = null;
     L = null;
-    markers = new Map();
+    markers = new Map(); // drop id => canvas dot
+    clusters = new Map(); // cluster key => Leaflet marker with a count
     renderer = null;
     pickMarker = null;
     creating = false;
@@ -172,7 +174,8 @@ export default class extends Controller {
         this.fetchController = new AbortController();
 
         try {
-            const response = await fetch(`${this.markersUrlValue}?bbox=${encodeURIComponent(bbox)}`, {
+            const zoom = Math.round(this.map.getZoom());
+            const response = await fetch(`${this.markersUrlValue}?bbox=${encodeURIComponent(bbox)}&zoom=${zoom}`, {
                 headers: { Accept: 'application/json' },
                 credentials: 'same-origin',
                 signal: this.fetchController.signal,
@@ -189,35 +192,91 @@ export default class extends Controller {
     }
 
     renderMarkers(rows) {
-        const seen = new Set();
+        const seenDrops = new Set();
+        const seenClusters = new Set();
+        let total = 0;
 
         for (const row of rows) {
-            seen.add(row.id);
-            const existing = this.markers.get(row.id);
+            total += row.count;
+            if (row.count > 1) {
+                seenClusters.add(row.key);
+                this.renderCluster(row);
+                continue;
+            }
+
+            const id = row.deaddropId;
+            seenDrops.add(id);
+            const existing = this.markers.get(id);
             if (existing) {
                 existing.setLatLng([row.latitude, row.longitude]);
                 if (existing.options.status !== row.status) {
-                    existing.setStyle(this.markerStyle(row.status, row.id === this.selectedIdValue));
+                    existing.setStyle(this.markerStyle(row.status, id === this.selectedIdValue));
                 }
                 continue;
             }
 
-            const marker = this.L.circleMarker([row.latitude, row.longitude], this.markerStyle(row.status, row.id === this.selectedIdValue));
-            marker.on('click', () => this.select(row.id));
+            const marker = this.L.circleMarker([row.latitude, row.longitude], this.markerStyle(row.status, id === this.selectedIdValue));
+            marker.on('click', () => this.select(id));
             marker.addTo(this.map);
-            this.markers.set(row.id, marker);
+            this.markers.set(id, marker);
         }
 
         this.markers.forEach((marker, id) => {
-            if (!seen.has(id)) {
+            if (!seenDrops.has(id)) {
                 marker.remove();
                 this.markers.delete(id);
             }
         });
+        this.clusters.forEach((marker, key) => {
+            if (!seenClusters.has(key)) {
+                marker.remove();
+                this.clusters.delete(key);
+            }
+        });
 
         if (this.hasCounterTarget) {
-            this.counterTarget.textContent = `${rows.length.toLocaleString()} drop${rows.length === 1 ? '' : 's'} in view`;
+            this.counterTarget.textContent = `${total.toLocaleString()} drop${total === 1 ? '' : 's'} in view`;
         }
+    }
+
+    renderCluster(row) {
+        const existing = this.clusters.get(row.key);
+        if (existing) {
+            existing.setLatLng([row.latitude, row.longitude]);
+            if (existing.options.count !== row.count) {
+                existing.options.count = row.count;
+                existing.setIcon(this.clusterIcon(row));
+            }
+
+            return;
+        }
+
+        const marker = this.L.marker([row.latitude, row.longitude], {
+            icon: this.clusterIcon(row),
+            count: row.count,
+            title: `${row.count.toLocaleString()} drops, ${row.working.toLocaleString()} working`,
+            riseOnHover: true,
+        });
+        // Zoom in on the cluster to split it.
+        marker.on('click', () => {
+            if (!this.creating) {
+                this.map.flyTo(marker.getLatLng(), Math.min(this.map.getZoom() + 2, this.map.getMaxZoom()));
+            }
+        });
+        marker.addTo(this.map);
+        this.clusters.set(row.key, marker);
+    }
+
+    clusterIcon({ count }) {
+        const size = count < 10 ? 30 : count < 100 ? 36 : count < 1000 ? 44 : 52;
+        const label = count < 1000 ? String(count) : `${(count / 1000).toFixed(count < 10000 ? 1 : 0)}k`;
+
+        return this.L.divIcon({
+            className: '',
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2],
+            html: `<span class="flex size-full cursor-pointer items-center justify-center rounded-full border-2 border-background bg-foreground text-xs font-semibold text-background shadow-md ring-4 ring-foreground/15 transition hover:scale-110">${label}</span>`,
+        });
     }
 
     restoreView() {
