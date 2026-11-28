@@ -1,0 +1,12 @@
+{% extends 'layout/auth.html.twig' %}
+
+{% block title %}Check your inbox — deaddrops.me{% endblock %}
+{% block card_title %}Check your inbox{% endblock %}
+{% block card_description %}If an account exists for this email, a reset link is on its way.{% endblock %}
+
+{% block card_content %}
+    <div class="flex flex-col gap-4 text-sm text-muted-foreground">
+        <p>The link expires in {{ resetToken.expirationMessageKey|trans(resetToken.expirationMessageData, 'ResetPasswordBundle') }}.</p>
+        <p>Nothing received? Check your spam folder, or <a href="{{ path('app_forgot_password_request') }}" class="font-medium text-foreground underline underline-offset-4">try again</a>.</p>
+    </div>
+{% endblock %}

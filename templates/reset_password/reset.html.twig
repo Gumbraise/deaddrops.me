@@ -1,0 +1,14 @@
+{% extends 'layout/auth.html.twig' %}
+
+{% block title %}Choose a new password — deaddrops.me{% endblock %}
+{% block card_title %}Choose a new password{% endblock %}
+{% block card_description %}Changing it logs you out of every device where you stayed connected.{% endblock %}
+
+{% block card_content %}
+    {{ form_start(resetForm, {attr: {class: 'flex flex-col gap-5', novalidate: 'novalidate'}}) }}
+        <twig:FormField :field="resetForm.plainPassword.first" />
+        <twig:FormField :field="resetForm.plainPassword.second" />
+        {{ form_rest(resetForm) }}
+        <twig:Button type="submit" size="lg" class="w-full">Change my password</twig:Button>
+    {{ form_end(resetForm) }}
+{% endblock %}

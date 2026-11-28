@@ -1,0 +1,17 @@
+{% extends 'layout/auth.html.twig' %}
+
+{% block title %}Forgot your password? — deaddrops.me{% endblock %}
+{% block card_title %}Forgot your password?{% endblock %}
+{% block card_description %}Enter the email of your account and we will send you a link to choose a new one.{% endblock %}
+
+{% block card_content %}
+    {{ form_start(requestForm, {attr: {class: 'flex flex-col gap-5', novalidate: 'novalidate'}}) }}
+        <twig:FormField :field="requestForm.email" />
+        {{ form_rest(requestForm) }}
+        <twig:Button type="submit" size="lg" class="w-full">Send the reset link</twig:Button>
+    {{ form_end(requestForm) }}
+{% endblock %}
+
+{% block card_footer %}
+    Remembered it? <a href="{{ path('app_login') }}" class="font-medium text-foreground underline underline-offset-4">Log in</a>
+{% endblock %}
