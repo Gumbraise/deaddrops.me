@@ -9,6 +9,11 @@ x-php: &php
     REDIS_URL: redis://redis:6379
     MESSENGER_TRANSPORT_DSN: redis://redis:6379/messages
     DEFAULT_URI: http://localhost:${HTTP_PORT:-8000}
+    # Mercure hub built into FrankenPHP: the app and the workers publish to the "php" container
+    MERCURE_URL: http://php/.well-known/mercure
+    MERCURE_PUBLIC_URL: http://localhost:${HTTP_PORT:-8000}/.well-known/mercure
+    MERCURE_JWT_SECRET: ${MERCURE_SECRET:-deaddrops-dev-only-mercure-secret-change-it}
+    MERCURE_JWT_ISSUER: http://localhost:${HTTP_PORT:-8000}
   depends_on:
     database:
       condition: service_healthy

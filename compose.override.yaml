@@ -20,6 +20,10 @@ services:
     <<: *php-dev
     ports:
       - "${HTTP_PORT:-8000}:80"
+    volumes:
+      - ./:/app
+      # Edit the Caddyfile without rebuilding the image (restart the container)
+      - ./docker/frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
     tty: true
 
   worker:

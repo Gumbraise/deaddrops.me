@@ -17,6 +17,9 @@ x-php-prod: &php-prod
     MAILER_DSN: ${PROD_MAILER_DSN:?PROD_MAILER_DSN is required}
     MAILER_FROM: ${PROD_MAILER_FROM:-deaddrops.me <no-reply@deaddrops.me>}
     DEFAULT_URI: ${PROD_DEFAULT_URI:-https://deaddrops.me}
+    MERCURE_PUBLIC_URL: ${PROD_DEFAULT_URI:-https://deaddrops.me}/.well-known/mercure
+    MERCURE_JWT_SECRET: ${PROD_MERCURE_SECRET:?PROD_MERCURE_SECRET is required}
+    MERCURE_JWT_ISSUER: ${PROD_DEFAULT_URI:-https://deaddrops.me}
   volumes:
     # Pictures of the drops
     - storage_data:/app/var/storage
