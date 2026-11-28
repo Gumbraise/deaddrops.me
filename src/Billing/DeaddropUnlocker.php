@@ -5,8 +5,10 @@ namespace App\Billing;
 use App\Entity\Deaddrop;
 use App\Entity\DeaddropUnlock;
 use App\Entity\User;
+use App\Event\DeaddropUnlocked;
 use App\Repository\DeaddropUnlockRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Unlocks a paid drop: the buyer pays its price in tokens, the creator gets their share
@@ -20,6 +22,7 @@ final readonly class DeaddropUnlocker
         private DeaddropUnlockRepository $unlockRepository,
         private SubscriptionManager $subscriptionManager,
         private Catalog $catalog,
+        private EventDispatcherInterface $eventDispatcher,
     ) {
     }
 
@@ -33,8 +36,9 @@ final readonly class DeaddropUnlocker
             throw UnlockException::ownDrop();
         }
 
-        // A refusal is returned rather than thrown: an exception inside wrapInTransaction() closes the entity manager
-        $refusal = $this->entityManager->wrapInTransaction(function () use ($buyer, $creator, $deaddrop): ?UnlockException {
+        // The outcome is returned rather than thrown: an exception inside wrapInTransaction() closes the entity manager.
+        // The share of the creator when unlocked, false when it already was, or the refusal.
+        $result = $this->entityManager->wrapInTransaction(function () use ($buyer, $creator, $deaddrop): UnlockException|int|false {
             // Always in the same order, so two users unlocking each other's drops cannot deadlock
             $users = array_filter([$buyer, $creator]);
             usort($users, static fn (User $a, User $b): int => $a->getId() <=> $b->getId());
@@ -48,7 +52,7 @@ final readonly class DeaddropUnlocker
                 return UnlockException::notForSale();
             }
             if ($this->unlockRepository->isUnlocked($buyer, $deaddrop)) {
-                return null;
+                return false;
             }
             if ($buyer->getTokenBalance() < $price) {
                 return UnlockException::notEnoughTokens($price, $buyer->getTokenBalance());
@@ -58,15 +62,20 @@ final readonly class DeaddropUnlocker
             $this->entityManager->persist(new DeaddropUnlock($buyer, $deaddrop, $price));
 
             $share = $this->catalog->creatorShare($price);
-            if (null !== $creator && $share > 0 && $this->subscriptionManager->isSubscribed($creator)) {
-                $this->wallet->record($creator, $share, TokenTransactionType::Sale, null, $deaddrop);
+            if (null === $creator || $share <= 0 || !$this->subscriptionManager->isSubscribed($creator)) {
+                return 0;
             }
+            $this->wallet->record($creator, $share, TokenTransactionType::Sale, null, $deaddrop);
 
-            return null;
+            return $share;
         });
 
-        if (null !== $refusal) {
-            throw $refusal;
+        if ($result instanceof UnlockException) {
+            throw $result;
+        }
+        // false: it was already unlocked
+        if (\is_int($result)) {
+            $this->eventDispatcher->dispatch(new DeaddropUnlocked($deaddrop, $buyer, $result));
         }
     }
 }

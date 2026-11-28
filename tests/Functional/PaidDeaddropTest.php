@@ -7,9 +7,13 @@ use App\Billing\SubscriptionStatus;
 use App\Billing\TokenTransactionType;
 use App\Billing\TokenWallet;
 use App\Entity\Deaddrop;
+use App\Entity\PushDevice;
 use App\Entity\Subscription;
 use App\Entity\User;
+use App\Push\PushPlatform;
+use App\Push\SendPushNotification;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 final class PaidDeaddropTest extends WebTestCase
 {
@@ -88,6 +92,8 @@ final class PaidDeaddropTest extends WebTestCase
     public function testASubscribedCreatorGetsTheirShare(): void
     {
         $this->subscribe('carol');
+        $this->em()->persist(new PushDevice($this->user('carol'), 'carol-phone', PushPlatform::Ios));
+        $this->em()->flush();
         $this->wallet()->credit($this->user('alice'), 50, TokenTransactionType::Purchase, 'test:pack-2');
         $this->token = $this->loginWithToken();
 
@@ -96,6 +102,14 @@ final class PaidDeaddropTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSame(0, $this->user('alice')->getTokenBalance());
         self::assertSame(40, $this->user('carol')->getTokenBalance());
+
+        // The creator is told on their phone
+        $transport = static::getContainer()->get('messenger.transport.async');
+        \assert($transport instanceof InMemoryTransport);
+        $pushes = array_values(array_filter(array_map(static fn ($envelope): object => $envelope->getMessage(), $transport->getSent()), static fn (object $message): bool => $message instanceof SendPushNotification));
+        self::assertCount(1, $pushes);
+        self::assertSame('carol-phone', $pushes[0]->token);
+        self::assertSame('@alice unlocked your drop: +40 tokens.', $pushes[0]->body);
     }
 
     public function testTheCreatorSeesTheirDropAndOnlySubscribersSetAPrice(): void

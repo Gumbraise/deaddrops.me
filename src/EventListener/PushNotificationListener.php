@@ -3,6 +3,7 @@
 namespace App\EventListener;
 
 use App\Enum\LogType;
+use App\Event\DeaddropUnlocked;
 use App\Event\FriendRequestAccepted;
 use App\Event\FriendRequestSent;
 use App\Event\LogbookSigned;
@@ -87,6 +88,24 @@ final readonly class PushNotificationListener
             $deaddrop->getName(),
             \sprintf('%s %s your drop.%s', $who, $what, null === $entry->getComment() ? '' : ' “'.$entry->getComment().'”'),
             'deaddrops://deaddrop/'.$deaddrop->getId(),
+        );
+    }
+
+    #[AsEventListener]
+    public function onUnlock(DeaddropUnlocked $event): void
+    {
+        $creator = $event->deaddrop->getAuthor();
+        if (null === $creator) {
+            return;
+        }
+
+        $this->notifier->notify(
+            $creator,
+            $event->deaddrop->getName(),
+            0 < $event->creatorShare
+                ? \sprintf('@%s unlocked your drop: +%d tokens.', $event->buyer->getUsername(), $event->creatorShare)
+                : \sprintf('@%s unlocked your drop. Subscribe to Premium to get tokens for it.', $event->buyer->getUsername()),
+            'deaddrops://deaddrop/'.$event->deaddrop->getId(),
         );
     }
 }
