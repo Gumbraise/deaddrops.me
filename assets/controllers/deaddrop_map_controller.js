@@ -3,6 +3,11 @@ import { createBasemap } from '../lib/basemap.js';
 
 const VIEW_STORAGE_KEY = 'deaddrops:view';
 
+// Below Tailwind's "sm" breakpoint the drawer is a bottom sheet (see templates/map/index.html.twig).
+const MOBILE_QUERY = window.matchMedia('(max-width: 639.98px)');
+// Pulling the bottom sheet down by more than this closes it.
+const SWIPE_CLOSE_DISTANCE = 80;
+
 const PALETTES = {
     light: { fg: '#171717', bg: '#ffffff', dead: '#a3a3a3' },
     dark: { fg: '#fafafa', bg: '#0a0a0a', dead: '#525252' },
@@ -14,9 +19,11 @@ const PALETTES = {
  *  - draws the background (white or black map, following the theme), see lib/basemap.js;
  *  - opens drops and the "add a drop" form in the drawer (a Turbo Frame inside the shadcn Sheet);
  *  - lets the user pick the position of a new drop on the map.
+ *
+ * The drawer is a side panel on large screens and a bottom sheet on small ones (swipe its handle down to close it).
  */
 export default class extends Controller {
-    static targets = ['map', 'sheet', 'dialog', 'frame', 'counter'];
+    static targets = ['map', 'sheet', 'dialog', 'frame', 'counter', 'handle'];
 
     static values = {
         markersUrl: String,
@@ -77,7 +84,6 @@ export default class extends Controller {
             })
             .catch((error) => console.error('The map background could not be loaded.', error));
 
-
         if (this.restoreViewValue) {
             this.restoreView();
         }
@@ -92,6 +98,10 @@ export default class extends Controller {
 
         if (this.openUrlValue) {
             this.openDrawer(this.openUrlValue, { push: false });
+            // Opened on a drop: the map is centered on it, move it out from under the drawer.
+            if (this.selectedIdValue) {
+                requestAnimationFrame(() => this.reveal(map.getCenter(), false));
+            }
         }
     }
 
@@ -237,6 +247,86 @@ export default class extends Controller {
         }
         this.setSelected(id);
         this.openDrawer(`${this.showUrlValue}${id}`);
+        const marker = this.markers.get(id);
+        if (marker) {
+            this.reveal(marker.getLatLng());
+        }
+    }
+
+    /*
+     * Pans the map so a point is not hidden by the drawer: in the top part of the screen above the bottom sheet,
+     * or to the right of the side panel.
+     */
+    reveal(latlng, animate = true) {
+        if (!this.map) {
+            return;
+        }
+        const size = this.map.getSize();
+        const point = this.map.latLngToContainerPoint(latlng);
+        let dx = 0;
+        let dy = 0;
+
+        if (MOBILE_QUERY.matches) {
+            const sheetTop = size.y * 0.3; // the sheet is at most 70% of the screen high
+            const headerBottom = 64;
+            dx = point.x - size.x / 2;
+            dy = point.y - (headerBottom + sheetTop) / 2;
+        } else {
+            const panelRight = this.dialogTarget.getBoundingClientRect().width || 448;
+            const visibleCenter = panelRight + (size.x - panelRight) / 2;
+            if (point.x < panelRight + 40) {
+                dx = point.x - visibleCenter;
+            }
+        }
+
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+            this.map.panBy([dx, dy], { animate });
+        }
+    }
+
+    // --- Bottom sheet swipe ---------------------------------------------------
+
+    dragStart(event) {
+        if (!MOBILE_QUERY.matches) {
+            return;
+        }
+        const dialog = this.dialogTarget;
+        const startY = event.clientY;
+        let distance = 0;
+        dialog.style.transition = 'none';
+        this.handleTarget.setPointerCapture?.(event.pointerId);
+
+        const move = (e) => {
+            distance = Math.max(0, e.clientY - startY);
+            dialog.style.transform = `translateY(${distance}px)`;
+        };
+        const end = () => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', end);
+            window.removeEventListener('pointercancel', end);
+            dialog.style.transition = '';
+
+            if (distance > SWIPE_CLOSE_DISTANCE) {
+                // Slide out from where the finger left it, then close.
+                dialog.style.transform = 'translateY(100%)';
+                dialog.addEventListener('transitionend', () => {
+                    dialog.style.transform = '';
+                    this.closeDrawer();
+                }, { once: true });
+                setTimeout(() => {
+                    if (dialog.style.transform) {
+                        dialog.style.transform = '';
+                        this.closeDrawer();
+                    }
+                }, 400);
+            } else {
+                dialog.style.transform = '';
+            }
+        };
+
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', end);
+        window.addEventListener('pointercancel', end);
     }
 
     setSelected(id) {
