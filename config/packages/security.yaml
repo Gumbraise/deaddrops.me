@@ -26,6 +26,8 @@ security:
                 username_parameter: email
                 password_parameter: password
                 default_target_path: app_home
+                # Filled by the modal controller with the page under the modal
+                target_path_parameter: _target_path
             remember_me:
                 secret: '%kernel.secret%'
                 lifetime: 2592000 # 30 days

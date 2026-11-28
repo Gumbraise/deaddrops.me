@@ -1,31 +1,16 @@
-{% extends 'base.html.twig' %}
-
-{% block body %}
-    {# Blocks can't be overridden from inside a component's content: capture them first. #}
-    {% set _card_title %}{% block card_title %}{% endblock %}{% endset %}
-    {% set _card_description %}{% block card_description %}{% endblock %}{% endset %}
-    {% set _card_content %}{% block card_content %}{% endblock %}{% endset %}
-    <div class="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted/40 p-6 md:p-10">
-        <div class="flex w-full max-w-sm flex-col gap-6">
-            <div class="flex items-center justify-between">
-                {{ include('layout/_logo.html.twig') }}
-                <twig:Button as="a" href="{{ path('app_home') }}" variant="ghost" size="sm">
-                    <twig:ux:icon name="lucide:map" /> Back to the map
-                </twig:Button>
-            </div>
-            {{ include('layout/_flashes.html.twig') }}
-            <twig:Card>
-                <twig:Card:Header>
-                    <twig:Card:Title class="text-lg">{{ _card_title }}</twig:Card:Title>
-                    <twig:Card:Description>{{ _card_description }}</twig:Card:Description>
-                </twig:Card:Header>
-                <twig:Card:Content>
-                    {{ _card_content }}
-                </twig:Card:Content>
-            </twig:Card>
-            <div class="text-center text-sm text-muted-foreground">
-                {% block card_footer %}{% endblock %}
-            </div>
-        </div>
+{#
+    Content of the modal (<turbo-frame id="modal">), see ModalController.
+    The "title" block becomes the document title while the modal is open.
+#}
+<turbo-frame id="modal" data-turbo-action="advance" data-modal-target="frame">
+    <div class="flex flex-col gap-6" data-modal-title="{% block title %}deaddrops.me{% endblock %}">
+        <header class="flex flex-col gap-1.5 pe-8">
+            {{ include('layout/_logo.html.twig') }}
+            <h2 id="dialog-modal-title" class="mt-3 text-lg leading-none font-semibold">{% block card_title %}{% endblock %}</h2>
+            <p id="dialog-modal-description" class="text-sm text-muted-foreground">{% block card_description %}{% endblock %}</p>
+        </header>
+        {{ include('layout/_flashes.html.twig') }}
+        {% block card_content %}{% endblock %}
+        <p class="text-center text-sm text-muted-foreground">{% block card_footer %}{% endblock %}</p>
     </div>
-{% endblock %}
+</turbo-frame>

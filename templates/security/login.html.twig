@@ -5,7 +5,7 @@
 {% block card_description %}Log in to see exact locations, pictures and the history of every drop.{% endblock %}
 
 {% block card_content %}
-    <form method="post" action="{{ path('app_login') }}" class="flex flex-col gap-5" data-turbo="false">
+    <form method="post" action="{{ path('app_login') }}" class="flex flex-col gap-5">
         {% if error %}
             <twig:Alert variant="destructive">
                 <twig:ux:icon name="lucide:circle-alert" />
@@ -29,6 +29,7 @@
         </label>
 
         <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+        <input type="hidden" name="_target_path" data-modal-target-path>
 
         <twig:Button type="submit" size="lg" class="w-full">Log in</twig:Button>
     </form>

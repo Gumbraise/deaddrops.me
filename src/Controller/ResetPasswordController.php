@@ -8,7 +8,6 @@ use App\Form\ResetPasswordRequestFormType;
 use App\Mailer\AccountMailer;
 use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,8 +17,8 @@ use SymfonyCasts\Bundle\ResetPassword\Controller\ResetPasswordControllerTrait;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
-#[Route('/reset-password')]
-final class ResetPasswordController extends AbstractController
+#[Route('/reset-password', defaults: ['_modal' => true])]
+final class ResetPasswordController extends ModalController
 {
     use ResetPasswordControllerTrait;
 
@@ -42,18 +41,18 @@ final class ResetPasswordController extends AbstractController
             return $this->processSendingPasswordResetEmail($userRepository->findOneByEmail($email), $mailer);
         }
 
-        return $this->render('reset_password/request.html.twig', [
+        return $this->renderModal($request, 'reset_password/request.html.twig', [
             'requestForm' => $form,
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
     #[Route('/check-email', name: 'app_check_email', methods: ['GET'])]
-    public function checkEmail(): Response
+    public function checkEmail(Request $request): Response
     {
         // A fake token when no email was sent, so nobody can find out whether an account exists.
         $resetToken = $this->getTokenObjectFromSession() ?? $this->resetPasswordHelper->generateFakeResetToken();
 
-        return $this->render('reset_password/check_email.html.twig', [
+        return $this->renderModal($request, 'reset_password/check_email.html.twig', [
             'resetToken' => $resetToken,
         ]);
     }
@@ -100,7 +99,7 @@ final class ResetPasswordController extends AbstractController
             return $this->redirectToRoute('app_login');
         }
 
-        return $this->render('reset_password/reset.html.twig', [
+        return $this->renderModal($request, 'reset_password/reset.html.twig', [
             'resetForm' => $form,
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
