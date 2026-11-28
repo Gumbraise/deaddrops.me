@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Deaddrop;
+
+use App\Entity\Deaddrop;
+use App\Entity\DeaddropImage;
+use App\Entity\DeaddropReport;
+use App\Entity\User;
+use App\Enum\DeaddropSource;
+use App\Enum\DeaddropStatus;
+use App\Enum\ImageKind;
+use App\Storage\DeaddropImageStorage;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+
+/**
+ * Writes on drops, shared by the website and the API. Drops added here stay on deaddrops.me.
+ */
+final readonly class DeaddropManager
+{
+    public function __construct(
+        private EntityManagerInterface $entityManager,
+        private DeaddropImageStorage $imageStorage,
+        private RateLimiterFactoryInterface $deaddropCreationLimiter,
+        private RateLimiterFactoryInterface $deaddropReportLimiter,
+    ) {
+    }
+
+    /**
+     * @param array<value-of<ImageKind>, string> $pictures raw image contents, by kind
+     *
+     * @throws RateLimitExceededException
+     * @throws \App\Storage\InvalidImageException
+     */
+    public function create(NewDeaddrop $data, User $author, array $pictures = []): Deaddrop
+    {
+        $this->throttle($this->deaddropCreationLimiter, $author);
+
+        $deaddrop = (new Deaddrop())
+            ->setSource(DeaddropSource::Local)
+            ->setName(trim($data->name))
+            ->setType($data->type ?? throw new \InvalidArgumentException('A type is required.'))
+            ->setSizeMb($data->sizeMb)
+            ->setLatitude($data->latitude ?? throw new \InvalidArgumentException('A latitude is required.'))
+            ->setLongitude($data->longitude ?? throw new \InvalidArgumentException('A longitude is required.'))
+            ->setAddress($this->nullIfBlank($data->address))
+            ->setCountryCode($this->nullIfBlank($data->countryCode))
+            ->setAbout($this->nullIfBlank($data->about))
+            ->setAuthor($author)
+            ->setStatus(DeaddropStatus::Working);
+
+        $stored = [];
+        try {
+            foreach ($pictures as $kind => $bytes) {
+                $filename = $this->imageStorage->store($bytes);
+                $stored[] = $filename;
+                $deaddrop->addImage(new DeaddropImage(ImageKind::from($kind), $filename));
+            }
+
+            $this->entityManager->persist($deaddrop);
+            $this->entityManager->persist(new DeaddropReport($deaddrop, DeaddropStatus::Working, $author, 'Drop added.'));
+            $this->entityManager->flush();
+        } catch (\Throwable $e) {
+            foreach ($stored as $filename) {
+                $this->imageStorage->remove($filename);
+            }
+
+            throw $e;
+        }
+
+        return $deaddrop;
+    }
+
+    /**
+     * @throws RateLimitExceededException
+     */
+    public function report(Deaddrop $deaddrop, DeaddropStatus $status, User $author, ?string $comment = null): DeaddropReport
+    {
+        $this->throttle($this->deaddropReportLimiter, $author);
+
+        $report = new DeaddropReport($deaddrop, $status, $author, $this->nullIfBlank($comment));
+        // The latest report gives the current status of the drop.
+        $deaddrop->setStatus($status, $report->getCreatedAt())->touch();
+
+        $this->entityManager->persist($report);
+        $this->entityManager->flush();
+
+        return $report;
+    }
+
+    private function throttle(RateLimiterFactoryInterface $factory, User $user): void
+    {
+        $limit = $factory->create('user-'.$user->getId())->consume();
+        if (!$limit->isAccepted()) {
+            throw new RateLimitExceededException($limit->getRetryAfter());
+        }
+    }
+
+    private function nullIfBlank(?string $value): ?string
+    {
+        $value = null === $value ? null : trim($value);
+
+        return '' === $value ? null : $value;
+    }
+}
