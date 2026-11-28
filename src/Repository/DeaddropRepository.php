@@ -47,6 +47,34 @@ class DeaddropRepository extends ServiceEntityRepository
     }
 
     /**
+     * Drops grouped by the cells of a grid of $cellSize degrees, over the whole world: one row per non-empty cell,
+     * with the number of drops, how many work, their mean position and (useful for single-drop cells) an id and status.
+     *
+     * @return list<array{cellLat: int|string, cellLng: int|string, total: int|string, working: int|string, latitude: float|string, longitude: float|string, firstId: int|string, firstStatus: string}>
+     */
+    public function findClusters(float $cellSize): array
+    {
+        /** @var list<array{cellLat: int|string, cellLng: int|string, total: int|string, working: int|string, latitude: float|string, longitude: float|string, firstId: int|string, firstStatus: string}> */
+        return $this->createQueryBuilder('d')
+            ->select(
+                'FLOOR(d.latitude / :cell) AS cellLat',
+                'FLOOR(d.longitude / :cell) AS cellLng',
+                'COUNT(d.id) AS total',
+                'SUM(CASE WHEN d.status = :working THEN 1 ELSE 0 END) AS working',
+                'AVG(d.latitude) AS latitude',
+                'AVG(d.longitude) AS longitude',
+                'MIN(d.id) AS firstId',
+                'MIN(d.status) AS firstStatus',
+            )
+            ->setParameter('cell', $cellSize)
+            ->setParameter('working', DeaddropStatus::Working->value)
+            ->groupBy('cellLat')
+            ->addGroupBy('cellLng')
+            ->getQuery()
+            ->getScalarResult();
+    }
+
+    /**
      * Loads a drop with its author and images in a single query.
      */
     public function findOneForDisplay(int $id): ?Deaddrop
