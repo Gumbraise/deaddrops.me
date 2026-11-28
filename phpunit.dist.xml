@@ -15,6 +15,9 @@
         <ini name="error_reporting" value="-1" />
         <server name="APP_ENV" value="test" force="true" />
         <server name="SHELL_VERBOSITY" value="-1" />
+        <!-- The containers define these for the app: tests must never use the real queue (the dev worker would run the jobs) -->
+        <server name="MESSENGER_TRANSPORT_DSN" value="in-memory://" force="true" />
+        <server name="MAILER_DSN" value="null://null" force="true" />
     </php>
 
     <testsuites>
