@@ -20,7 +20,8 @@ const PALETTES = {
  *  - draws the background (white or black map, following the theme), see lib/basemap.js;
  *  - opens drops and the "add a drop" form in the drawer (a Turbo Frame inside the shadcn Sheet);
  *  - lets the user pick the position of a new drop on the map;
- *  - shows the user's own position (it never leaves the browser).
+ *  - shows the user's own position (it never leaves the browser);
+ *  - flies to the places picked in the city search.
  *
  * The drawer is a side panel on large screens and a bottom sheet on small ones (swipe its handle down to close it).
  */
@@ -293,6 +294,16 @@ export default class extends Controller {
     saveView() {
         const center = this.map.getCenter();
         localStorage.setItem(VIEW_STORAGE_KEY, JSON.stringify({ lat: center.lat, lng: center.lng, zoom: this.map.getZoom() }));
+    }
+
+    // --- Place search -----------------------------------------------------
+
+    /*
+     * A place was picked in the search box (see place_search_controller.js).
+     */
+    goToPlace(event) {
+        const { latitude, longitude, zoom } = event.detail;
+        this.map?.flyTo([latitude, longitude], zoom);
     }
 
     // --- User position ----------------------------------------------------
