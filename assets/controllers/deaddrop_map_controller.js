@@ -33,6 +33,7 @@ export default class extends Controller {
         showUrl: String,
         newUrl: String,
         homeUrl: String,
+        homeTitle: String,
         basemap: Object,
         openUrl: String,
         selectedId: Number,
@@ -109,7 +110,7 @@ export default class extends Controller {
 
         if (this.openUrlValue) {
             // A drop page opened directly comes with its drawer already rendered by the server.
-            const preloaded = this.frameTarget.hasAttribute('data-deaddrop-id');
+            const preloaded = this.frameTarget.querySelector('[data-deaddrop-panel]') !== null;
             this.openDrawer(this.openUrlValue, { push: false, load: !preloaded });
             // Opened on a drop: the map is centered on it, move it out from under the drawer.
             if (this.selectedIdValue) {
@@ -559,6 +560,9 @@ export default class extends Controller {
     drawerClosed() {
         this.stopCreating();
         this.setSelected(0);
+        if (this.homeTitleValue) {
+            document.title = this.homeTitleValue;
+        }
         if (window.location.pathname !== this.homeUrlValue) {
             window.history.pushState({}, '', this.homeUrlValue);
         }
@@ -582,7 +586,12 @@ export default class extends Controller {
             return;
         }
         const frame = this.frameTarget;
-        const id = Number(frame.querySelector('[data-deaddrop-id]')?.dataset.deaddropId || frame.dataset.deaddropId || 0);
+        // Read from the content: Turbo keeps the attributes of the frame element from one drop to the next.
+        const id = Number(frame.querySelector('[data-deaddrop-panel]')?.dataset.deaddropPanel || 0);
+        const title = frame.querySelector('[data-deaddrop-title]')?.dataset.deaddropTitle;
+        if (title) {
+            document.title = title;
+        }
         const isForm = frame.querySelector('[data-pick]') !== null;
 
         if (isForm) {

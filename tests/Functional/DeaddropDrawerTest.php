@@ -37,6 +37,23 @@ final class DeaddropDrawerTest extends WebTestCase
         self::assertSelectorTextContains('title', 'Pont Neuf');
     }
 
+    public function testTheDropIdIsInsideTheFrame(): void
+    {
+        // Turbo keeps the attributes of <turbo-frame id="drawer"> when another drop is loaded in it:
+        // anything specific to a drop must be in its content, or the map keeps seeing the first drop.
+        $client = static::createClient();
+        $deaddrop = $this->createDeaddrop();
+
+        foreach ([[], self::FRAME] as $server) {
+            $crawler = $client->request('GET', '/d/'.$deaddrop->getId(), server: $server);
+            $frame = $crawler->filter('turbo-frame#drawer');
+
+            self::assertSame(['id', 'data-deaddrop-map-target', 'class'], array_map(static fn (\DOMAttr $a): string => $a->name, iterator_to_array($frame->getNode(0)->attributes)));
+            self::assertSame((string) $deaddrop->getId(), $frame->filter('[data-deaddrop-panel]')->attr('data-deaddrop-panel'));
+            self::assertStringStartsWith('Pont Neuf — USB dead drop in France', (string) $frame->filter('[data-deaddrop-title]')->attr('data-deaddrop-title'));
+        }
+    }
+
     public function testAnonymousVisitorsSeePublicInformationOnly(): void
     {
         $client = static::createClient();
