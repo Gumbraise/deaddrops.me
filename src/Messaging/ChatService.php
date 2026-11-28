@@ -6,12 +6,14 @@ use App\Deaddrop\RateLimitExceededException;
 use App\Entity\Conversation;
 use App\Entity\Message;
 use App\Entity\User;
+use App\Event\MessageSent;
 use App\Repository\ConversationRepository;
 use App\Repository\MessageRepository;
 use App\Storage\DeaddropImageStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Private messages between members, delivered live through Mercure.
@@ -27,6 +29,7 @@ final readonly class ChatService
         private MessageViews $views,
         #[Target('message_send')]
         private RateLimiterFactoryInterface $sendLimiter,
+        private EventDispatcherInterface $eventDispatcher,
     ) {
     }
 
@@ -88,6 +91,7 @@ final readonly class ChatService
         foreach ($conversation->getParticipants() as $participant) {
             $this->realtime->push($participant, 'message', ['message' => $view]);
         }
+        $this->eventDispatcher->dispatch(new MessageSent($message));
 
         return $message;
     }

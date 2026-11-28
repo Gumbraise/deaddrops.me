@@ -23,6 +23,8 @@ framework:
             Symfony\Component\Notifier\Message\SmsMessage: async
             # Real-time updates for the mobile app, published to the Mercure hub by the worker
             Symfony\Component\Mercure\Update: async
+            # Push notifications for the mobile app, sent by the worker
+            App\Push\SendPushNotification: async
 
             # Route your messages to the transports
             # 'App\Message\YourMessage': async
