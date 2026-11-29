@@ -33,3 +33,9 @@ Creating an account is free. It unlocks exact positions, pictures and logbooks, 
 ## Stay safe
 
 A dead drop is an unknown device: treat it like one. Use a spare or freshly reset laptop, or a phone with a USB adapter, turn off autorun, never run programs you find on it and scan files before opening them. Respect private property and local laws, and never damage a wall that is not yours. Our [guide](/guide) explains how to find, use and hide drops safely.
+
+<a id="contact"></a>
+
+## Contact and support
+
+A question about the app or the website, a problem with your account, a drop or a member to report? Write to legal@deaddrops.me and we answer within a few days. To delete your account, see [Delete your account and your data](/privacy#delete-your-account-and-your-data).
