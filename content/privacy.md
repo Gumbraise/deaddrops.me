@@ -36,7 +36,7 @@ This policy explains what personal data deaddrops.me collects when you use the w
 - Only if you agree, in the mobile app or in the banner of the website: statistics on how they are used, such as the pages and screens you open, the app, browser and system versions, and your approximate country. They never include your messages, your position, your email address or your username, and nothing is collected for advertising.
 
 **Your location**
-- The mobile apps ask for your location to show where you are on the map and the drops around you. **Your position stays on your device**: it is never sent to us or stored on our servers. Searches for a city are sent to our server without your position.
+- The mobile apps ask for your location to show where you are on the map and the drops around you. **Your position stays on your device**, with one exception: when a subscriber sorts drops by distance, the position is sent with that request so our server can compute the distances. It is used for that answer only and is never stored or logged. Searches for a city are sent to our server without your position.
 
 ## Why we use it
 
