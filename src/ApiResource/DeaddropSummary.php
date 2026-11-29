@@ -6,6 +6,7 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\QueryParameter;
+use App\Deaddrop\DeaddropSort;
 use App\Enum\DeaddropState;
 use App\Enum\DeaddropStatus;
 use App\Enum\DropType;
@@ -32,6 +33,13 @@ use Symfony\Component\Validator\Constraints as Assert;
                     required: true,
                     constraints: [new Assert\NotBlank(), new Assert\Regex(pattern: '/^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){3}$/', message: 'Expected "west,south,east,north".')],
                 ),
+                'sort' => new QueryParameter(
+                    schema: ['type' => 'string', 'enum' => DeaddropSort::VALUES],
+                    description: 'Premium. "name", "distance" (with lat and lng), "found" (most found first) or "recent".',
+                    constraints: [new Assert\Choice(choices: DeaddropSort::VALUES)],
+                ),
+                'lat' => new QueryParameter(schema: ['type' => 'number'], description: 'Position the "distance" sort measures from.', constraints: [new Assert\Range(min: -90, max: 90)]),
+                'lng' => new QueryParameter(schema: ['type' => 'number'], constraints: [new Assert\Range(min: -180, max: 180)]),
             ],
         ),
         new GetCollection(
@@ -46,6 +54,13 @@ use Symfony\Component\Validator\Constraints as Assert;
                     required: true,
                     constraints: [new Assert\NotBlank(), new Assert\Length(min: 2, max: 100)],
                 ),
+                'sort' => new QueryParameter(
+                    schema: ['type' => 'string', 'enum' => DeaddropSort::VALUES],
+                    description: 'Premium. "name", "distance" (with lat and lng), "found" (most found first) or "recent".',
+                    constraints: [new Assert\Choice(choices: DeaddropSort::VALUES)],
+                ),
+                'lat' => new QueryParameter(schema: ['type' => 'number'], description: 'Position the "distance" sort measures from.', constraints: [new Assert\Range(min: -90, max: 90)]),
+                'lng' => new QueryParameter(schema: ['type' => 'number'], constraints: [new Assert\Range(min: -180, max: 180)]),
             ],
         ),
         new GetCollection(
@@ -61,6 +76,13 @@ use Symfony\Component\Validator\Constraints as Assert;
                     required: true,
                     constraints: [new Assert\Choice(choices: ['draft', 'published', 'unpublished'])],
                 ),
+                'sort' => new QueryParameter(
+                    schema: ['type' => 'string', 'enum' => DeaddropSort::VALUES],
+                    description: 'Premium. "name", "distance" (with lat and lng), "found" (most found first) or "recent".',
+                    constraints: [new Assert\Choice(choices: DeaddropSort::VALUES)],
+                ),
+                'lat' => new QueryParameter(schema: ['type' => 'number'], description: 'Position the "distance" sort measures from.', constraints: [new Assert\Range(min: -90, max: 90)]),
+                'lng' => new QueryParameter(schema: ['type' => 'number'], constraints: [new Assert\Range(min: -180, max: 180)]),
             ],
         ),
         new GetCollection(
@@ -70,6 +92,33 @@ use Symfony\Component\Validator\Constraints as Assert;
             paginationEnabled: false,
             security: 'is_granted("ROLE_USER")',
             provider: DeaddropSummaryProvider::class,
+            parameters: [
+                'sort' => new QueryParameter(
+                    schema: ['type' => 'string', 'enum' => DeaddropSort::VALUES],
+                    description: 'Premium. "name", "distance" (with lat and lng), "found" (most found first) or "recent".',
+                    constraints: [new Assert\Choice(choices: DeaddropSort::VALUES)],
+                ),
+                'lat' => new QueryParameter(schema: ['type' => 'number'], description: 'Position the "distance" sort measures from.', constraints: [new Assert\Range(min: -90, max: 90)]),
+                'lng' => new QueryParameter(schema: ['type' => 'number'], constraints: [new Assert\Range(min: -180, max: 180)]),
+            ],
+        ),
+        new GetCollection(
+            uriTemplate: '/lists/{id}/deaddrops',
+            name: 'deaddrop_summary_list',
+            description: 'Premium. The drops of a list, most recently added first.',
+            paginationEnabled: false,
+            security: 'is_granted("PREMIUM")',
+            provider: DeaddropSummaryProvider::class,
+            uriVariables: ['id'],
+            parameters: [
+                'sort' => new QueryParameter(
+                    schema: ['type' => 'string', 'enum' => DeaddropSort::VALUES],
+                    description: 'Premium. "name", "distance" (with lat and lng), "found" (most found first) or "recent".',
+                    constraints: [new Assert\Choice(choices: DeaddropSort::VALUES)],
+                ),
+                'lat' => new QueryParameter(schema: ['type' => 'number'], description: 'Position the "distance" sort measures from.', constraints: [new Assert\Range(min: -90, max: 90)]),
+                'lng' => new QueryParameter(schema: ['type' => 'number'], constraints: [new Assert\Range(min: -180, max: 180)]),
+            ],
         ),
     ],
 )]
@@ -93,6 +142,10 @@ final class DeaddropSummary
     #[ApiProperty(description: 'Members only. The first picture of the drop.')]
     public ?string $coverUrl = null;
     public \DateTimeImmutable $createdAt;
+    #[ApiProperty(description: 'How many times the drop was found.')]
+    public int $foundCount = 0;
+    #[ApiProperty(description: 'With lat and lng: distance from that position, in meters (from the approximate position when not precise).')]
+    public ?int $distance = null;
     #[ApiProperty(description: 'In /me/logbook: what the user wrote last on this drop.')]
     public ?LogType $lastLogType = null;
     #[ApiProperty(description: 'In /me/logbook: the day of that visit.')]

@@ -5,6 +5,7 @@ namespace App\ApiResource;
 use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Billing\DeaddropPriceInput;
@@ -18,6 +19,7 @@ use App\State\Billing\SetDeaddropPriceProcessor;
 use App\State\Billing\UnlockDeaddropProcessor;
 use App\State\ChangeDeaddropStateProcessor;
 use App\State\CreateDeaddropProcessor;
+use App\State\DeaddropList\OfflineListProvider;
 use App\State\DeaddropProvider;
 
 /**
@@ -26,6 +28,15 @@ use App\State\DeaddropProvider;
 #[ApiResource(
     shortName: 'Deaddrop',
     operations: [
+        new GetCollection(
+            uriTemplate: '/lists/{id}/offline',
+            name: 'deaddrop_list_offline',
+            description: 'Premium. Every drop of a list with its details and pictures, for the app to keep them offline.',
+            paginationEnabled: false,
+            security: 'is_granted("PREMIUM")',
+            provider: OfflineListProvider::class,
+            uriVariables: ['id'],
+        ),
         new Get(
             uriTemplate: '/deaddrops/{id}',
             requirements: ['id' => '\d+'],
