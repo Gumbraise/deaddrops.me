@@ -1,15 +1,13 @@
-{% extends 'layout/page.html.twig' %}
+{% extends 'layout/auth.html.twig' %}
 
-{% block breadcrumbs %}{{ include('layout/_breadcrumbs.html.twig', {items: [['Map', path('app_home')], ['Tokens', null]]}) }}{% endblock %}
-
-{% block page_header %}
-    <p class="font-mono text-xs tracking-widest text-muted-foreground uppercase">Your tokens</p>
-    <h1 class="text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">{{ app.user.tokenBalance }} {{ app.user.tokenBalance == 1 ? 'token' : 'tokens' }}</h1>
-    <p class="text-muted-foreground">Unlock paid drops with tokens: their creators share the exact spot, the pictures and the hints with you, for good.</p>
+{% block title %}Your tokens — deaddrops.me{% endblock %}
+{% block card_title %}
+    <span class="inline-flex items-center gap-2"><twig:ux:icon name="lucide:coins" class="size-5" /> {{ app.user.tokenBalance }} {{ app.user.tokenBalance == 1 ? 'token' : 'tokens' }}</span>
 {% endblock %}
+{% block card_description %}Unlock paid drops with tokens: their creators share the exact spot, the pictures and the hints with you, for good.{% endblock %}
 
-{% block page_content %}
-    <div class="flex flex-col gap-10">
+{% block card_content %}
+    <div class="flex flex-col gap-8">
         <section class="flex flex-col gap-4"
                  data-controller="revenuecat"
                  data-revenuecat-api-key-value="{{ revenuecat_key }}"
@@ -17,20 +15,20 @@
                  data-revenuecat-offering-value="tokens"
                  data-revenuecat-me-url-value="{{ path('_api_/me_get') }}"
                  data-revenuecat-tokens-value="{{ packs|json_encode }}">
-            <h2 class="text-lg font-medium">Get tokens</h2>
+            <h3 class="text-base font-medium">Get tokens</h3>
             <label class="flex items-start gap-2 text-sm text-muted-foreground">
                 <input type="checkbox" data-revenuecat-target="consent" class="mt-0.5 size-4 accent-current">
                 <span>I want my tokens right away, and I understand that I then lose my 14-day right of withdrawal.</span>
             </label>
             {{ include('billing/_packages.html.twig') }}
-            <p class="text-sm text-muted-foreground">
-                Subscribers get tokens every month and can sell their own drops for tokens.
-                <a href="{{ path('app_premium') }}" class="font-medium text-foreground underline underline-offset-4">See Premium</a>
-            </p>
         </section>
 
+        {% if not is_granted('PREMIUM') %}
+            {{ include('billing/_premium_teaser.html.twig') }}
+        {% endif %}
+
         <section class="flex flex-col gap-3" aria-labelledby="history-title">
-            <h2 id="history-title" class="text-lg font-medium">History</h2>
+            <h3 id="history-title" class="text-base font-medium">History</h3>
             {% if transactions is empty %}
                 <p class="text-sm text-muted-foreground">No tokens yet.</p>
             {% else %}
@@ -42,7 +40,7 @@
                                     {{- {purchase: 'Tokens bought', allowance: 'Monthly tokens', unlock: 'Drop unlocked', sale: 'Drop unlocked by a member', refund: 'Tokens refunded'}[transaction.type.value] -}}
                                 </span>
                                 <span class="truncate text-muted-foreground">
-                                    {%- if transaction.deaddrop %}<a href="{{ path('app_deaddrop_show', {id: transaction.deaddrop.id}) }}" class="underline underline-offset-4">{{ transaction.deaddrop.name }}</a> · {% endif -%}
+                                    {%- if transaction.deaddrop %}<a href="{{ path('app_deaddrop_show', {id: transaction.deaddrop.id}) }}" data-turbo-frame="_top" class="underline underline-offset-4">{{ transaction.deaddrop.name }}</a> · {% endif -%}
                                     <time datetime="{{ transaction.createdAt|date('c') }}">{{ transaction.createdAt|date('M j, Y') }}</time>
                                 </span>
                             </div>

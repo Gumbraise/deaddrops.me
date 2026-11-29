@@ -1,15 +1,18 @@
-{% extends 'layout/page.html.twig' %}
+{% extends 'layout/auth.html.twig' %}
 
-{% block breadcrumbs %}{{ include('layout/_breadcrumbs.html.twig', {items: [['Map', path('app_home')], ['Premium', null]]}) }}{% endblock %}
-
-{% block page_header %}
-    <p class="font-mono text-xs tracking-widest text-muted-foreground uppercase">deaddrops.me Premium</p>
-    <h1 class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">Hunt more, share your best spots</h1>
+{% block title %}deaddrops.me Premium{% endblock %}
+{% block card_title %}
+    <span class="inline-flex items-center gap-2"><twig:ux:icon name="lucide:crown" class="size-5 text-amber-600 dark:text-amber-400" /> deaddrops.me Premium</span>
 {% endblock %}
+{% block card_description %}{{ feature ?? 'Hunt more, keep your spots organized, and share your best drops.' }}{% endblock %}
 
-{% block page_content %}
-    <div class="flex flex-col gap-10">
-        <ul class="flex flex-col gap-3">
+{% block card_content %}
+    <div class="flex flex-col gap-6">
+        <ul class="flex flex-col gap-3 text-sm">
+            <li class="flex gap-3"><twig:ux:icon name="lucide:list-plus" class="mt-0.5 size-5 shrink-0" /><span><strong>Lists of drops.</strong> Save drops in your own lists, or all the drops on the map at once.</span></li>
+            <li class="flex gap-3"><twig:ux:icon name="lucide:arrow-down-wide-narrow" class="mt-0.5 size-5 shrink-0" /><span><strong>Sort the drops</strong> by distance, name or how often they were found.</span></li>
+            <li class="flex gap-3"><twig:ux:icon name="lucide:wifi-off" class="mt-0.5 size-5 shrink-0" /><span><strong>Offline drops.</strong> The app keeps your lists, with their pictures, for when you have no signal.</span></li>
+            <li class="flex gap-3"><twig:ux:icon name="lucide:chart-column" class="mt-0.5 size-5 shrink-0" /><span><strong>Your statistics:</strong> drops found by day and by month, time spent hunting.</span></li>
             <li class="flex gap-3"><twig:ux:icon name="lucide:coins" class="mt-0.5 size-5 shrink-0" /><span><strong>{{ monthly_tokens }} tokens every month</strong> to unlock paid drops.</span></li>
             <li class="flex gap-3"><twig:ux:icon name="lucide:map-pin-plus" class="mt-0.5 size-5 shrink-0" /><span><strong>Sell your drops for tokens.</strong> Set a price on the drops you hide and get {{ creator_share }}% of it each time a member unlocks one.</span></li>
         </ul>
@@ -17,7 +20,7 @@
         {% if subscription %}
             <section class="flex flex-col gap-3 rounded-xl border p-4"
                      {% if subscription.provider.value == 'web' %}data-controller="revenuecat" data-revenuecat-api-key-value="{{ revenuecat_key }}" data-revenuecat-app-user-id-value="{{ app.user.billingId }}" data-revenuecat-offering-value="premium" data-revenuecat-me-url-value="{{ path('_api_/me_get') }}"{% endif %}>
-                <p class="font-medium">You are subscribed.</p>
+                <p class="flex items-center gap-2 font-medium"><twig:ux:icon name="lucide:badge-check" class="size-4 text-amber-600 dark:text-amber-400" /> You are subscribed.</p>
                 <p class="text-sm text-muted-foreground">
                     {{ subscription.autoRenew ? 'Renews' : 'Ends' }} on {{ subscription.expiresAt|date('F j, Y') }}.
                     {% if subscription.provider.value == 'apple' %}Manage it in the settings of your iPhone, under your Apple ID.
@@ -37,16 +40,22 @@
                      data-revenuecat-app-user-id-value="{{ app.user.billingId }}"
                      data-revenuecat-offering-value="premium"
                      data-revenuecat-me-url-value="{{ path('_api_/me_get') }}">
-                <h2 class="text-lg font-medium">Subscribe</h2>
                 <label class="flex items-start gap-2 text-sm text-muted-foreground">
                     <input type="checkbox" data-revenuecat-target="consent" class="mt-0.5 size-4 accent-current">
                     <span>I want my subscription to start right away, and I understand that I then lose my 14-day right of withdrawal.</span>
                 </label>
                 {{ include('billing/_packages.html.twig') }}
-                <p class="text-xs text-muted-foreground">Renews every month until you cancel. Cancel in two clicks from this page.</p>
+                <p class="text-xs text-muted-foreground">Renews every month until you cancel. Cancel in two clicks from this window.</p>
             </section>
         {% else %}
-            {{ include('deaddrop/_members_only.html.twig', {title: 'Subscribe with your account', text: 'Create a free account or log in to subscribe.'}) }}
+            <div class="flex flex-col gap-2">
+                <twig:Button as="a" href="{{ path('app_register') }}" data-turbo-frame="modal" size="lg" class="w-full">Create a free account to subscribe</twig:Button>
+                <twig:Button as="a" href="{{ path('app_login') }}" data-turbo-frame="modal" variant="ghost" class="w-full">I already have an account</twig:Button>
+            </div>
         {% endif %}
     </div>
+{% endblock %}
+
+{% block card_footer %}
+    {% if app.user %}<a href="{{ path('app_tokens') }}" data-turbo-frame="modal" class="underline underline-offset-4">Just need tokens?</a>{% endif %}
 {% endblock %}

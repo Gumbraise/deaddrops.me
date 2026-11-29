@@ -167,8 +167,8 @@ final class PaidDeaddropTest extends WebTestCase
 
         $this->client->request('GET', '/tokens');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', '10 tokens');
-        self::assertSelectorTextContains('main', 'Drop unlocked');
+        self::assertSelectorTextContains('#dialog-modal-title', '10 tokens');
+        self::assertSelectorTextContains('turbo-frame#modal', 'Drop unlocked');
         self::assertSelectorExists('[data-controller="revenuecat"][data-revenuecat-offering-value="tokens"]');
 
         $this->client->request('GET', '/premium');

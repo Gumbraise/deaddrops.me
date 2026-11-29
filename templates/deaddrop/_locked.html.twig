@@ -18,7 +18,7 @@
         </form>
     {% else %}
         <div class="mt-4 flex flex-col gap-2">
-            <twig:Button as="a" href="{{ path('app_tokens') }}" data-turbo-frame="_top"><twig:ux:icon name="lucide:coins" /> Get tokens</twig:Button>
+            <twig:Button as="a" href="{{ path('app_tokens') }}" data-turbo-frame="modal"><twig:ux:icon name="lucide:coins" /> Get tokens</twig:Button>
             <p class="text-center text-xs text-muted-foreground">You have {{ balance }} {{ balance == 1 ? 'token' : 'tokens' }}.</p>
         </div>
     {% endif %}
