@@ -56,6 +56,10 @@
                 <twig:Button as="a" href="{{ path('app_deaddrop_log', {id: deaddrop.id}) }}">
                     <twig:ux:icon name="lucide:notebook-pen" /> Log
                 </twig:Button>
+                <twig:Button as="a" variant="ghost" class="col-span-2" href="{{ path('app_lists_add', {deaddrop: deaddrop.id}) }}" data-turbo-frame="modal">
+                    <twig:ux:icon name="lucide:list-plus" /> Add to a list
+                    {% if not is_granted('PREMIUM') %}<twig:Badge variant="outline" class="ms-1 border-amber-500/50 text-amber-700 dark:text-amber-400">Premium</twig:Badge>{% endif %}
+                </twig:Button>
             </div>
 
             {% if deaddrop.images is not empty %}

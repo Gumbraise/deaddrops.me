@@ -299,6 +299,27 @@ export default class extends Controller {
         localStorage.setItem(VIEW_STORAGE_KEY, JSON.stringify({ lat: center.lat, lng: center.lng, zoom: this.map.getZoom() }));
     }
 
+    // --- Map actions ------------------------------------------------------
+
+    /*
+     * "Add the visible drops to a list": puts the visible area in the link before Turbo follows it.
+     */
+    withVisibleBounds(event) {
+        if (!this.map) {
+            return;
+        }
+        const bounds = this.map.getBounds();
+        const bbox = [
+            bounds.getWest(),
+            Math.max(-90, bounds.getSouth()),
+            bounds.getEast(),
+            Math.min(90, bounds.getNorth()),
+        ].map((n) => n.toFixed(5)).join(',');
+        const url = new URL(event.currentTarget.href, window.location.href);
+        url.searchParams.set('bbox', bbox);
+        event.currentTarget.href = url.toString();
+    }
+
     // --- Place search -----------------------------------------------------
 
     /*
