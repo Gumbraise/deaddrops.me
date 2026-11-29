@@ -21,8 +21,8 @@
     </dl>
 
     <figure class="flex flex-col gap-2">
-        <figcaption class="text-xs text-muted-foreground">Drops found, last 30 days</figcaption>
-        <div class="flex h-20 items-end gap-0.5" role="img" aria-label="Drops found each day over the last 30 days">
+        <figcaption class="text-xs text-muted-foreground">Finds, last 30 days</figcaption>
+        <div class="flex h-20 items-end gap-0.5" role="img" aria-label="Finds each day over the last 30 days">
             {% for day in stats.days %}
                 <span class="flex-1 rounded-t bg-foreground/80 {{ day.found == 0 ? 'bg-muted' }}" style="height: {{ day.found == 0 ? 4 : (day.found / max_day * 100)|round }}%" title="{{ day.date|date('M j') }}: {{ day.found }} found, {{ day.logs }} {{ day.logs == 1 ? 'entry' : 'entries' }}"></span>
             {% endfor %}
@@ -30,7 +30,7 @@
     </figure>
 
     <figure class="flex flex-col gap-2">
-        <figcaption class="text-xs text-muted-foreground">Drops found, by month</figcaption>
+        <figcaption class="text-xs text-muted-foreground">Finds by month</figcaption>
         <ol class="flex flex-col gap-1 text-xs">
             {% for month in stats.months|reverse %}
                 <li class="grid grid-cols-[4.5rem_1fr_2rem] items-center gap-2">
