@@ -73,6 +73,14 @@ We do not sell your data and we do not use it for advertising.
 
 You can access, correct, export or delete your data, object to its use and withdraw your consent at any time. Write to privacy@deaddrops.me from the email address of your account. You can also complain to your data protection authority.
 
+## Delete your account and your data
+
+- **In the app:** Settings › Delete my account. Your profile, friends, messages, lists and statistics are deleted for good.
+- **Without the app:** write to privacy@deaddrops.me from the email address of your account and we delete it within 30 days.
+- **If you signed in with Facebook, Apple or Google**, deleting your account also deletes the identifier the provider gave us. You can also remove deaddrops.me from the apps connected to your Facebook, Apple or Google account; it then stops receiving anything from it.
+
+The drops you added and your logbook entries stay on the map, without your name.
+
 ## Cookies
 
 The website uses the cookies it needs to work: your session, "remember me" if you ticked it, and your light or dark theme.
