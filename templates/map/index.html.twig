@@ -83,6 +83,39 @@
                 <twig:Button variant="ghost" size="icon" class="md:hidden" data-action="place-search#expand" aria-label="Search a city" title="Search a city">
                     <twig:ux:icon name="lucide:search" />
                 </twig:Button>
+                {% if app.user %}
+                    {% set premium = is_granted('PREMIUM') %}
+                    {# The balance, always in sight: a click opens the token packs #}
+                    <twig:Button as="a" variant="ghost" class="gap-1.5 px-2 font-semibold tabular-nums" href="{{ path('app_tokens') }}" data-turbo-frame="modal" aria-label="{{ app.user.tokenBalance }} tokens: buy more" title="Your tokens">
+                        <twig:ux:icon name="lucide:coins" class="text-amber-600 dark:text-amber-400" /> {{ app.user.tokenBalance }}
+                    </twig:Button>
+                    {% if premium %}
+                        <twig:Button as="a" variant="ghost" size="icon" href="{{ path('app_premium') }}" data-turbo-frame="modal" aria-label="Your Premium subscription" title="Premium">
+                            <twig:ux:icon name="lucide:crown" class="text-amber-600 dark:text-amber-400" />
+                        </twig:Button>
+                    {% else %}
+                        <twig:Button as="a" href="{{ path('app_premium') }}" data-turbo-frame="modal" class="bg-amber-500 text-black hover:bg-amber-400 max-sm:px-2" title="Get Premium">
+                            <twig:ux:icon name="lucide:crown" /> <span class="max-sm:sr-only">Premium</span>
+                        </twig:Button>
+                    {% endif %}
+                    <twig:DropdownMenu id="map-actions" side="bottom" align="end">
+                        <twig:DropdownMenu:Trigger>
+                            <twig:Button variant="ghost" size="icon" aria-label="More actions" title="More actions" {{ ...dropdown_menu_trigger_attrs }}>
+                                <twig:ux:icon name="lucide:ellipsis" />
+                            </twig:Button>
+                        </twig:DropdownMenu:Trigger>
+                        <twig:DropdownMenu:Content class="w-64">
+                            <twig:DropdownMenu:Item as="a" href="{{ path('app_lists_add') }}" data-turbo-frame="modal" data-action="deaddrop-map#withVisibleBounds">
+                                <twig:ux:icon name="lucide:list-plus" /> Add the visible drops to a list
+                                {% if not premium %}<twig:ux:icon name="lucide:crown" class="ms-auto text-amber-600 dark:text-amber-400" />{% endif %}
+                            </twig:DropdownMenu:Item>
+                            <twig:DropdownMenu:Item as="a" href="{{ path('app_lists') }}" data-turbo-frame="modal">
+                                <twig:ux:icon name="lucide:list" /> My lists
+                                {% if not premium %}<twig:ux:icon name="lucide:crown" class="ms-auto text-amber-600 dark:text-amber-400" />{% endif %}
+                            </twig:DropdownMenu:Item>
+                        </twig:DropdownMenu:Content>
+                    </twig:DropdownMenu>
+                {% endif %}
                 <twig:Button variant="ghost" size="icon" data-controller="theme" data-action="theme#toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
                     <twig:ux:icon name="lucide:moon" class="dark:hidden" />
                     <twig:ux:icon name="lucide:sun" class="hidden dark:block" />
@@ -97,6 +130,11 @@
                         </twig:DropdownMenu:Trigger>
                         <twig:DropdownMenu:Content class="w-48">
                             <twig:DropdownMenu:Label class="truncate text-xs font-normal text-muted-foreground">{{ app.user.email }}</twig:DropdownMenu:Label>
+                            <twig:DropdownMenu:Separator />
+                            <twig:DropdownMenu:Item as="a" href="{{ path('app_profile') }}" data-turbo-frame="modal"><twig:ux:icon name="lucide:user-round" /> Profile</twig:DropdownMenu:Item>
+                            <twig:DropdownMenu:Item as="a" href="{{ path('app_lists') }}" data-turbo-frame="modal"><twig:ux:icon name="lucide:list" /> My lists</twig:DropdownMenu:Item>
+                            <twig:DropdownMenu:Item as="a" href="{{ path('app_tokens') }}" data-turbo-frame="modal"><twig:ux:icon name="lucide:coins" /> Tokens <span class="ms-auto text-xs text-muted-foreground tabular-nums">{{ app.user.tokenBalance }}</span></twig:DropdownMenu:Item>
+                            <twig:DropdownMenu:Item as="a" href="{{ path('app_premium') }}" data-turbo-frame="modal"><twig:ux:icon name="lucide:crown" /> {{ premium ? 'Your subscription' : 'Get Premium' }}</twig:DropdownMenu:Item>
                             <twig:DropdownMenu:Separator />
                             <twig:DropdownMenu:Item as="a" href="{{ path('app_forgot_password_request') }}" data-turbo-frame="modal"><twig:ux:icon name="lucide:key-round" /> Change password</twig:DropdownMenu:Item>
                             <twig:DropdownMenu:Item as="a" href="{{ logout_path('main') }}" data-turbo="false"><twig:ux:icon name="lucide:log-out" /> Log out</twig:DropdownMenu:Item>
@@ -114,6 +152,20 @@
                 <p class="pointer-events-auto hidden rounded-full border bg-background/90 px-3 py-1 text-xs text-muted-foreground shadow-sm backdrop-blur md:block">
                     Positions are approximate. <a href="{{ path('app_register') }}" data-turbo-frame="modal" class="font-medium text-foreground underline underline-offset-2">Sign up</a> to see the exact spots.
                 </p>
+            </div>
+        {% elseif not premium %}
+            {#
+                Members who are not subscribed: a discreet reminder of Premium, and once a day the subscription
+                opens by itself when they come back to the map (see premium_nudge_controller.js).
+            #}
+            <div class="pointer-events-none absolute inset-x-0 top-[4.5rem] z-10 flex justify-center px-3">
+                <a href="{{ path('app_premium') }}" data-turbo-frame="modal"
+                   class="pointer-events-auto flex items-center gap-2 rounded-full border border-amber-500/40 bg-background/90 px-3 py-1 text-xs shadow-sm backdrop-blur transition hover:bg-amber-500/10"
+                   {% if modal_content is not defined %}data-controller="premium-nudge" data-premium-nudge-key-value="premium-nudge-{{ app.user.id }}"{% endif %}>
+                    <twig:ux:icon name="lucide:crown" class="size-3.5 text-amber-600 dark:text-amber-400" />
+                    <span><span class="font-medium">Premium:</span> lists, sorting, offline drops, statistics and {{ constant('App\\Billing\\Catalog::SUBSCRIPTIONS').premium_monthly }} tokens a month</span>
+                    <twig:ux:icon name="lucide:chevron-right" class="size-3.5 text-muted-foreground" />
+                </a>
             </div>
         {% endif %}
 
