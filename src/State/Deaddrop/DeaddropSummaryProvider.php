@@ -5,18 +5,14 @@ namespace App\State\Deaddrop;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\DeaddropSummary;
-use App\Billing\PaidDropAccess;
-use App\Deaddrop\DeaddropSort;
-use App\Deaddrop\LocationPrecision;
+use App\Deaddrop\DeaddropSummaries;
 use App\Entity\Deaddrop;
 use App\Entity\User;
 use App\Enum\DeaddropState;
 use App\Geo\BoundingBox;
-use App\Profile\PictureUrls;
 use App\Repository\DeaddropListRepository;
 use App\Repository\DeaddropReportRepository;
 use App\Repository\DeaddropRepository;
-use App\Security\DeaddropVoter;
 use App\Security\PremiumVoter;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -34,8 +30,7 @@ final readonly class DeaddropSummaryProvider implements ProviderInterface
         private DeaddropRepository $deaddropRepository,
         private DeaddropReportRepository $reportRepository,
         private DeaddropListRepository $listRepository,
-        private PictureUrls $pictureUrls,
-        private PaidDropAccess $paidDropAccess,
+        private DeaddropSummaries $summaries,
         private Security $security,
     ) {
     }
@@ -55,18 +50,21 @@ final readonly class DeaddropSummaryProvider implements ProviderInterface
         if (null !== $sort && !$this->security->isGranted(PremiumVoter::PREMIUM)) {
             throw new AccessDeniedHttpException('Sorting is a feature of deaddrops.me Premium.');
         }
+        $latitude = $parameters?->get('lat')?->getValue();
+        $longitude = $parameters?->get('lng')?->getValue();
+        [$latitude, $longitude] = is_numeric($latitude) && is_numeric($longitude) ? [(float) $latitude, (float) $longitude] : [null, null];
 
         if ('deaddrop_summary_logged' === $operation->getName()) {
             \assert(null !== $user);
             $summaries = [];
             foreach ($this->reportRepository->findLatestPerDeaddropBy($user) as $entry) {
-                $summary = $this->summary($entry->getDeaddrop(), true);
+                $summary = $this->summaries->create($entry->getDeaddrop(), true);
                 $summary->lastLogType = $entry->getType();
                 $summary->lastLogVisitedOn = $entry->getVisitedOn();
                 $summaries[] = $summary;
             }
 
-            return $this->finish($summaries, $sort, $parameters);
+            return $this->summaries->finish($summaries, $sort, $latitude, $longitude);
         }
 
         $deaddrops = match ($operation->getName()) {
@@ -77,48 +75,7 @@ final readonly class DeaddropSummaryProvider implements ProviderInterface
             default => throw new \LogicException('Unknown operation.'),
         };
 
-        $members = $this->security->isGranted(DeaddropVoter::VIEW_DETAILS);
-        $locked = $this->paidDropAccess->lockedAmong($user, array_map(static fn (Deaddrop $deaddrop): int => (int) $deaddrop->getId(), $deaddrops));
-
-        return $this->finish(array_map(fn (Deaddrop $deaddrop): DeaddropSummary => $this->summary($deaddrop, $members, isset($locked[$deaddrop->getId()])), $deaddrops), $sort, $parameters);
-    }
-
-    /**
-     * Fills in the find counts and distances, then sorts when asked.
-     *
-     * @param list<DeaddropSummary> $summaries
-     *
-     * @return list<DeaddropSummary>
-     */
-    private function finish(array $summaries, ?string $sort, mixed $parameters): array
-    {
-        $found = $this->reportRepository->countFoundByDeaddrops(array_map(static fn (DeaddropSummary $summary): int => $summary->id, $summaries));
-        $latitude = $parameters?->get('lat')?->getValue();
-        $longitude = $parameters?->get('lng')?->getValue();
-        $hasPosition = is_numeric($latitude) && is_numeric($longitude);
-
-        foreach ($summaries as $summary) {
-            $summary->foundCount = $found[$summary->id] ?? 0;
-            if ($hasPosition) {
-                $summary->distance = DeaddropSort::distance((float) $latitude, (float) $longitude, $summary->latitude, $summary->longitude);
-            }
-        }
-
-        return null === $sort ? $summaries : DeaddropSort::apply($sort, $summaries);
-    }
-
-    /**
-     * @return list<Deaddrop> the visible drops of a list of the user
-     */
-    private function inList(int $listId, ?User $user): array
-    {
-        $list = null !== $user ? $this->listRepository->findOneOwnedBy($listId, $user) : null;
-        if (null === $list) {
-            throw new NotFoundHttpException('List not found.');
-        }
-
-        // A drop unpublished since it was added stays in the list, but only its author sees it.
-        return array_values(array_filter($this->listRepository->findDeaddrops($list), static fn (Deaddrop $deaddrop): bool => $deaddrop->isVisibleTo($user)));
+        return $this->summaries->finish($this->summaries->createAll($deaddrops, $user), $sort, $latitude, $longitude);
     }
 
     /**
@@ -137,24 +94,17 @@ final readonly class DeaddropSummaryProvider implements ProviderInterface
         return [] === $ids ? [] : $this->deaddropRepository->findBy(['id' => $ids], ['name' => 'ASC']);
     }
 
-    private function summary(Deaddrop $deaddrop, bool $members, bool $locked = false): DeaddropSummary
+    /**
+     * @return list<Deaddrop> the visible drops of a list of the user
+     */
+    private function inList(int $listId, ?User $user): array
     {
-        $precise = $members && !$locked;
-        $summary = new DeaddropSummary();
-        $summary->id = (int) $deaddrop->getId();
-        $summary->name = $deaddrop->getName();
-        $summary->type = $deaddrop->getType();
-        $summary->status = $deaddrop->getStatus();
-        $summary->state = $deaddrop->getState();
-        $summary->countryCode = $deaddrop->getCountryCode();
-        $summary->precise = $precise;
-        $summary->latitude = $precise ? $deaddrop->getLatitude() : LocationPrecision::approximate($deaddrop->getLatitude());
-        $summary->longitude = $precise ? $deaddrop->getLongitude() : LocationPrecision::approximate($deaddrop->getLongitude());
-        $summary->coverUrl = $precise ? $this->pictureUrls->deaddropCover($deaddrop) : null;
-        $summary->tokenPrice = $deaddrop->getTokenPrice();
-        $summary->locked = $locked;
-        $summary->createdAt = $deaddrop->getCreatedAt();
+        $list = null !== $user ? $this->listRepository->findOneOwnedBy($listId, $user) : null;
+        if (null === $list) {
+            throw new NotFoundHttpException('List not found.');
+        }
 
-        return $summary;
+        // A drop unpublished since it was added stays in the list, but only its author sees it.
+        return array_values(array_filter($this->listRepository->findDeaddrops($list), static fn (Deaddrop $deaddrop): bool => $deaddrop->isVisibleTo($user)));
     }
 }
