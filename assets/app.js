@@ -6,3 +6,8 @@ import { StreamActions, visit } from '@hotwired/turbo';
 StreamActions.redirect = function () {
     visit(this.getAttribute('url'), { action: 'replace' });
 };
+
+// Facebook adds "#_=_" to the URL it sends the user back to after a sign-in
+if (window.location.hash === '#_=_') {
+    window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+}
