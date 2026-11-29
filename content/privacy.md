@@ -73,6 +73,8 @@ We do not sell your data and we do not use it for advertising.
 
 You can access, correct, export or delete your data, object to its use and withdraw your consent at any time. Write to privacy@deaddrops.me from the email address of your account. You can also complain to your data protection authority.
 
+<a id="delete-your-account-and-your-data"></a>
+
 ## Delete your account and your data
 
 - **In the app:** Settings › Delete my account. Your profile, friends, messages, lists and statistics are deleted for good.
