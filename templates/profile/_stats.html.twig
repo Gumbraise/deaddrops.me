@@ -1,0 +1,44 @@
+{# Statistics of a subscriber: drops found over the last 30 days and the last 12 months. "stats" is a UserStats. #}
+{%- set max_day = max(1, max(stats.days|map(d => d.found))) -%}
+{%- set max_month = max(1, max(stats.months|map(m => m.found))) -%}
+{%- set hours = (stats.secondsInApp / 3600)|round(0, 'floor') -%}
+<section class="flex flex-col gap-4" aria-labelledby="stats-title">
+    <h3 id="stats-title" class="flex items-center gap-2 text-base font-medium"><twig:ux:icon name="lucide:chart-column" class="size-4" /> Your statistics</h3>
+
+    <dl class="grid grid-cols-3 gap-2 text-center text-sm">
+        <div class="rounded-xl bg-muted p-2">
+            <dt class="text-xs text-muted-foreground">Logbook entries</dt>
+            <dd class="text-lg font-semibold">{{ stats.logs|reduce((total, count) => total + count, 0) }}</dd>
+        </div>
+        <div class="rounded-xl bg-muted p-2">
+            <dt class="text-xs text-muted-foreground">Not found</dt>
+            <dd class="text-lg font-semibold">{{ stats.logs.not_found ?? 0 }}</dd>
+        </div>
+        <div class="rounded-xl bg-muted p-2">
+            <dt class="text-xs text-muted-foreground">In the app</dt>
+            <dd class="text-lg font-semibold">{{ hours }} h {{ ((stats.secondsInApp % 3600) / 60)|round(0, 'floor') }} min</dd>
+        </div>
+    </dl>
+
+    <figure class="flex flex-col gap-2">
+        <figcaption class="text-xs text-muted-foreground">Drops found, last 30 days</figcaption>
+        <div class="flex h-20 items-end gap-0.5" role="img" aria-label="Drops found each day over the last 30 days">
+            {% for day in stats.days %}
+                <span class="flex-1 rounded-t bg-foreground/80 {{ day.found == 0 ? 'bg-muted' }}" style="height: {{ day.found == 0 ? 4 : (day.found / max_day * 100)|round }}%" title="{{ day.date|date('M j') }}: {{ day.found }} found, {{ day.logs }} {{ day.logs == 1 ? 'entry' : 'entries' }}"></span>
+            {% endfor %}
+        </div>
+    </figure>
+
+    <figure class="flex flex-col gap-2">
+        <figcaption class="text-xs text-muted-foreground">Drops found, by month</figcaption>
+        <ol class="flex flex-col gap-1 text-xs">
+            {% for month in stats.months|reverse %}
+                <li class="grid grid-cols-[4.5rem_1fr_2rem] items-center gap-2">
+                    <span class="text-muted-foreground">{{ (month.month ~ '-01')|date('M Y') }}</span>
+                    <span class="h-2 rounded-full bg-muted"><span class="block h-2 rounded-full bg-foreground/80" style="width: {{ (month.found / max_month * 100)|round }}%"></span></span>
+                    <span class="text-end font-mono">{{ month.found }}</span>
+                </li>
+            {% endfor %}
+        </ol>
+    </figure>
+</section>

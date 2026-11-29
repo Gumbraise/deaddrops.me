@@ -1,0 +1,55 @@
+{% extends 'layout/auth.html.twig' %}
+
+{% block title %}Your profile — deaddrops.me{% endblock %}
+{% block card_title %}
+    <span class="inline-flex items-center gap-3">
+        <span class="inline-flex size-9 items-center justify-center rounded-full bg-foreground text-sm font-semibold text-background">{{ app.user.username|first|upper }}</span>
+        <span class="flex flex-col gap-0.5">@{{ app.user.username }}</span>
+    </span>
+{% endblock %}
+{% block card_description %}{{ app.user.email }} · member since {{ app.user.createdAt|date('F Y') }}{% endblock %}
+
+{% block card_content %}
+    <div class="flex flex-col gap-6">
+        {# The subscription first: what the member has, or what they could have #}
+        {% if subscription %}
+            <a href="{{ path('app_premium') }}" data-turbo-frame="modal" class="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm transition hover:bg-amber-500/15">
+                <twig:ux:icon name="lucide:crown" class="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <span class="flex min-w-0 flex-col">
+                    <span class="font-medium">Premium</span>
+                    <span class="text-muted-foreground">
+                        {{ subscription.autoRenew ? 'Renews' : 'Ends' }} on {{ subscription.expiresAt|date('F j, Y') }}
+                        · {{ {apple: 'App Store', google: 'Google Play', web: 'website'}[subscription.provider.value] }}
+                    </span>
+                </span>
+                <twig:ux:icon name="lucide:chevron-right" class="ms-auto size-4 shrink-0 text-muted-foreground" />
+            </a>
+        {% else %}
+            {{ include('billing/_premium_teaser.html.twig') }}
+        {% endif %}
+
+        <dl class="grid grid-cols-2 gap-3 text-sm">
+            <a href="{{ path('app_tokens') }}" data-turbo-frame="modal" class="flex flex-col gap-1 rounded-xl border p-3 transition hover:bg-muted">
+                <dt class="flex items-center gap-1.5 text-muted-foreground"><twig:ux:icon name="lucide:coins" class="size-4" /> Tokens</dt>
+                <dd class="text-xl font-semibold">{{ app.user.tokenBalance }}</dd>
+            </a>
+            <div class="flex flex-col gap-1 rounded-xl border p-3">
+                <dt class="flex items-center gap-1.5 text-muted-foreground"><twig:ux:icon name="lucide:search-check" class="size-4" /> Drops found</dt>
+                <dd class="text-xl font-semibold">{{ found_count }}</dd>
+            </div>
+        </dl>
+
+        {% if stats %}
+            {{ include('profile/_stats.html.twig') }}
+        {% endif %}
+
+        <nav class="flex flex-col divide-y rounded-xl border text-sm">
+            <a href="{{ path('app_lists') }}" data-turbo-frame="modal" class="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+                <twig:ux:icon name="lucide:list" class="size-4" /> My lists
+                {% if not is_granted('PREMIUM') %}<twig:Badge variant="outline" class="ms-auto">Premium</twig:Badge>{% endif %}
+            </a>
+            <a href="{{ path('app_forgot_password_request') }}" data-turbo-frame="modal" class="flex items-center gap-3 px-4 py-3 hover:bg-muted"><twig:ux:icon name="lucide:key-round" class="size-4" /> Change password</a>
+            <a href="{{ logout_path('main') }}" data-turbo="false" class="flex items-center gap-3 px-4 py-3 hover:bg-muted"><twig:ux:icon name="lucide:log-out" class="size-4" /> Log out</a>
+        </nav>
+    </div>
+{% endblock %}
