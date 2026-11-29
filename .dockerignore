@@ -17,6 +17,7 @@
 .claude/
 .env.local
 .env.*.local
+.env.prod
 .phpunit.cache/
 public/assets/
 public/bundles/
