@@ -104,7 +104,7 @@ final class MobileAuthTest extends WebTestCase
 
     public function testGoogleSignInCreatesThenFindsTheAccount(): void
     {
-        $key = $this->mockGoogleKeys();
+        $key = $this->mockProviderKeys();
 
         $data = $this->api('POST', '/api/auth/social', ['provider' => 'google', 'token' => $this->idToken($key, ['sub' => 'g-1', 'email' => 'Carol.Smith@gmail.test', 'email_verified' => true, 'name' => 'Carol Smith'])]);
         self::assertResponseIsSuccessful();
@@ -119,7 +119,7 @@ final class MobileAuthTest extends WebTestCase
 
     public function testGoogleSignInLinksAnAccountWithTheSameVerifiedEmail(): void
     {
-        $key = $this->mockGoogleKeys();
+        $key = $this->mockProviderKeys();
         $alice = $this->createUser('alice', 'alice@example.test');
 
         $data = $this->api('POST', '/api/auth/social', ['provider' => 'google', 'token' => $this->idToken($key, ['sub' => 'g-2', 'email' => 'alice@example.test', 'email_verified' => true])]);
@@ -133,7 +133,7 @@ final class MobileAuthTest extends WebTestCase
 
     public function testForgedOrForeignTokensAreRefused(): void
     {
-        $key = $this->mockGoogleKeys();
+        $key = $this->mockProviderKeys();
 
         $this->api('POST', '/api/auth/social', ['provider' => 'google', 'token' => $this->idToken($key, ['sub' => 'g-3', 'aud' => 'another-app'])]);
         self::assertResponseStatusCodeSame(401);
@@ -147,16 +147,87 @@ final class MobileAuthTest extends WebTestCase
         self::assertNull(static::getContainer()->get(UserRepository::class)->findOneBySocialId(\App\Auth\Social\SocialProvider::Google, 'g-3'));
     }
 
-    private function mockGoogleKeys(): JWK
+    public function testAppleSignInKeepsTheNameTheAppGot(): void
+    {
+        $key = $this->mockProviderKeys();
+
+        $data = $this->api('POST', '/api/auth/social', ['provider' => 'apple', 'name' => 'Ada Lovelace', 'token' => $this->idToken($key, [
+            'iss' => 'https://appleid.apple.com', 'aud' => 'com.zenoova.deaddrops', 'sub' => 'a-1', 'email' => 'ada@privaterelay.appleid.test', 'email_verified' => 'true',
+        ])]);
+        self::assertResponseIsSuccessful();
+        self::assertTrue($data['created']);
+        self::assertSame('ada_lovelace', $data['user']['username']);
+    }
+
+    public function testATokenOfAnotherProviderIsRefused(): void
+    {
+        $key = $this->mockProviderKeys();
+
+        // a valid Google token, sent as an Apple one
+        $data = $this->api('POST', '/api/auth/social', ['provider' => 'apple', 'token' => $this->idToken($key, ['sub' => 'g-4', 'email' => 'dan@gmail.test', 'email_verified' => true])]);
+        self::assertResponseStatusCodeSame(401);
+
+        // an Apple-signed token whose issuer is not Apple
+        $this->api('POST', '/api/auth/social', ['provider' => 'google', 'token' => $this->idToken($key, ['iss' => 'https://evil.test', 'sub' => 'g-4'])]);
+        self::assertResponseStatusCodeSame(401);
+        self::assertNotEmpty($data['detail'] ?? null);
+
+        self::assertNull(static::getContainer()->get(UserRepository::class)->findOneBySocialId(\App\Auth\Social\SocialProvider::Google, 'g-4'));
+    }
+
+    public function testFacebookSignInWithAGraphTokenOrALimitedLoginToken(): void
+    {
+        $key = $this->mockProviderKeys(graph: ['id' => '123456'], me: ['id' => 'f-1', 'name' => 'Erin Doe', 'email' => 'erin@example.test']);
+
+        $data = $this->api('POST', '/api/auth/social', ['provider' => 'facebook', 'token' => 'EAAGraphAccessToken']);
+        self::assertResponseIsSuccessful();
+        self::assertTrue($data['created']);
+        self::assertSame('erin_doe', $data['user']['username']);
+
+        // iOS "Limited Login": an ID token, verified by the firewall
+        $data = $this->api('POST', '/api/auth/social', ['provider' => 'facebook', 'token' => $this->idToken($key, ['iss' => 'https://www.facebook.com', 'aud' => '123456', 'sub' => 'f-1'])]);
+        self::assertResponseIsSuccessful();
+        self::assertFalse($data['created']);
+        self::assertSame('erin_doe', $data['user']['username']);
+    }
+
+    public function testAGraphTokenOfAnotherFacebookAppIsRefused(): void
+    {
+        $this->mockProviderKeys(graph: ['id' => '999'], me: ['id' => 'f-2', 'email' => 'frank@example.test']);
+
+        $this->api('POST', '/api/auth/social', ['provider' => 'facebook', 'token' => 'EAAOtherApp']);
+        self::assertResponseStatusCodeSame(401);
+    }
+
+    /**
+     * Serves the discovery documents and the signing keys of the providers, and the Facebook Graph API.
+     *
+     * @param array<string, mixed> $graph the answer of graph.facebook.com/app
+     * @param array<string, mixed> $me    the answer of graph.facebook.com/me
+     */
+    private function mockProviderKeys(array $graph = [], array $me = []): JWK
     {
         $key = JWKFactory::createRSAKey(2048, ['alg' => 'RS256', 'use' => 'sig', 'kid' => 'test']);
         $jwks = json_encode(new JWKSet([$key->toPublic()]), \JSON_THROW_ON_ERROR);
-        static::getContainer()->set('http_client', new MockHttpClient(static fn () => new MockResponse($jwks)));
+
+        static::getContainer()->set('http_client', new MockHttpClient(static function (string $method, string $url) use ($jwks, $graph, $me): MockResponse {
+            $origin = (string) preg_replace('#^(https://[^/]+).*$#', '$1', $url);
+
+            return match (true) {
+                str_ends_with($url, '/.well-known/openid-configuration') => new MockResponse(json_encode(['issuer' => $origin, 'jwks_uri' => $origin.'/keys'], \JSON_THROW_ON_ERROR)),
+                str_ends_with($url, '/keys') => new MockResponse($jwks),
+                str_starts_with($url, 'https://graph.facebook.com/v21.0/app') => new MockResponse(json_encode($graph, \JSON_THROW_ON_ERROR)),
+                str_starts_with($url, 'https://graph.facebook.com/v21.0/me') => new MockResponse(json_encode($me, \JSON_THROW_ON_ERROR)),
+                default => new MockResponse('', ['http_code' => 404]),
+            };
+        }));
 
         return $key;
     }
 
     /**
+     * A Google ID token by default.
+     *
      * @param array<string, mixed> $claims
      */
     private function idToken(JWK $key, array $claims): string

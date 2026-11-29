@@ -9,12 +9,26 @@ security:
             entity:
                 class: App\Entity\User
                 property: email
+        # The identity of a verified Apple / Google / Facebook ID token (see the "social_login" firewall)
+        social_identity:
+            id: App\Security\SocialLogin\SocialIdentityUserProvider
 
     firewalls:
         dev:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+        # Sign-in with Apple, Google or Facebook from the mobile app: verifies the ID token (OIDC), then
+        # App\State\Auth\SocialLoginProcessor finds or creates the account and issues the API token.
+        social_login:
+            pattern: ^/api/auth/social$
+            methods: [POST]
+            stateless: true
+            provider: social_identity
+            access_token:
+                token_extractors: App\Security\SocialLogin\SocialLoginTokenExtractor
+                token_handler: App\Security\SocialLogin\SocialIdTokenHandler
+                failure_handler: App\Security\SocialLogin\SocialLoginFailureHandler
         # The mobile app: API requests with "Authorization: Bearer <token>", no session.
         api_token:
             request_matcher: App\Security\BearerTokenRequestMatcher

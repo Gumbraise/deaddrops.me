@@ -17,6 +17,9 @@ framework:
             places.cache:
                 adapter: cache.app
                 default_lifetime: 604800 # 1 week
+            # Discovery documents and signing keys of Apple, Google and Facebook (see App\Security\SocialLogin)
+            social_login.cache:
+                adapter: cache.app
 
 when@test:
     framework:
