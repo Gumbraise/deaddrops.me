@@ -1,0 +1,38 @@
+{% extends 'layout/auth.html.twig' %}
+
+{% block title %}Your lists — deaddrops.me{% endblock %}
+{% block card_title %}<span class="inline-flex items-center gap-2"><twig:ux:icon name="lucide:list" class="size-5" /> Your lists</span>{% endblock %}
+{% block card_description %}Keep the drops you want to visit together. The app keeps them for offline use.{% endblock %}
+
+{% block card_content %}
+    <div class="flex flex-col gap-6">
+        {% if lists is empty %}
+            <p class="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">
+                No list yet. Create one below, or use <strong>⋯ › Add the visible drops to a list</strong> on the map.
+            </p>
+        {% else %}
+            <ul class="flex flex-col divide-y rounded-xl border text-sm">
+                {% for list in lists %}
+                    {% set count = counts[list.id] ?? 0 %}
+                    <li>
+                        <a href="{{ path('app_list_show', {id: list.id}) }}" data-turbo-frame="modal" class="flex items-center gap-3 px-4 py-3 hover:bg-muted">
+                            <span class="min-w-0 flex-1 truncate font-medium">{{ list.name }}</span>
+                            <span class="shrink-0 text-xs text-muted-foreground">{{ count }} {{ count == 1 ? 'drop' : 'drops' }}</span>
+                            <twig:ux:icon name="lucide:chevron-right" class="size-4 shrink-0 text-muted-foreground" />
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        {{ form_start(form, {action: path('app_lists'), attr: {class: 'flex items-end gap-2', novalidate: 'novalidate'}}) }}
+            <div class="flex-1"><twig:FormField :field="form.name" /></div>
+            {{ form_rest(form) }}
+            <twig:Button type="submit"><twig:ux:icon name="lucide:plus" /> Create</twig:Button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}
+
+{% block card_footer %}
+    <a href="{{ path('app_profile') }}" data-turbo-frame="modal" class="underline underline-offset-4">Back to your profile</a>
+{% endblock %}

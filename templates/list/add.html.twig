@@ -1,0 +1,35 @@
+{% extends 'layout/auth.html.twig' %}
+
+{% block title %}Add to a list — deaddrops.me{% endblock %}
+{% block card_title %}<span class="inline-flex items-center gap-2"><twig:ux:icon name="lucide:list-plus" class="size-5" /> Add to a list</span>{% endblock %}
+{% block card_description %}
+    {%- set where = from_map ? (count == 1 ? 'the drop visible on the map' : 'the ' ~ count ~ ' drops visible on the map') : 'this drop' -%}
+    {%- if count == 0 %}No drop to add: move the map over some drops first.
+    {%- else %}Add {{ where }} to {{ lists is empty ? 'a new list' : 'one of your lists' }}.{% endif -%}
+{% endblock %}
+
+{% block card_content %}
+    {{ form_start(form, {attr: {class: 'flex flex-col gap-5', novalidate: 'novalidate'}}) }}
+        {{ form_errors(form) }}
+        {% if lists is not empty %}
+            <fieldset class="flex flex-col gap-2">
+                <legend class="mb-2 text-sm font-medium">Your lists</legend>
+                {% for choice in form.list %}
+                    <label class="flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm has-checked:border-foreground has-checked:bg-muted">
+                        {{ form_widget(choice, {attr: {class: 'size-4 accent-current'}}) }}
+                        <span>{{ choice.vars.label }}</span>
+                    </label>
+                {% endfor %}
+            </fieldset>
+        {% else %}
+            {% do form.list.setRendered %}
+        {% endif %}
+        <twig:FormField :field="form.newName" />
+        {{ form_rest(form) }}
+        <twig:Button type="submit" size="lg" class="w-full" :disabled="count == 0">Add {{ count }} {{ count == 1 ? 'drop' : 'drops' }}</twig:Button>
+    {{ form_end(form) }}
+{% endblock %}
+
+{% block card_footer %}
+    <a href="{{ path('app_lists') }}" data-turbo-frame="modal" class="underline underline-offset-4">See your lists</a>
+{% endblock %}
