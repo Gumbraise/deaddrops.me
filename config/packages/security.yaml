@@ -12,6 +12,9 @@ security:
         # The identity of a verified Apple / Google / Facebook ID token (see the "social_login" firewall)
         social_identity:
             id: App\Security\SocialLogin\SocialIdentityUserProvider
+        # The account behind a verified Google / Apple sign-in on the website: found, linked or created
+        social_account:
+            id: App\Security\WebLogin\SocialAccountUserProvider
 
     firewalls:
         dev:
@@ -37,9 +40,56 @@ security:
             entry_point: App\Security\AuthenticationEntryPoint
             access_token:
                 token_handler: App\Security\ApiTokenHandler
+        # Sign-in with Google and Apple on the website: OpenID Connect (authorization code, PKCE, signed ID token).
+        # One firewall per provider ("oidc_login" takes one), sharing the session of "main" through its context.
+        # The buttons only show once the provider is configured (App\Security\WebLogin\WebLoginProviders).
+        google_login:
+            pattern: ^/login/google(/|$)
+            context: main
+            provider: app_user_provider
+            oidc_login:
+                provider: social_account
+                provider_uri: https://accounts.google.com
+                client_id: '%env(GOOGLE_WEB_CLIENT_ID)%'
+                client_authentication:
+                    client_secret_basic: '%env(GOOGLE_WEB_CLIENT_SECRET)%'
+                scope: [openid, email, profile]
+                user_data_source: id_token
+                start_path: /login/google
+                check_path: /login/google/callback
+                login_path: app_login
+                failure_path: app_login
+                default_target_path: app_home
+                allowed_time_drift: 60
+        apple_login:
+            pattern: ^/login/apple(/|$)
+            context: main
+            provider: app_user_provider
+            oidc_login:
+                provider: social_account
+                provider_uri: https://appleid.apple.com
+                client_id: '%env(APPLE_SERVICES_ID)%'
+                # A JWT signed with the key of the team, built for each request
+                client_authentication:
+                    id: App\Security\WebLogin\AppleClientSecret
+                scope: [openid, email, name]
+                # Apple has no UserInfo endpoint; asking for the email and the name requires "form_post",
+                # which App\Security\WebLogin\AppleFormPostListener turns into a GET carrying the session
+                user_data_source: id_token
+                authorization_params:
+                    response_mode: form_post
+                start_path: /login/apple
+                check_path: /login/apple/callback
+                login_path: app_login
+                failure_path: app_login
+                default_target_path: app_home
+                allowed_time_drift: 60
         main:
             lazy: true
             provider: app_user_provider
+            # Sign-in with Facebook (OAuth 2 of the Graph API: Facebook has no OpenID Connect code flow)
+            custom_authenticators:
+                - App\Security\WebLogin\FacebookLoginAuthenticator
             # Re-check the user (still enabled...) each time the session is refreshed
             user_checker_on_refresh: true
             # The website and the API share the session: the map calls the API with the session cookie.
