@@ -24,6 +24,10 @@ x-php-prod: &php-prod
     GOOGLE_ANALYTICS_ID: ${PROD_GOOGLE_ANALYTICS_ID:-G-08S2WKXHXN}
     # Push notifications: firebase://CLIENT_EMAIL@default?project_id=...&private_key_id=...&private_key=... (see .env)
     FIREBASE_DSN: ${PROD_FIREBASE_DSN:-null://null}
+    # Social sign-in from the mobile app: public identifiers, comma-separated (see .env)
+    APPLE_CLIENT_IDS: ${PROD_APPLE_CLIENT_IDS:-com.zenoova.deaddrops}
+    GOOGLE_CLIENT_IDS: ${PROD_GOOGLE_CLIENT_IDS:-}
+    FACEBOOK_APP_ID: ${PROD_FACEBOOK_APP_ID:-}
     # Purchases and subscriptions (RevenueCat): see .env
     REVENUECAT_WEB_API_KEY: ${PROD_REVENUECAT_WEB_API_KEY:-}
     REVENUECAT_SECRET_API_KEY: ${PROD_REVENUECAT_SECRET_API_KEY:-}
