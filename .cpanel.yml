@@ -22,6 +22,9 @@ deployment:
     - export PHP_BIN=/usr/local/bin/php
     - export COMPOSER_BIN=/usr/local/bin/composer
     - export APP_ENV=prod
+    # The Tailwind binary unpacks a native module in the temporary folder: /tmp does not allow running code here
+    - export TMPDIR=/home2/sc1utou1720/tmp
+    - /bin/mkdir -p $TMPDIR
     - cd $DEPLOYPATH && $PHP_BIN $COMPOSER_BIN install --no-dev --optimize-autoloader --classmap-authoritative --no-interaction --no-progress
     - cd $DEPLOYPATH && $PHP_BIN $COMPOSER_BIN dump-env prod
     - cd $DEPLOYPATH && $PHP_BIN bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
