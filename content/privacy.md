@@ -18,6 +18,11 @@ This policy explains what personal data deaddrops.me collects when you use the w
 **Purchases**
 - Your token balance and its history: the packs bought, the monthly tokens of Premium, the drops you unlocked and the tokens you received for yours.
 - Your Premium subscription: where you subscribed, its state and its renewal date.
+
+**Premium features**
+- Your lists of drops: their names and the drops in them. Only you see them.
+- For your statistics, while you are subscribed: how long the mobile app is open on your screen, added up for each day (no location, no detail of what you do). Only you see it.
+- The lists you keep for offline use are copied on your phone, with their pictures, and deleted with the app or when you log out.
 - To link purchases to your account, a random identifier is shared with RevenueCat, our purchase provider. We never receive your card or bank details: payments are made with Apple, Google or, on the website, the payment provider of RevenueCat.
 
 **Security**
@@ -59,6 +64,7 @@ We do not sell your data and we do not use it for advertising.
 - Login information is kept for 12 months.
 - Your token history and your purchases are kept while your account exists; the records of the sales are kept as long as accounting law requires (10 years in France).
 - The push token of a device is deleted when you log out of it or turn notifications off, and after 6 months without use.
+- Your lists and the daily time in the app are kept while your account exists.
 - Usage statistics are kept for at most 14 months by Google Analytics.
 - Drops and logbook entries you published can stay on the map after you delete your account, without your name.
 - Private messages are deleted with your account, for you and for the people you wrote to.
