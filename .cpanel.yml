@@ -1,0 +1,32 @@
+---
+# cPanel Git Version Control deployment.
+#
+# The repository is cloned directly at /home2/sc1utou1720/repositories/deaddrops.me/ and the domain's
+# document root points to its public/ folder (Apache, rewriting with public/.htaccess of apache-pack).
+# Update DEPLOYPATH below if yours differs.
+#
+# The production settings live in .env.local at the root of the clone (never committed, copied there once
+# by hand: see .env.apache.local), with APP_ENV=prod. "composer dump-env prod" compiles them into
+# .env.local.php, which Symfony reads on every request instead of parsing the .env files.
+#
+# PHP: Symfony 8.2 needs PHP 8.4 or newer. PHP_BIN is the EasyApache build matching the version picked for
+# the domain in "MultiPHP Manager" (ea-php84, ea-php85...), with the redis extension enabled.
+#
+# Async jobs (emails, push notifications, RevenueCat webhooks) and scheduled jobs run in workers, not here:
+# add cron jobs in cPanel that start them every minute for at most 55 seconds, e.g.
+#   /opt/cpanel/ea-php84/root/usr/bin/php /home2/sc1utou1720/repositories/deaddrops.me/bin/console messenger:consume async scheduler_default --time-limit=55 --memory-limit=128M --quiet
+# The last task below asks the running workers to stop, so that the next ones start on the new code.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home2/sc1utou1720/repositories/deaddrops.me/
+    - export PHP_BIN=/opt/cpanel/ea-php84/root/usr/bin/php
+    - export COMPOSER_BIN=/opt/cpanel/composer/bin/composer
+    - export APP_ENV=prod
+    - cd $DEPLOYPATH && $PHP_BIN $COMPOSER_BIN install --no-dev --optimize-autoloader --classmap-authoritative --no-interaction --no-progress
+    - cd $DEPLOYPATH && $PHP_BIN $COMPOSER_BIN dump-env prod
+    - cd $DEPLOYPATH && $PHP_BIN bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+    - cd $DEPLOYPATH && $PHP_BIN bin/console importmap:install
+    - cd $DEPLOYPATH && $PHP_BIN bin/console tailwind:build --minify
+    - cd $DEPLOYPATH && $PHP_BIN bin/console asset-map:compile
+    - cd $DEPLOYPATH && $PHP_BIN bin/console cache:clear
+    - cd $DEPLOYPATH && $PHP_BIN bin/console messenger:stop-workers
