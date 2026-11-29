@@ -5,7 +5,8 @@
 {% block card_description %}Log in to see exact locations, pictures and the history of every drop.{% endblock %}
 
 {% block card_content %}
-    <form method="post" action="{{ path('app_login') }}" class="flex flex-col gap-5">
+    <div class="flex flex-col gap-5">
+        {#- Also the errors of a sign-in with Apple, Facebook or Google, which come back here -#}
         {% if error %}
             <twig:Alert variant="destructive">
                 <twig:ux:icon name="lucide:circle-alert" />
@@ -13,26 +14,32 @@
             </twig:Alert>
         {% endif %}
 
-        <twig:Field>
-            <twig:Label for="email">Email</twig:Label>
-            <twig:Input type="email" id="email" name="email" value="{{ last_username }}" autocomplete="email" required autofocus />
-        </twig:Field>
-        <twig:Field>
-            <div class="flex items-center">
-                <twig:Label for="password">Password</twig:Label>
-                <a href="{{ path('app_forgot_password_request') }}" class="ms-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Forgot your password?</a>
-            </div>
-            <twig:Input type="password" id="password" name="password" autocomplete="current-password" required />
-        </twig:Field>
-        <label class="flex items-center gap-2 text-sm text-muted-foreground">
-            <input type="checkbox" name="_remember_me" class="size-4 rounded border-input accent-foreground"> Keep me logged in
-        </label>
+        {% embed 'security/_sign_in_choice.html.twig' with {email_label: 'Log in with email', open: last_username is not empty} %}
+            {% block email_form %}
+                <form method="post" action="{{ path('app_login') }}" class="flex flex-col gap-5">
+                    <twig:Field>
+                        <twig:Label for="email">Email</twig:Label>
+                        <twig:Input type="email" id="email" name="email" value="{{ last_username }}" autocomplete="email" required autofocus />
+                    </twig:Field>
+                    <twig:Field>
+                        <div class="flex items-center">
+                            <twig:Label for="password">Password</twig:Label>
+                            <a href="{{ path('app_forgot_password_request') }}" class="ms-auto text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Forgot your password?</a>
+                        </div>
+                        <twig:Input type="password" id="password" name="password" autocomplete="current-password" required />
+                    </twig:Field>
+                    <label class="flex items-center gap-2 text-sm text-muted-foreground">
+                        <input type="checkbox" name="_remember_me" class="size-4 rounded border-input accent-foreground"> Keep me logged in
+                    </label>
 
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
-        <input type="hidden" name="_target_path" data-modal-target-path>
+                    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+                    <input type="hidden" name="_target_path" data-modal-target-path>
 
-        <twig:Button type="submit" size="lg" class="w-full">Log in</twig:Button>
-    </form>
+                    <twig:Button type="submit" id="login-submit" size="lg" class="w-full">Log in</twig:Button>
+                </form>
+            {% endblock %}
+        {% endembed %}
+    </div>
 {% endblock %}
 
 {% block card_footer %}

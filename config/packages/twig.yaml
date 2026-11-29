@@ -3,6 +3,8 @@ twig:
     globals:
         # Google Analytics on the website, only after consent (see layout/_consent.html.twig)
         google_analytics_id: '%env(GOOGLE_ANALYTICS_ID)%'
+        # The providers offered on the login and sign-up modal (see security/_sign_in_choice.html.twig)
+        web_login_providers: '@App\Security\WebLogin\WebLoginProviders'
 
 when@test:
     twig:

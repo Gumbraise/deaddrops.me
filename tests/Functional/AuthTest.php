@@ -75,7 +75,7 @@ final class AuthTest extends WebTestCase
         $this->createUser('alice');
 
         $client->request('GET', '/login');
-        $client->submitForm('Log in', ['email' => 'alice@example.test', 'password' => self::PASSWORD], serverParameters: [
+        $client->submitForm('login-submit', ['email' => 'alice@example.test', 'password' => self::PASSWORD], serverParameters: [
             'HTTP_USER_AGENT' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
         ]);
 
@@ -98,7 +98,7 @@ final class AuthTest extends WebTestCase
         $this->createUser('alice');
 
         $client->request('GET', '/login');
-        $client->submitForm('Log in', ['email' => 'alice@example.test', 'password' => 'nope']);
+        $client->submitForm('login-submit', ['email' => 'alice@example.test', 'password' => 'nope']);
         $client->followRedirect();
 
         self::assertSelectorTextContains('[role=alert]', 'Invalid credentials');
@@ -132,7 +132,7 @@ final class AuthTest extends WebTestCase
         self::assertResponseRedirects('/login');
 
         $client->followRedirect();
-        $client->submitForm('Log in', ['email' => 'alice@example.test', 'password' => $newPassword]);
+        $client->submitForm('login-submit', ['email' => 'alice@example.test', 'password' => $newPassword]);
         self::assertResponseRedirects('/');
     }
 
@@ -158,7 +158,7 @@ final class AuthTest extends WebTestCase
         ]);
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('form', 'You must accept the terms of use and the privacy policy.');
+        self::assertSelectorTextContains('form[method=post]', 'You must accept the terms of use and the privacy policy.');
         self::assertNull(static::getContainer()->get(UserRepository::class)->findOneByEmail('bob@example.test'));
     }
 

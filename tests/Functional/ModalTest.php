@@ -40,7 +40,7 @@ final class ModalTest extends WebTestCase
         $this->createUser('alice');
 
         $client->request('GET', '/login', server: self::MODAL);
-        $client->submitForm('Log in', [
+        $client->submitForm('login-submit', [
             'email' => 'alice@example.test',
             'password' => self::PASSWORD,
             '_target_path' => '/d/42',
@@ -57,7 +57,7 @@ final class ModalTest extends WebTestCase
         $this->createUser('alice');
 
         $client->request('GET', '/login', server: self::MODAL);
-        $client->submitForm('Log in', ['email' => 'alice@example.test', 'password' => 'wrong'], serverParameters: self::MODAL_FORM);
+        $client->submitForm('login-submit', ['email' => 'alice@example.test', 'password' => 'wrong'], serverParameters: self::MODAL_FORM);
 
         self::assertResponseRedirects('/login');
     }
