@@ -137,4 +137,74 @@ class DeaddropReportRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * How many times each drop was found.
+     *
+     * @param list<int> $deaddropIds
+     *
+     * @return array<int, int> found entries by drop id (drops never found are left out)
+     */
+    public function countFoundByDeaddrops(array $deaddropIds): array
+    {
+        if ([] === $deaddropIds) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('r')
+            ->select('IDENTITY(r.deaddrop) AS deaddrop', 'COUNT(r.id) AS total')
+            ->where('r.deaddrop IN (:ids)')
+            ->andWhere('r.type = :found')
+            ->setParameter('ids', $deaddropIds)
+            ->setParameter('found', LogType::Found)
+            ->groupBy('r.deaddrop')
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(int) $row['deaddrop']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
+
+    /**
+     * The logbook entries of a user since a day, for their statistics: day of the visit and type.
+     *
+     * @return list<array{visitedOn: \DateTimeImmutable, type: LogType}>
+     */
+    public function findVisitsBy(User $user, \DateTimeImmutable $from): array
+    {
+        return $this->createQueryBuilder('r')
+            ->select('r.visitedOn', 'r.type')
+            ->where('r.author = :user')
+            ->andWhere('r.visitedOn >= :from')
+            ->setParameter('user', $user)
+            ->setParameter('from', $from->setTime(0, 0))
+            ->orderBy('r.visitedOn', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return array<string, int> number of entries by type value, over all time
+     */
+    public function countByTypeFor(User $user): array
+    {
+        $rows = $this->createQueryBuilder('r')
+            ->select('r.type', 'COUNT(r.id) AS total')
+            ->where('r.author = :user')
+            ->setParameter('user', $user)
+            ->groupBy('r.type')
+            ->getQuery()
+            ->getResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[$row['type'] instanceof LogType ? $row['type']->value : (string) $row['type']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
 }
