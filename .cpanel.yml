@@ -20,7 +20,7 @@ deployment:
   tasks:
     - export DEPLOYPATH=/home2/sc1utou1720/repositories/deaddrops.me/
     - export PHP_BIN=/usr/local/bin/php
-    - export COMPOSER_BIN=/opt/cpanel/composer/bin/composer
+    - export COMPOSER_BIN=/usr/local/bin/composer
     - export APP_ENV=prod
     - cd $DEPLOYPATH && $PHP_BIN $COMPOSER_BIN install --no-dev --optimize-autoloader --classmap-authoritative --no-interaction --no-progress
     - cd $DEPLOYPATH && $PHP_BIN $COMPOSER_BIN dump-env prod
