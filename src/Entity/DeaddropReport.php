@@ -45,6 +45,10 @@ class DeaddropReport
     #[ORM\Column]
     private \DateTimeImmutable $createdAt;
 
+    /** When its comment and picture were hidden, after reports from members or by a moderator. */
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $hiddenAt = null;
+
     public function __construct(Deaddrop $deaddrop, LogType $type, ?User $author = null, ?string $comment = null, ?\DateTimeImmutable $createdAt = null, ?\DateTimeImmutable $visitedOn = null)
     {
         $this->deaddrop = $deaddrop;
@@ -83,7 +87,18 @@ class DeaddropReport
         return $this->type->status();
     }
 
+    /**
+     * The comment, unless it was hidden by moderation.
+     */
     public function getComment(): ?string
+    {
+        return null === $this->hiddenAt ? $this->comment : null;
+    }
+
+    /**
+     * The comment as written, for the moderators.
+     */
+    public function getOriginalComment(): ?string
     {
         return $this->comment;
     }
@@ -93,7 +108,18 @@ class DeaddropReport
         return $this->visitedOn;
     }
 
+    /**
+     * The picture, unless it was hidden by moderation.
+     */
     public function getPhoto(): ?string
+    {
+        return null === $this->hiddenAt ? $this->photo : null;
+    }
+
+    /**
+     * The picture as posted, for the moderators and the storage clean-up.
+     */
+    public function getOriginalPhoto(): ?string
     {
         return $this->photo;
     }
@@ -108,5 +134,38 @@ class DeaddropReport
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function getHiddenAt(): ?\DateTimeImmutable
+    {
+        return $this->hiddenAt;
+    }
+
+    public function isHidden(): bool
+    {
+        return null !== $this->hiddenAt;
+    }
+
+    /**
+     * Hides the comment and the picture; the visit itself still counts.
+     */
+    public function hide(): void
+    {
+        $this->hiddenAt ??= new \DateTimeImmutable();
+    }
+
+    public function unhide(): void
+    {
+        $this->hiddenAt = null;
+    }
+
+    /**
+     * Removes the comment and the picture for good, after a moderator's review.
+     */
+    public function removeContent(): void
+    {
+        $this->comment = null;
+        $this->photo = null;
+        $this->hiddenAt = null;
     }
 }
