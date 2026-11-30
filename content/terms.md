@@ -35,6 +35,8 @@ When you add a drop, sign a logbook, upload a picture, set a profile photo or se
 
 We can remove content, limit features or close an account that breaks these terms, with or without notice depending on how serious the breach is.
 
+We do not tolerate objectionable content or abusive members. In the app, you can report a logbook entry from its menu, and block a member from their profile, a conversation or one of their entries: you no longer see their entries, and neither of you can write to the other or ask to be friends. A reported entry is hidden for you at once; we review every report within 24 hours, remove the content that breaks these terms and can close the account of its author.
+
 ## 5. Your content
 
 You keep the rights on what you publish. You give us a worldwide, free, non-exclusive licence to host, show and share it within the service, for as long as it is online. Drops and logbook entries are meant to be public to members; private messages are only shown to the people in the conversation.
