@@ -1,0 +1,47 @@
+{% extends 'layout/auth.html.twig' %}
+
+{% block title %}Review a logbook entry — deaddrops.me{% endblock %}
+{% block card_title %}Review a logbook entry{% endblock %}
+{% block card_description %}{{ entry.type.label }} on “{{ entry.deaddrop.name }}” by {{ entry.author ? '@' ~ entry.author.username : 'a former member' }}, {{ entry.createdAt|date('j M Y') }}.{% endblock %}
+
+{% block card_content %}
+    <div class="flex flex-col gap-5 text-sm">
+        {% if done %}
+            <twig:Alert>
+                <twig:ux:icon name="lucide:check" />
+                <twig:Alert:Description>{{ done == 'removed' ? 'The comment and the picture were removed. The visit still counts.' : 'The entry is visible again and its reports were dismissed.' }}</twig:Alert:Description>
+            </twig:Alert>
+        {% endif %}
+
+        <div class="flex flex-col gap-2 rounded-lg border p-4">
+            {% if entry.originalComment %}
+                <p class="break-words whitespace-pre-line">{{ entry.originalComment }}</p>
+            {% else %}
+                <p class="text-muted-foreground">No comment.</p>
+            {% endif %}
+            {% if entry.originalPhoto %}
+                <img src="{{ path('app_deaddrop_image', {filename: entry.originalPhoto}) }}" alt="Picture of the entry" class="mt-2 w-48 rounded-md">
+            {% endif %}
+            <p class="text-muted-foreground">{{ entry.hidden ? 'Hidden from members until you decide.' : 'Visible to members.' }}</p>
+        </div>
+
+        {% if flags is not empty %}
+            <div class="flex flex-col gap-2">
+                <p class="font-medium">{{ flags|length }} report{{ flags|length > 1 ? 's' }}</p>
+                <ul class="flex flex-col gap-1 text-muted-foreground">
+                    {% for flag in flags %}
+                        <li>@{{ flag.reporter.username }} · {{ flag.reason.label }}{% if flag.comment %} · “{{ flag.comment }}”{% endif %}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <form method="post" action="{{ action }}" class="flex gap-3">
+                <input type="hidden" name="_token" value="{{ csrf_token('moderate-' ~ entry.id) }}">
+                <twig:Button type="submit" name="decision" value="remove" variant="destructive">Remove comment and picture</twig:Button>
+                <twig:Button type="submit" name="decision" value="keep" variant="outline">Keep it</twig:Button>
+            </form>
+        {% elseif not done %}
+            <p class="text-muted-foreground">No pending report on this entry.</p>
+        {% endif %}
+    </div>
+{% endblock %}

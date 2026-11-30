@@ -1,0 +1,21 @@
+{% extends 'emails/layout.html.twig' %}
+
+{% block content %}
+    <h1>A logbook entry was reported</h1>
+    <p>@{{ flag.reporter.username }} reported an entry. Please review it within 24 hours.</p>
+    <table class="details">
+        <tr><td class="label">Reason</td><td>{{ flag.reason.label }}</td></tr>
+        {% if flag.comment %}<tr><td class="label">Details</td><td>{{ flag.comment }}</td></tr>{% endif %}
+        <tr><td class="label">Drop</td><td>{{ entry.deaddrop.name }}</td></tr>
+        <tr><td class="label">Author</td><td>{{ entry.author ? '@' ~ entry.author.username : 'a former member' }}</td></tr>
+        <tr><td class="label">Reports</td><td>{{ reports }}{% if entry.hidden %} · hidden from members until you decide{% endif %}</td></tr>
+    </table>
+    {% if entry.originalComment %}
+        <table class="quote"><tr><td>
+            <p class="quote-text">{{ entry.originalComment|nl2br }}</p>
+        </td></tr></table>
+    {% endif %}
+    <button class="button" href="{{ review_url }}">Review the entry</button>
+{% endblock %}
+
+{% block footer %}You receive this email because this address handles the moderation of <a href="{{ url('app_home') }}">deaddrops.me</a>.{% endblock %}
