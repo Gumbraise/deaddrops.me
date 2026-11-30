@@ -11,6 +11,7 @@ use App\Profile\PictureUrls;
 use App\Repository\DeaddropReportRepository;
 use App\Repository\DeaddropRepository;
 use App\Repository\FriendshipRepository;
+use App\Repository\UserBlockRepository;
 use App\Repository\UserRepository;
 use App\State\Profile\CurrentUser;
 
@@ -26,6 +27,7 @@ final readonly class UserProfileProvider implements ProviderInterface
         private DeaddropRepository $deaddropRepository,
         private DeaddropReportRepository $reportRepository,
         private PictureUrls $pictureUrls,
+        private UserBlockRepository $blockRepository,
     ) {
     }
 
@@ -55,6 +57,7 @@ final readonly class UserProfileProvider implements ProviderInterface
             friendship: $status,
             friendRequestId: null !== $friendship && !$friendship->isAccepted() ? $friendship->getId() : null,
             friendsSince: $friendship?->getAcceptedAt(),
+            blocked: $viewer !== $user && null !== $this->blockRepository->findOne($viewer, $user),
         );
     }
 }

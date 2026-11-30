@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Event\MessageSent;
 use App\Repository\ConversationRepository;
 use App\Repository\MessageRepository;
+use App\Repository\UserBlockRepository;
 use App\Storage\DeaddropImageStorage;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
@@ -24,6 +25,7 @@ final readonly class ChatService
         private EntityManagerInterface $entityManager,
         private ConversationRepository $conversationRepository,
         private MessageRepository $messageRepository,
+        private UserBlockRepository $blockRepository,
         private DeaddropImageStorage $imageStorage,
         private Realtime $realtime,
         private MessageViews $views,
@@ -40,6 +42,9 @@ final readonly class ChatService
     {
         if ($user === $other) {
             throw new \DomainException('You cannot write to yourself.');
+        }
+        if ($this->blockRepository->existsBetween($user, $other)) {
+            throw new \DomainException(\sprintf('You cannot write to @%s.', $other->getUsername()));
         }
 
         $conversation = $this->conversationRepository->findBetween($user, $other);
@@ -63,6 +68,10 @@ final readonly class ChatService
         $body = null === $body ? null : trim($body);
         if (('' === $body || null === $body) && null === $photo) {
             throw new \DomainException('Write a message or add a photo.');
+        }
+        $other = $conversation->other($sender);
+        if ($this->blockRepository->existsBetween($sender, $other)) {
+            throw new \DomainException(\sprintf('You cannot write to @%s.', $other->getUsername()));
         }
 
         $limit = $this->sendLimiter->create('user-'.$sender->getId())->consume();

@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Conversation;
 use App\Entity\Message;
 use App\Entity\User;
+use App\Entity\UserBlock;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -39,6 +40,7 @@ class ConversationRepository extends ServiceEntityRepository
             ->join('c.second', 's')
             ->where('c.first = :user OR c.second = :user')
             ->andWhere('c.lastMessageAt IS NOT NULL')
+            ->andWhere(\sprintf('NOT EXISTS (SELECT ub.id FROM %s ub WHERE ub.blocker = :user AND (ub.blocked = c.first OR ub.blocked = c.second))', UserBlock::class))
             ->setParameter('user', $user)
             ->orderBy('c.lastMessageAt', 'DESC')
             ->setMaxResults($limit)

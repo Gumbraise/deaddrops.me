@@ -42,7 +42,7 @@ final readonly class ReportCollectionProvider implements ProviderInterface
 
         return array_map(
             $this->viewFactory->create(...),
-            $this->reportRepository->findLatestFor($deaddrop, self::LIMIT),
+            $this->reportRepository->findLatestFor($deaddrop, self::LIMIT, $user instanceof User ? $user : null),
         );
     }
 }

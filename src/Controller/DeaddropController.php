@@ -172,7 +172,7 @@ final class DeaddropController extends AbstractController
         $response = $this->render('deaddrop/panel.html.twig', [
             'deaddrop' => $deaddrop,
             'members' => $members,
-            'reports' => $members ? $this->reportRepository->findLatestFor($deaddrop, 20) : [],
+            'reports' => $members ? $this->reportRepository->findLatestFor($deaddrop, 20, $this->getAppUser()) : [],
             'report_count' => $members ? $this->reportRepository->countFor($deaddrop) : null,
             'found_count' => $members ? $this->reportRepository->countFor($deaddrop, LogType::Found) : null,
         ]);

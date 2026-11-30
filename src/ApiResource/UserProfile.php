@@ -38,6 +38,8 @@ final readonly class UserProfile
         public ?int $friendRequestId,
         #[ApiProperty(description: 'Since when you are friends.')]
         public ?\DateTimeImmutable $friendsSince,
+        #[ApiProperty(description: 'Whether you blocked them.')]
+        public bool $blocked = false,
     ) {
     }
 }

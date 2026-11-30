@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\Event\FriendRequestAccepted;
 use App\Event\FriendRequestSent;
 use App\Repository\FriendshipRepository;
+use App\Repository\UserBlockRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -15,6 +16,7 @@ final readonly class FriendManager
     public function __construct(
         private EntityManagerInterface $entityManager,
         private FriendshipRepository $friendshipRepository,
+        private UserBlockRepository $blockRepository,
         private EventDispatcherInterface $eventDispatcher,
     ) {
     }
@@ -28,6 +30,9 @@ final readonly class FriendManager
     {
         if ($from === $to) {
             throw new FriendshipException('You cannot add yourself.');
+        }
+        if ($this->blockRepository->existsBetween($from, $to)) {
+            throw new FriendshipException(\sprintf('You cannot add @%s.', $to->getUsername()));
         }
 
         $existing = $this->friendshipRepository->findBetween($from, $to);

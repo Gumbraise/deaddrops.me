@@ -4,7 +4,9 @@ namespace App\Repository;
 
 use App\Entity\Deaddrop;
 use App\Entity\DeaddropReport;
+use App\Entity\LogbookFlag;
 use App\Entity\User;
+use App\Entity\UserBlock;
 use App\Enum\DeaddropState;
 use App\Enum\LogType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -21,11 +23,14 @@ class DeaddropReportRepository extends ServiceEntityRepository
     }
 
     /**
+     * The latest entries of a drop. For a member, without the entries of the members they blocked and those they
+     * reported.
+     *
      * @return list<DeaddropReport>
      */
-    public function findLatestFor(Deaddrop $deaddrop, int $limit = 20): array
+    public function findLatestFor(Deaddrop $deaddrop, int $limit = 20, ?User $viewer = null): array
     {
-        return $this->createQueryBuilder('r')
+        $qb = $this->createQueryBuilder('r')
             ->addSelect('a')
             ->leftJoin('r.author', 'a')
             ->where('r.deaddrop = :deaddrop')
@@ -33,9 +38,14 @@ class DeaddropReportRepository extends ServiceEntityRepository
             ->orderBy('r.visitedOn', 'DESC')
             ->addOrderBy('r.createdAt', 'DESC')
             ->addOrderBy('r.id', 'DESC')
-            ->setMaxResults($limit)
-            ->getQuery()
-            ->getResult();
+            ->setMaxResults($limit);
+        if (null !== $viewer) {
+            $qb->andWhere(\sprintf('a.id IS NULL OR a.id NOT IN (SELECT IDENTITY(ub.blocked) FROM %s ub WHERE ub.blocker = :viewer)', UserBlock::class))
+                ->andWhere(\sprintf('r.id NOT IN (SELECT IDENTITY(lf.entry) FROM %s lf WHERE lf.reporter = :viewer)', LogbookFlag::class))
+                ->setParameter('viewer', $viewer);
+        }
+
+        return $qb->getQuery()->getResult();
     }
 
     /**
