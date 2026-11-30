@@ -13,6 +13,7 @@ This policy explains what personal data deaddrops.me collects when you use the w
 **What you publish**
 - The drops you add, the entries you write in logbooks and their pictures. Pictures are re-encoded when you upload them, which removes their metadata, including the GPS position.
 - Your friends and friend requests.
+- The members you blocked, and the logbook entries you reported with the reason you gave. Our moderators see who reported an entry; the author of the entry and the members you blocked are not told.
 - Your private messages and the pictures you send in them. They are stored on our servers so they can be delivered to the person you write to, and are only shown to the people in the conversation. They are not end-to-end encrypted.
 
 **Purchases**
