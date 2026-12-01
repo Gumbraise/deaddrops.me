@@ -32,6 +32,11 @@ use Symfony\Component\Validator\Constraints as Assert;
                         new Assert\Regex(pattern: '/^-?\d+(\.\d+)?(,-?\d+(\.\d+)?){3}$/', message: 'Expected "west,south,east,north".'),
                     ],
                 ),
+                'status' => new QueryParameter(
+                    schema: ['type' => 'string', 'example' => 'working,unconfirmed'],
+                    description: 'Only the drops with these statuses, separated by commas (working, unconfirmed, dead). A feature of Premium; every status when missing.',
+                    constraints: [new Assert\Regex(pattern: '/^(working|unconfirmed|dead)(,(working|unconfirmed|dead))*$/', message: 'Expected statuses among working, unconfirmed and dead, separated by commas.')],
+                ),
                 'zoom' => new QueryParameter(
                     schema: ['type' => 'integer', 'minimum' => 0, 'maximum' => 22, 'example' => 5],
                     description: 'Zoom level of the map. Without it, every drop of the box is returned one by one.',
@@ -61,6 +66,8 @@ final readonly class Marker
         public bool $precise,
         #[ApiProperty(description: 'A paid drop the visitor has not unlocked.')]
         public bool $locked = false,
+        #[ApiProperty(description: 'Where the member stands on this drop: "found" or "not_found" (they looked for it in vain). Null for a cluster, a drop never logged, and visitors.')]
+        public ?string $progress = null,
     ) {
     }
 }

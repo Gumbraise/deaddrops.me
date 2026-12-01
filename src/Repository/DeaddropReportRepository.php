@@ -49,6 +49,44 @@ class DeaddropReportRepository extends ServiceEntityRepository
     }
 
     /**
+     * Where a member stands on drops: "found" when they found it once, otherwise "not_found" when they looked for it
+     * in vain. Drops they never logged are left out.
+     *
+     * @param list<int> $deaddropIds
+     *
+     * @return array<int, string> "found" or "not_found" by drop id
+     */
+    public function progressOf(User $user, array $deaddropIds): array
+    {
+        if ([] === $deaddropIds) {
+            return [];
+        }
+
+        $rows = $this->createQueryBuilder('r')
+            ->select('IDENTITY(r.deaddrop) AS deaddropId', 'r.type AS type')
+            ->where('r.author = :user')
+            ->andWhere('r.type IN (:types)')
+            ->andWhere('r.deaddrop IN (:ids)')
+            ->setParameter('user', $user)
+            ->setParameter('types', [LogType::Found, LogType::NotFound])
+            ->setParameter('ids', $deaddropIds)
+            ->getQuery()
+            ->getArrayResult();
+
+        $progress = [];
+        foreach ($rows as $row) {
+            $id = (int) $row['deaddropId'];
+            if (LogType::Found === $row['type']) {
+                $progress[$id] = 'found';
+            } else {
+                $progress[$id] ??= 'not_found';
+            }
+        }
+
+        return $progress;
+    }
+
+    /**
      * Counts the entries of a drop, of one type only when given.
      */
     public function countFor(Deaddrop $deaddrop, ?LogType $type = null): int

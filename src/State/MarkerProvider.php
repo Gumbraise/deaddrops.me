@@ -8,12 +8,16 @@ use ApiPlatform\State\ProviderInterface;
 use App\ApiResource\Marker;
 use App\Billing\PaidDropAccess;
 use App\Deaddrop\LocationPrecision;
+use App\Enum\DeaddropStatus;
 use App\Entity\User;
 use App\Geo\BoundingBox;
 use App\Map\MapMarker;
 use App\Map\MarkerFinder;
+use App\Repository\DeaddropReportRepository;
+use App\Security\PremiumVoter;
 use App\Security\DeaddropVoter;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 /**
@@ -25,6 +29,7 @@ final readonly class MarkerProvider implements ProviderInterface
         private MarkerFinder $markerFinder,
         private Security $security,
         private PaidDropAccess $paidDropAccess,
+        private DeaddropReportRepository $reportRepository,
     ) {
     }
 
@@ -43,16 +48,17 @@ final readonly class MarkerProvider implements ProviderInterface
             throw new BadRequestHttpException($e->getMessage(), $e);
         }
 
+        $statuses = $this->statuses($parameters?->get('status')?->getValue());
         $members = $this->security->isGranted(DeaddropVoter::VIEW_DETAILS);
-        $markers = $this->markerFinder->find($box, is_numeric($zoom) && !$zoom instanceof ParameterNotFound ? (int) $zoom : null);
+        $markers = $this->markerFinder->find($box, is_numeric($zoom) && !$zoom instanceof ParameterNotFound ? (int) $zoom : null, $statuses);
         $user = $this->security->getUser();
-        $locked = $this->paidDropAccess->lockedAmong(
-            $user instanceof User ? $user : null,
-            array_values(array_filter(array_map(static fn (MapMarker $marker): ?int => $marker->deaddropId, $markers))),
-        );
+        $dropIds = array_values(array_filter(array_map(static fn (MapMarker $marker): ?int => $marker->deaddropId, $markers)));
+        // Where the member stands on each drop: what the yellow and dark blue dots of the map show
+        $progress = $user instanceof User ? $this->reportRepository->progressOf($user, $dropIds) : [];
+        $locked = $this->paidDropAccess->lockedAmong($user instanceof User ? $user : null, $dropIds);
 
         return array_map(
-            static function (MapMarker $marker) use ($members, $locked): Marker {
+            static function (MapMarker $marker) use ($members, $locked, $progress): Marker {
                 $isLocked = null !== $marker->deaddropId && isset($locked[$marker->deaddropId]);
                 $precise = $members && !$isLocked;
 
@@ -66,9 +72,33 @@ final readonly class MarkerProvider implements ProviderInterface
                     status: $marker->status,
                     precise: $precise,
                     locked: $isLocked,
+                    progress: null === $marker->deaddropId || $isLocked ? null : ($progress[$marker->deaddropId] ?? null),
                 );
             },
             $markers,
         );
+    }
+
+    /**
+     * The statuses to show, in the order of the enum, null for all of them. Choosing is a Premium feature.
+     *
+     * @return list<DeaddropStatus>|null
+     */
+    private function statuses(mixed $parameter): ?array
+    {
+        if (!\is_string($parameter) || '' === $parameter) {
+            return null;
+        }
+        $wanted = explode(',', $parameter);
+        $statuses = array_values(array_filter(DeaddropStatus::cases(), static fn (DeaddropStatus $status): bool => \in_array($status->value, $wanted, true)));
+        // Every status is the same as no choice: free for everybody
+        if (\count($statuses) === \count(DeaddropStatus::cases())) {
+            return null;
+        }
+        if (!$this->security->isGranted(PremiumVoter::PREMIUM)) {
+            throw new AccessDeniedHttpException('Choosing the drops shown on the map is a feature of deaddrops.me Premium.');
+        }
+
+        return $statuses;
     }
 }
