@@ -27,9 +27,11 @@ class DeaddropRepository extends ServiceEntityRepository
      * Lightweight rows for the map: no entity hydration, only the columns a marker needs.
      * The (latitude, longitude) index makes the range scan cheap.
      *
+     * @param list<DeaddropStatus>|null $statuses only the drops with one of these statuses, all of them when null
+     *
      * @return list<array{id: int, latitude: float, longitude: float, status: DeaddropStatus}>
      */
-    public function findMarkersInBounds(BoundingBox $box, int $limit): array
+    public function findMarkersInBounds(BoundingBox $box, int $limit, ?array $statuses = null): array
     {
         $qb = $this->createQueryBuilder('d')
             ->select('d.id', 'd.latitude', 'd.longitude', 'd.status')
@@ -47,6 +49,9 @@ class DeaddropRepository extends ServiceEntityRepository
             $qb->andWhere('d.longitude BETWEEN :west AND :east');
         }
         $qb->setParameter('west', $box->west)->setParameter('east', $box->east);
+        if (null !== $statuses) {
+            $qb->andWhere('d.status IN (:statuses)')->setParameter('statuses', $statuses);
+        }
 
         /** @var list<array{id: int, latitude: float, longitude: float, status: DeaddropStatus}> */
         return $qb->getQuery()->getArrayResult();
@@ -56,12 +61,13 @@ class DeaddropRepository extends ServiceEntityRepository
      * Drops grouped by the cells of a grid of $cellSize degrees, over the whole world: one row per non-empty cell,
      * with the number of drops, how many work, their mean position and (useful for single-drop cells) an id and status.
      *
+     * @param list<DeaddropStatus>|null $statuses only the drops with one of these statuses, all of them when null
+     *
      * @return list<array{cellLat: int|string, cellLng: int|string, total: int|string, working: int|string, latitude: float|string, longitude: float|string, firstId: int|string, firstStatus: string}>
      */
-    public function findClusters(float $cellSize): array
+    public function findClusters(float $cellSize, ?array $statuses = null): array
     {
-        /** @var list<array{cellLat: int|string, cellLng: int|string, total: int|string, working: int|string, latitude: float|string, longitude: float|string, firstId: int|string, firstStatus: string}> */
-        return $this->createQueryBuilder('d')
+        $qb = $this->createQueryBuilder('d')
             ->select(
                 'FLOOR(d.latitude / :cell) AS cellLat',
                 'FLOOR(d.longitude / :cell) AS cellLng',
@@ -77,9 +83,13 @@ class DeaddropRepository extends ServiceEntityRepository
             ->setParameter('cell', $cellSize)
             ->setParameter('working', DeaddropStatus::Working->value)
             ->groupBy('cellLat')
-            ->addGroupBy('cellLng')
-            ->getQuery()
-            ->getScalarResult();
+            ->addGroupBy('cellLng');
+        if (null !== $statuses) {
+            $qb->andWhere('d.status IN (:statuses)')->setParameter('statuses', $statuses);
+        }
+
+        /** @var list<array{cellLat: int|string, cellLng: int|string, total: int|string, working: int|string, latitude: float|string, longitude: float|string, firstId: int|string, firstStatus: string}> */
+        return $qb->getQuery()->getScalarResult();
     }
 
     /**

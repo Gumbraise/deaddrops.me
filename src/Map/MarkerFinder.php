@@ -34,12 +34,14 @@ final readonly class MarkerFinder
     }
 
     /**
+     * @param list<DeaddropStatus>|null $statuses only the drops with one of these statuses, all of them when null
+     *
      * @return list<MapMarker>
      */
-    public function find(BoundingBox $box, ?int $zoom): array
+    public function find(BoundingBox $box, ?int $zoom, ?array $statuses = null): array
     {
         if (null === $zoom || $zoom > self::CLUSTER_MAX_ZOOM) {
-            return $this->drops($box);
+            return $this->drops($box, $statuses);
         }
 
         $zoom = max(0, $zoom);
@@ -47,7 +49,7 @@ final readonly class MarkerFinder
 
         // A cluster is kept when its cell touches the box (its mean position may be just outside of it).
         return array_values(array_filter(
-            $this->clusters($zoom),
+            $this->clusters($zoom, $statuses),
             static fn (MapMarker $marker): bool => self::touches($box, $marker, $cellSize),
         ));
     }
@@ -59,9 +61,11 @@ final readonly class MarkerFinder
     }
 
     /**
+     * @param list<DeaddropStatus>|null $statuses
+     *
      * @return list<MapMarker>
      */
-    private function drops(BoundingBox $box): array
+    private function drops(BoundingBox $box, ?array $statuses): array
     {
         return array_map(
             static fn (array $row): MapMarker => new MapMarker(
@@ -73,16 +77,21 @@ final readonly class MarkerFinder
                 deaddropId: $row['id'],
                 status: $row['status'],
             ),
-            $this->deaddropRepository->findMarkersInBounds($box, self::MAX_MARKERS),
+            $this->deaddropRepository->findMarkersInBounds($box, self::MAX_MARKERS, $statuses),
         );
     }
 
     /**
+     * @param list<DeaddropStatus>|null $statuses
+     *
      * @return list<MapMarker>
      */
-    private function clusters(int $zoom): array
+    private function clusters(int $zoom, ?array $statuses): array
     {
-        return $this->cache->get('map_clusters_'.$zoom, function (ItemInterface $item) use ($zoom): array {
+        // One entry per zoom level and per choice of statuses (at most 7 choices)
+        $choice = null === $statuses ? '' : '_'.implode('-', array_map(static fn (DeaddropStatus $status): string => $status->value, $statuses));
+
+        return $this->cache->get('map_clusters_'.$zoom.$choice, function (ItemInterface $item) use ($zoom, $statuses): array {
             $item->tag(self::CACHE_TAG);
             $item->expiresAfter(86400);
 
@@ -103,7 +112,7 @@ final readonly class MarkerFinder
                         cellWest: (int) $row['cellLng'] * $cellSize,
                     );
                 },
-                $this->deaddropRepository->findClusters(self::cellSize($zoom)),
+                $this->deaddropRepository->findClusters(self::cellSize($zoom), $statuses),
             );
         });
     }
