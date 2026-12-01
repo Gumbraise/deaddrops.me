@@ -6,7 +6,6 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Billing\DeaddropPriceInput;
 use App\Deaddrop\DeaddropStateInput;
@@ -42,18 +41,20 @@ use App\State\DeaddropProvider;
             requirements: ['id' => '\d+'],
             provider: DeaddropProvider::class,
         ),
-        new Patch(
+        new Post(
             uriTemplate: '/deaddrops/{id}/state',
             requirements: ['id' => '\d+'],
+            status: 200,
             description: 'Publishes or unpublishes a drop. Owner only.',
             security: 'is_granted("ROLE_USER")',
             input: DeaddropStateInput::class,
             read: false,
             processor: ChangeDeaddropStateProcessor::class,
         ),
-        new Patch(
+        new Post(
             uriTemplate: '/deaddrops/{id}/price',
             requirements: ['id' => '\d+'],
+            status: 200,
             description: 'Sets the price of a drop in tokens, or makes it free with null. Selling needs a subscription. Owner only.',
             security: 'is_granted("ROLE_USER")',
             input: DeaddropPriceInput::class,

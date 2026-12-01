@@ -7,7 +7,6 @@ use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
 use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\DeaddropList\Input\ListItemsInput;
 use App\DeaddropList\Input\ListNameInput;
@@ -41,9 +40,11 @@ use App\State\DeaddropList\DeaddropListProvider;
             read: false,
             processor: DeaddropListProcessor::class,
         ),
-        new Patch(
+        new Post(
             uriTemplate: '/lists/{id}',
             name: 'deaddrop_list_rename',
+            status: 200,
+            description: 'Renames the list.',
             security: 'is_granted("PREMIUM")',
             input: ListNameInput::class,
             read: false,

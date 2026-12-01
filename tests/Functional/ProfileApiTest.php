@@ -31,7 +31,7 @@ final class ProfileApiTest extends WebTestCase
         self::assertSame(['draft' => 1, 'published' => 1, 'unpublished' => 0], $me['deaddropCounts']);
         self::assertNull($me['avatarUrl']);
 
-        $me = $this->api('PATCH', '/api/me', ['marketingOptIn' => true]);
+        $me = $this->api('POST', '/api/me', ['marketingOptIn' => true]);
         self::assertResponseIsSuccessful();
         self::assertTrue($me['marketingOptIn']);
     }
@@ -74,13 +74,13 @@ final class ProfileApiTest extends WebTestCase
         $this->loginWithToken('bob');
         $this->api('GET', '/api/deaddrops/'.$draft->getId());
         self::assertResponseStatusCodeSame(404);
-        $this->api('PATCH', '/api/deaddrops/'.$draft->getId().'/state', ['state' => 'published']);
+        $this->api('POST', '/api/deaddrops/'.$draft->getId().'/state', ['state' => 'published']);
         self::assertResponseStatusCodeSame(404);
 
         // The owner sees it and publishes it
         $this->loginWithToken('alice');
         self::assertSame(['Secret wall'], array_column($this->api('GET', '/api/me/deaddrops?state=draft'), 'name'));
-        $view = $this->api('PATCH', '/api/deaddrops/'.$draft->getId().'/state', ['state' => 'published']);
+        $view = $this->api('POST', '/api/deaddrops/'.$draft->getId().'/state', ['state' => 'published']);
         self::assertResponseIsSuccessful();
         self::assertSame('published', $view['state']);
 
@@ -88,7 +88,7 @@ final class ProfileApiTest extends WebTestCase
         self::assertContains($draft->getId(), array_column($markers, 'deaddropId'));
 
         // A published drop cannot go back to draft
-        $this->api('PATCH', '/api/deaddrops/'.$draft->getId().'/state', ['state' => 'unpublished']);
+        $this->api('POST', '/api/deaddrops/'.$draft->getId().'/state', ['state' => 'unpublished']);
         self::assertResponseIsSuccessful();
         self::assertSame(['Secret wall'], array_column($this->api('GET', '/api/me/deaddrops?state=unpublished'), 'name'));
     }

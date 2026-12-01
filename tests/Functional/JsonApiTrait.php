@@ -20,7 +20,7 @@ trait JsonApiTrait
     private function api(string $method, string $uri, ?array $payload = null, ?string $token = null): array
     {
         $token ??= $this->token;
-        $server = ['HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'PATCH' === $method ? 'application/merge-patch+json' : 'application/json'];
+        $server = ['HTTP_ACCEPT' => 'application/json', 'CONTENT_TYPE' => 'application/json'];
         if (null !== $token) {
             $server['HTTP_AUTHORIZATION'] = 'Bearer '.$token;
         }

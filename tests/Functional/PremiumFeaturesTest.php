@@ -75,7 +75,7 @@ final class PremiumFeaturesTest extends WebTestCase
         self::assertResponseStatusCodeSame(204);
         self::assertSame(1, $this->api('GET', '/api/lists/'.$list['id'])['count']);
 
-        $this->api('PATCH', '/api/lists/'.$list['id'], ['name' => 'Paris']);
+        $this->api('POST', '/api/lists/'.$list['id'], ['name' => 'Paris']);
         self::assertSame('Paris', $this->api('GET', '/api/lists')[0]['name']);
 
         $this->api('DELETE', '/api/lists/'.$list['id']);

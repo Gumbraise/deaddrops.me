@@ -6,7 +6,6 @@ use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Profile\AvatarInput;
 use App\Profile\MeInput;
@@ -27,8 +26,9 @@ use App\State\Profile\UploadAvatarProcessor;
             security: 'is_granted("ROLE_USER")',
             provider: MeProvider::class,
         ),
-        new Patch(
+        new Post(
             uriTemplate: '/me',
+            status: 200,
             description: 'Changes the settings of the account.',
             security: 'is_granted("ROLE_USER")',
             input: MeInput::class,

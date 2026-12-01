@@ -119,12 +119,12 @@ final class PaidDeaddropTest extends WebTestCase
 
         self::assertFalse($this->api('GET', "/api/deaddrops/$id")['locked']);
 
-        $this->api('PATCH', "/api/deaddrops/$id/price", ['tokenPrice' => 80]);
+        $this->api('POST', "/api/deaddrops/$id/price", ['tokenPrice' => 80]);
         self::assertResponseStatusCodeSame(403);
 
         $this->subscribe('carol');
-        self::assertSame(80, $this->api('PATCH', "/api/deaddrops/$id/price", ['tokenPrice' => 80])['tokenPrice']);
-        $this->api('PATCH', "/api/deaddrops/$id/price", ['tokenPrice' => 5000]);
+        self::assertSame(80, $this->api('POST', "/api/deaddrops/$id/price", ['tokenPrice' => 80])['tokenPrice']);
+        $this->api('POST', "/api/deaddrops/$id/price", ['tokenPrice' => 5000]);
         self::assertResponseStatusCodeSame(422);
 
         $me = $this->api('GET', '/api/me');
@@ -133,7 +133,7 @@ final class PaidDeaddropTest extends WebTestCase
 
         // Someone else cannot touch it
         $this->token = $this->loginWithToken();
-        $this->api('PATCH', "/api/deaddrops/$id/price", ['tokenPrice' => null]);
+        $this->api('POST', "/api/deaddrops/$id/price", ['tokenPrice' => null]);
         self::assertResponseStatusCodeSame(404);
     }
 
