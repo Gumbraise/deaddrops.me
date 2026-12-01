@@ -42,7 +42,7 @@ final class RegistrationFormType extends AbstractType
                 'constraints' => [new Assert\IsTrue(message: 'You must accept the terms of use and the privacy policy.')],
             ])
             ->add('marketingOptIn', CheckboxType::class, [
-                'label' => 'Email me news, tips and offers',
+                'label' => 'Send me news, tips and offers by email and notification',
                 'required' => false,
             ]);
     }

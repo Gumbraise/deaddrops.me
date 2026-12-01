@@ -74,7 +74,7 @@ final readonly class Me
         public string $username,
         public string $email,
         public \DateTimeImmutable $createdAt,
-        #[ApiProperty(description: 'Whether the user wants news, tips and offers by email.')]
+        #[ApiProperty(description: 'Whether the user wants news, tips and offers, by email and by notification.')]
         public bool $marketingOptIn,
         public ?string $avatarUrl = null,
         #[ApiProperty(description: 'Give it to friends, as text or QR code ("deaddrops://friend/<code>").')]

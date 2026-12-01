@@ -76,7 +76,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $facebookId = null;
 
-    /** Whether the user wants news, tips and offers by email. */
+    /** Whether the user wants news, tips and offers, by email and by notification on their phones. */
     #[ORM\Column(options: ['default' => false])]
     private bool $marketingOptIn = false;
 
