@@ -1,6 +1,9 @@
 {% import 'deaddrop/_macros.html.twig' as ui %}
 {# Turbo keeps the attributes of the <turbo-frame> and only swaps its content: the drop id must be inside. #}
 <turbo-frame id="drawer" data-deaddrop-map-target="frame" class="flex min-h-0 flex-1 flex-col">
+    {# Takes no room of its own: the header and the content stay the children of the frame #}
+    <div data-controller="photo-viewer" class="contents">
+    {{ include('deaddrop/_photo_viewer.html.twig') }}
     {%- set country_name = deaddrop.countryCode ? deaddrop.countryCode|country_label|split(' ')|slice(1)|join(' ') : null -%}
     <header data-slot="sheet-header" data-deaddrop-panel="{{ deaddrop.id }}" data-deaddrop-title="{{ deaddrop.name }} — USB dead drop{{ country_name ? ' in ' ~ country_name }} — deaddrops.me" class="flex flex-col gap-0.5 p-4 gap-2 border-b pe-12">
         <div class="flex flex-wrap items-center gap-1.5">
@@ -67,7 +70,8 @@
                     <h3 class="text-sm font-medium">Pictures</h3>
                     <div class="grid grid-cols-3 gap-2">
                         {% for image in deaddrop.images %}
-                            <a href="{{ path('app_deaddrop_image', {filename: image.filename}) }}" target="_blank" class="group relative block aspect-square overflow-hidden rounded-lg bg-muted" data-turbo="false">
+                            <a href="{{ path('app_deaddrop_image', {filename: image.filename}) }}" target="_blank" class="group relative block aspect-square overflow-hidden rounded-lg bg-muted" data-turbo="false"
+                               data-photo-viewer-target="item" data-photo-group="drop" data-photo-caption="{{ image.kind.label }} of {{ deaddrop.name }}" data-action="click->photo-viewer#open">
                                 <img src="{{ path('app_deaddrop_image', {filename: image.filename}) }}" alt="{{ image.kind.label }} of {{ deaddrop.name }}" loading="lazy" class="size-full object-cover transition group-hover:scale-105">
                                 <span class="absolute inset-x-0 bottom-0 bg-black/60 px-1.5 py-0.5 text-[10px] text-white">{{ image.kind.label }}</span>
                             </a>
@@ -107,7 +111,8 @@
                                     </p>
                                     {% if report.comment %}<p class="break-words whitespace-pre-line text-muted-foreground">{{ report.comment }}</p>{% endif %}
                                     {% if report.photo %}
-                                        <a href="{{ path('app_deaddrop_image', {filename: report.photo}) }}" target="_blank" class="group mt-1.5 block w-32 overflow-hidden rounded-lg bg-muted" data-turbo="false">
+                                        <a href="{{ path('app_deaddrop_image', {filename: report.photo}) }}" target="_blank" class="group mt-1.5 block w-32 overflow-hidden rounded-lg bg-muted" data-turbo="false"
+                                           data-photo-viewer-target="item" data-photo-group="logbook" data-photo-caption="Photo by {{ report.author ? '@' ~ report.author.username : 'a former member' }}" data-action="click->photo-viewer#open">
                                             <img src="{{ path('app_deaddrop_image', {filename: report.photo}) }}" alt="Photo by {{ report.author ? '@' ~ report.author.username : 'a former member' }}" loading="lazy" class="aspect-[4/3] size-full object-cover transition group-hover:scale-105">
                                         </a>
                                     {% endif %}
@@ -127,5 +132,6 @@
         {% else %}
             {{ include('deaddrop/_members_only.html.twig') }}
         {% endif %}
+    </div>
     </div>
 </turbo-frame>
