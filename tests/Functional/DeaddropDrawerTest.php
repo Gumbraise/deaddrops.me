@@ -3,6 +3,10 @@
 namespace App\Tests\Functional;
 
 use App\Entity\Deaddrop;
+use App\Entity\DeaddropImage;
+use App\Entity\DeaddropReport;
+use App\Enum\ImageKind;
+use App\Enum\LogType;
 use App\Enum\DeaddropSource;
 use App\Enum\DeaddropStatus;
 use App\Repository\DeaddropRepository;
@@ -36,6 +40,29 @@ final class DeaddropDrawerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists(\sprintf('main[data-deaddrop-map-open-url-value="/d/%d"]', $deaddrop->getId()));
         self::assertSelectorTextContains('title', 'Pont Neuf');
+    }
+
+    public function testThePicturesOpenInThePhotoViewer(): void
+    {
+        $client = static::createClient();
+        $deaddrop = $this->createDeaddrop();
+        $deaddrop->addImage(new DeaddropImage(ImageKind::Overview, str_repeat('a', 32).'.webp'));
+        $deaddrop->addImage(new DeaddropImage(ImageKind::Closeup, str_repeat('b', 32).'.webp'));
+        $visitor = $this->createUser('alice');
+        $entry = new DeaddropReport($deaddrop, LogType::Found, $visitor, 'There it is.');
+        $entry->setPhoto(str_repeat('c', 32).'.webp');
+        $this->em()->persist($entry);
+        $this->em()->flush();
+        $client->loginUser($visitor);
+
+        $client->request('GET', '/d/'.$deaddrop->getId(), server: self::FRAME);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-controller="photo-viewer"] dialog[data-photo-viewer-target="dialog"]');
+        // The pictures of the drop form one gallery, the photo of the logbook another one; the link still opens the picture
+        self::assertSelectorCount(2, 'a[data-photo-group="drop"][data-photo-viewer-target="item"][data-action="click->photo-viewer#open"]');
+        self::assertSelectorCount(1, 'a[data-photo-group="logbook"][data-photo-viewer-target="item"][href$="'.str_repeat('c', 32).'.webp"]');
+        self::assertSelectorExists('a[data-photo-group="drop"][href][target="_blank"]');
     }
 
     public function testTheDropIdIsInsideTheFrame(): void
