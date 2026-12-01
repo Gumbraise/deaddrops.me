@@ -55,7 +55,7 @@ Pictures are re-encoded when they are uploaded, which removes their metadata, in
 
 ## 7. Emails
 
-We send you the emails needed to run your account: welcome, password reset, forgotten username, new login and logbook notifications. News, tips and offers are only sent if you ticked the box for them, and you can stop them at any time.
+We send you the emails needed to run your account: welcome, password reset, forgotten username, new login and logbook notifications. In the mobile app, notifications tell you about your messages, friend requests, purchases and the logbooks of your drops. News, tips and offers, by email or notification, are only sent if you ticked the box for them, and you can stop them at any time.
 
 ## 8. Availability and liability
 

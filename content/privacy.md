@@ -6,7 +6,7 @@ This policy explains what personal data deaddrops.me collects when you use the w
 
 **Your account**
 - Your email address, your username and your password, stored as a one-way hash we cannot read.
-- The date you created your account, the date you accepted the terms, and whether you want news, tips and offers by email.
+- The date you created your account, the date you accepted the terms, and whether you want news, tips and offers by email and by notification.
 - If you continue with Apple, Google or Facebook: the identifier the provider gives us for your account, and the email address it shares. Apple can give us a relay address instead of your real one.
 - Your profile photo if you set one, and your friend code.
 
@@ -44,7 +44,7 @@ This policy explains what personal data deaddrops.me collects when you use the w
 - To run your account and the features you use (contract).
 - To keep the service and your account secure, for example the new login emails and rate limits (legitimate interest).
 - To sell tokens and Premium, and to run them (contract), and to keep the records of these sales (legal obligation).
-- To send news, tips and offers, only if you agreed (consent). Untick the box in your settings or use the link in any of these emails to stop them.
+- To send news, tips and offers by email and by notification, only if you agreed (consent). Turn it off in your settings, on the website or in the app, or use the link in any of these emails to stop them.
 - To send notifications, only if you turned them on (consent). Turn them off in the settings of the app or of your phone.
 - To understand how the website and the app are used and improve them, only if you agreed (consent). Change your mind at any time with "Cookie settings" at the bottom of the website, or in the settings of the app.
 
