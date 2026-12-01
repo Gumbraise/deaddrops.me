@@ -3,6 +3,7 @@
 namespace App\State;
 
 use App\ApiResource\Me;
+use App\Billing\BillingProvider;
 use App\Entity\User;
 use App\Enum\LogType;
 use App\Profile\PictureUrls;
@@ -38,7 +39,8 @@ final readonly class MeFactory
             subscribed: null !== $subscription,
             subscriptionExpiresAt: $subscription?->getExpiresAt(),
             subscriptionRenews: $subscription?->isAutoRenew() ?? false,
-            subscriptionStore: $subscription?->getProvider()->value,
+            // An offered subscription is managed nowhere: null, which the app shows as deaddrops.me
+            subscriptionStore: BillingProvider::Manual === $subscription?->getProvider() ? null : $subscription?->getProvider()->value,
             billingId: $user->getBillingId(),
         );
     }

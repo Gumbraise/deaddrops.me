@@ -24,7 +24,8 @@
                 <p class="text-sm text-muted-foreground">
                     {{ subscription.autoRenew ? 'Renews' : 'Ends' }} on {{ subscription.expiresAt|date('F j, Y') }}.
                     {% if subscription.provider.value == 'apple' %}Manage it in the settings of your iPhone, under your Apple ID.
-                    {% elseif subscription.provider.value == 'google' %}Manage it in the Google Play app, under Payments &amp; subscriptions.{% endif %}
+                    {% elseif subscription.provider.value == 'google' %}Manage it in the Google Play app, under Payments &amp; subscriptions.
+                    {% elseif subscription.provider.value == 'manual' %}Offered by deaddrops.me.{% endif %}
                 </p>
                 {% if subscription.provider.value == 'web' %}
                     <twig:Button as="a" variant="outline" href="#" hidden data-revenuecat-target="manage" target="_blank" rel="noopener">Manage or cancel</twig:Button>

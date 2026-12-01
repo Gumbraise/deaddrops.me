@@ -58,9 +58,9 @@ final readonly class SubscriptionSynchronizer
             );
         }
 
-        // Gone from RevenueCat (moved to another account): no longer this user's
+        // Gone from RevenueCat (moved to another account): no longer this user's. Offered ones never were there.
         foreach ($this->subscriptionRepository->findBy(['user' => $user]) as $subscription) {
-            if (!isset($seen[$subscription->getExternalId()]) && $subscription->isActive($now)) {
+            if (BillingProvider::Manual !== $subscription->getProvider() && !isset($seen[$subscription->getExternalId()]) && $subscription->isActive($now)) {
                 $this->subscriptionManager->sync($subscription->getProvider(), $subscription->getExternalId(), $user, $subscription->getProductId(), SubscriptionStatus::Expired, $now, false);
             }
         }

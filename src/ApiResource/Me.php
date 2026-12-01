@@ -91,7 +91,7 @@ final readonly class Me
         public ?\DateTimeImmutable $subscriptionExpiresAt = null,
         #[ApiProperty(description: 'False when the subscription was cancelled and ends at subscriptionExpiresAt.')]
         public bool $subscriptionRenews = false,
-        #[ApiProperty(description: 'Where the subscription is paid: apple, google or web. Manage it there.')]
+        #[ApiProperty(description: 'Where the subscription is paid: apple, google or web. Manage it there. Null when it was offered.')]
         public ?string $subscriptionStore = null,
         #[ApiProperty(description: 'The app user ID to give to the RevenueCat SDK.')]
         public string $billingId = '',

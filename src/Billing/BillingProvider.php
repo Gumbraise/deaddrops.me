@@ -11,6 +11,8 @@ enum BillingProvider: string
     case Google = 'google';
     /** RevenueCat Web Billing, on the website. */
     case Web = 'web';
+    /** Offered by hand (testers, partners, support), not paid: RevenueCat does not know it. */
+    case Manual = 'manual';
 
     /**
      * From the "store" of RevenueCat (APP_STORE, PLAY_STORE, RC_BILLING...).
