@@ -103,6 +103,26 @@ final class MapFilterTest extends WebTestCase
         return $progress;
     }
 
+    public function testTheWebsiteMapOffersTheFilterToMembers(): void
+    {
+        $alice = $this->createUser('alice');
+        $this->client->loginUser($alice);
+
+        $this->client->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-deaddrop-map-premium-value="false"]');
+        self::assertSelectorCount(3, '[data-deaddrop-map-target="statusItem"][disabled]');
+        self::assertSelectorTextContains('body', 'Choose which drops to show with Premium');
+        self::assertSelectorTextContains('body', 'Found by you');
+
+        $this->em()->persist(new Subscription($alice, BillingProvider::Apple, 'sub-1', 'premium_monthly', SubscriptionStatus::Active, new \DateTimeImmutable('+1 month'), true));
+        $this->em()->flush();
+        $this->client->request('GET', '/');
+        self::assertSelectorExists('[data-deaddrop-map-premium-value="true"]');
+        self::assertSelectorCount(3, '[data-deaddrop-map-target="statusItem"]:not([disabled])');
+        self::assertSelectorTextNotContains('body', 'Choose which drops to show with Premium');
+    }
+
     /**
      * @return array{Deaddrop, Deaddrop, Deaddrop} one working, one unconfirmed ("Old"), one dead
      */
