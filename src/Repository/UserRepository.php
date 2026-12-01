@@ -3,6 +3,9 @@
 namespace App\Repository;
 
 use App\Auth\Social\SocialProvider;
+use App\Billing\SubscriptionStatus;
+use App\Entity\PushDevice;
+use App\Entity\Subscription;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -60,5 +63,26 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
     public function isUsernameTaken(string $username): bool
     {
         return null !== $this->findOneByUsername($username);
+    }
+
+    /**
+     * The members who accepted news and offers and have a phone to notify: everyone, only the subscribers
+     * ("premium") or only the others ("free").
+     *
+     * @return list<User>
+     */
+    public function findBroadcastRecipients(string $audience): array
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->where('u.marketingOptIn = true')
+            ->andWhere(\sprintf('EXISTS (SELECT d.id FROM %s d WHERE d.user = u)', PushDevice::class));
+        if ('all' !== $audience) {
+            $active = \sprintf('EXISTS (SELECT s.id FROM %s s WHERE s.user = u AND s.status IN (:statuses) AND s.expiresAt > :now)', Subscription::class);
+            $qb->andWhere('premium' === $audience ? $active : 'NOT '.$active)
+                ->setParameter('statuses', [SubscriptionStatus::Active, SubscriptionStatus::Grace])
+                ->setParameter('now', new \DateTimeImmutable());
+        }
+
+        return $qb->getQuery()->getResult();
     }
 }
