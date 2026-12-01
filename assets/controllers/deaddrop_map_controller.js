@@ -9,9 +9,12 @@ const MOBILE_QUERY = window.matchMedia('(max-width: 639.98px)');
 const SWIPE_CLOSE_DISTANCE = 80;
 
 const PALETTES = {
-    light: { fg: '#171717', bg: '#ffffff', dead: '#a3a3a3' },
-    dark: { fg: '#fafafa', bg: '#0a0a0a', dead: '#525252' },
+    light: { fg: '#171717', bg: '#ffffff', dead: '#a3a3a3', found: '#eab308', notFound: '#1e3a8a' },
+    dark: { fg: '#fafafa', bg: '#0a0a0a', dead: '#525252', found: '#facc15', notFound: '#1e3a8a' },
 };
+
+const STATUSES = ['working', 'unconfirmed', 'dead'];
+const STATUSES_KEY = 'deaddrops.map.statuses';
 
 /*
  * Drives the full-screen map rendered by Symfony UX Map (Leaflet):
@@ -26,7 +29,7 @@ const PALETTES = {
  * The drawer is a side panel on large screens and a bottom sheet on small ones (swipe its handle down to close it).
  */
 export default class extends Controller {
-    static targets = ['map', 'sheet', 'dialog', 'frame', 'counter', 'handle', 'locateButton'];
+    static targets = ['map', 'sheet', 'dialog', 'frame', 'counter', 'handle', 'locateButton', 'statusItem'];
 
     static values = {
         markersUrl: String,
@@ -38,6 +41,7 @@ export default class extends Controller {
         openUrl: String,
         selectedId: Number,
         restoreView: Boolean,
+        premium: Boolean,
     };
 
     map = null;
@@ -125,17 +129,24 @@ export default class extends Controller {
 
     applyTheme() {
         this.basemap?.setDark(this.isDark());
-        this.markers.forEach((marker, id) => marker.setStyle(this.markerStyle(marker.options.status, id === this.selectedIdValue)));
+        this.markers.forEach((marker, id) => marker.setStyle(this.markerStyle(marker.options.status, id === this.selectedIdValue, marker.options.progress)));
     }
 
     palette() {
         return this.isDark() ? PALETTES.dark : PALETTES.light;
     }
 
-    markerStyle(status, selected = false) {
+    markerStyle(status, selected = false, progress = null) {
         const p = this.palette();
-        const base = { renderer: this.renderer, status, bubblingMouseEvents: false };
+        const base = { renderer: this.renderer, status, progress, bubblingMouseEvents: false };
         const size = selected ? 4 : 0;
+
+        // Where the member stands: yellow when they found the drop, dark blue when they looked for it in vain
+        if (progress === 'found' || progress === 'not_found') {
+            const found = progress === 'found';
+
+            return { ...base, radius: (status === 'dead' ? 5 : 6) + size, weight: 2, color: found && !selected ? p.bg : p.fg, fillColor: found ? p.found : p.notFound, fillOpacity: 1, opacity: 1 };
+        }
 
         if (status === 'working') {
             return { ...base, radius: 6 + size, weight: 2, color: selected ? p.fg : p.bg, fillColor: p.fg, fillOpacity: 1, opacity: 1 };
@@ -145,6 +156,53 @@ export default class extends Controller {
         }
 
         return { ...base, radius: 5 + size, weight: 2, color: p.fg, fillColor: p.bg, fillOpacity: 1, opacity: 1 };
+    }
+
+    /**
+     * The statuses the member chose to see (Premium): all of them until they choose, and for everybody else.
+     */
+    shownStatuses() {
+        if (!this.premiumValue) {
+            return [...STATUSES];
+        }
+        try {
+            const saved = JSON.parse(localStorage.getItem(STATUSES_KEY) ?? 'null');
+            const valid = Array.isArray(saved) ? STATUSES.filter((status) => saved.includes(status)) : [];
+
+            return valid.length > 0 ? valid : [...STATUSES];
+        } catch {
+            return [...STATUSES];
+        }
+    }
+
+    statusQuery() {
+        const shown = this.shownStatuses();
+
+        return shown.length === STATUSES.length ? '' : `&status=${shown.join(',')}`;
+    }
+
+    /** Ticks the menu items the member chose. */
+    statusItemTargetConnected(item) {
+        const checked = this.shownStatuses().includes(item.dataset.status);
+        item.setAttribute('aria-checked', String(checked));
+        item.querySelector('[data-checkbox-indicator]')?.toggleAttribute('hidden', !checked);
+    }
+
+    /** A status was ticked or unticked in the menu (after the menu itself updated the item). */
+    toggleStatus() {
+        const shown = this.statusItemTargets.filter((item) => item.getAttribute('aria-checked') === 'true').map((item) => item.dataset.status);
+        if (shown.length === 0) {
+            // At least one status stays: an empty map would look broken
+            this.statusItemTargets.forEach((item) => this.statusItemTargetConnected(item));
+
+            return;
+        }
+        try {
+            localStorage.setItem(STATUSES_KEY, JSON.stringify(shown));
+        } catch {
+            // The choice is then kept until the page is reloaded
+        }
+        this.fetchMarkers();
     }
 
     scheduleFetch() {
@@ -179,7 +237,7 @@ export default class extends Controller {
 
         try {
             const zoom = Math.round(this.map.getZoom());
-            const response = await fetch(`${this.markersUrlValue}?bbox=${encodeURIComponent(bbox)}&zoom=${zoom}`, {
+            const response = await fetch(`${this.markersUrlValue}?bbox=${encodeURIComponent(bbox)}&zoom=${zoom}${this.statusQuery()}`, {
                 headers: { Accept: 'application/json' },
                 credentials: 'same-origin',
                 signal: this.fetchController.signal,
@@ -213,13 +271,13 @@ export default class extends Controller {
             const existing = this.markers.get(id);
             if (existing) {
                 existing.setLatLng([row.latitude, row.longitude]);
-                if (existing.options.status !== row.status) {
-                    existing.setStyle(this.markerStyle(row.status, id === this.selectedIdValue));
+                if (existing.options.status !== row.status || existing.options.progress !== (row.progress ?? null)) {
+                    existing.setStyle(this.markerStyle(row.status, id === this.selectedIdValue, row.progress ?? null));
                 }
                 continue;
             }
 
-            const marker = this.L.circleMarker([row.latitude, row.longitude], this.markerStyle(row.status, id === this.selectedIdValue));
+            const marker = this.L.circleMarker([row.latitude, row.longitude], this.markerStyle(row.status, id === this.selectedIdValue, row.progress ?? null));
             marker.on('click', () => this.select(id));
             marker.addTo(this.map);
             this.markers.set(id, marker);
@@ -543,11 +601,11 @@ export default class extends Controller {
 
     setSelected(id) {
         const previous = this.markers.get(this.selectedIdValue);
-        previous?.setStyle(this.markerStyle(previous.options.status, false));
+        previous?.setStyle(this.markerStyle(previous.options.status, false, previous.options.progress));
         this.selectedIdValue = id || 0;
         const current = this.markers.get(this.selectedIdValue);
         if (current) {
-            current.setStyle(this.markerStyle(current.options.status, true));
+            current.setStyle(this.markerStyle(current.options.status, true, current.options.progress));
             current.bringToFront();
         }
     }
