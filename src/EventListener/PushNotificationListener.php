@@ -2,12 +2,14 @@
 
 namespace App\EventListener;
 
+use App\Billing\TokenTransactionType;
 use App\Enum\LogType;
 use App\Event\DeaddropUnlocked;
 use App\Event\FriendRequestAccepted;
 use App\Event\FriendRequestSent;
 use App\Event\LogbookSigned;
 use App\Event\MessageSent;
+use App\Event\TokensCredited;
 use App\Push\PushNotifier;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
@@ -107,5 +109,23 @@ final readonly class PushNotificationListener
                 : \sprintf('@%s unlocked your drop. Subscribe to Premium to get tokens for it.', $event->buyer->getUsername()),
             'deaddrops://deaddrop/'.$event->deaddrop->getId(),
         );
+    }
+
+    /**
+     * A pack of tokens bought at the store, or the monthly tokens of Premium: the wallet shows them.
+     */
+    #[AsEventListener]
+    public function onTokensCredited(TokensCredited $event): void
+    {
+        [$title, $body] = match ($event->type) {
+            TokenTransactionType::Purchase => ['Tokens added', \sprintf('+%d tokens are in your wallet. Unlock paid drops on the map.', $event->amount)],
+            TokenTransactionType::Allowance => ['Premium', \sprintf('Your %d monthly tokens are in your wallet.', $event->amount)],
+            default => [null, null],
+        };
+        if (null === $title || $event->amount <= 0) {
+            return;
+        }
+
+        $this->notifier->notify($event->user, $title, $body, 'deaddrops://wallet');
     }
 }

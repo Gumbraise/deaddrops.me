@@ -5,9 +5,11 @@ namespace App\Billing;
 use App\Entity\Deaddrop;
 use App\Entity\TokenTransaction;
 use App\Entity\User;
+use App\Event\TokensCredited;
 use App\Repository\TokenTransactionRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Moves tokens. Every change of a balance is a transaction, written under a lock on the user row,
@@ -18,6 +20,7 @@ final readonly class TokenWallet
     public function __construct(
         private EntityManagerInterface $entityManager,
         private TokenTransactionRepository $transactionRepository,
+        private EventDispatcherInterface $eventDispatcher,
     ) {
     }
 
@@ -28,7 +31,7 @@ final readonly class TokenWallet
      */
     public function credit(User $user, int $amount, TokenTransactionType $type, ?string $reference = null, ?Deaddrop $deaddrop = null): bool
     {
-        return $this->entityManager->wrapInTransaction(function () use ($user, $amount, $type, $reference, $deaddrop): bool {
+        $credited = $this->entityManager->wrapInTransaction(function () use ($user, $amount, $type, $reference, $deaddrop): bool {
             $this->lock($user);
 
             if (null !== $reference && null !== $this->transactionRepository->findOneByReference($reference)) {
@@ -39,6 +42,11 @@ final readonly class TokenWallet
 
             return true;
         });
+        if ($credited) {
+            $this->eventDispatcher->dispatch(new TokensCredited($user, $amount, $type));
+        }
+
+        return $credited;
     }
 
     /**
