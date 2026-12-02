@@ -231,6 +231,38 @@ class DeaddropRepository extends ServiceEntityRepository
     }
 
     /**
+     * A drop picked at random among the published ones that are worth a walk: not dead, and free (a paid drop shows
+     * only a hint of its position before it is unlocked).
+     */
+    public function findRandom(): ?Deaddrop
+    {
+        $count = (int) $this->createQueryBuilder('d')
+            ->select('COUNT(d.id)')
+            ->where('d.state = :published')
+            ->andWhere('d.status != :dead')
+            ->andWhere('d.tokenPrice IS NULL')
+            ->setParameter('published', DeaddropState::Published->value)
+            ->setParameter('dead', DeaddropStatus::Dead->value)
+            ->getQuery()
+            ->getSingleScalarResult();
+        if (0 === $count) {
+            return null;
+        }
+
+        return $this->createQueryBuilder('d')
+            ->where('d.state = :published')
+            ->andWhere('d.status != :dead')
+            ->andWhere('d.tokenPrice IS NULL')
+            ->setParameter('published', DeaddropState::Published->value)
+            ->setParameter('dead', DeaddropStatus::Dead->value)
+            ->orderBy('d.id', 'ASC')
+            ->setFirstResult(random_int(0, $count - 1))
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
      * The drops a user added, in one state, newest first.
      *
      * @return list<Deaddrop>
