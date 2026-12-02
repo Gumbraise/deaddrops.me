@@ -51,4 +51,13 @@ final class RandomDropTest extends WebTestCase
         self::assertContains($member['latitude'], [48.8566, 48.8606]);
         self::assertContains($member['name'], ['Working', 'Old']);
     }
+
+    public function testTheMapHasAButtonForIt(): void
+    {
+        $this->client->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('main[data-deaddrop-map-random-url-value="/api/deaddrops/random"]');
+        self::assertSelectorExists('button[data-action="deaddrop-map#random"][aria-label="Open a random drop"]');
+    }
 }
