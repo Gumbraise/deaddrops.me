@@ -29,10 +29,11 @@ const STATUSES_KEY = 'deaddrops.map.statuses';
  * The drawer is a side panel on large screens and a bottom sheet on small ones (swipe its handle down to close it).
  */
 export default class extends Controller {
-    static targets = ['map', 'sheet', 'dialog', 'frame', 'counter', 'handle', 'locateButton', 'statusItem'];
+    static targets = ['map', 'sheet', 'dialog', 'frame', 'counter', 'handle', 'locateButton', 'statusItem', 'randomButton'];
 
     static values = {
         markersUrl: String,
+        randomUrl: String,
         showUrl: String,
         newUrl: String,
         homeUrl: String,
@@ -203,6 +204,34 @@ export default class extends Controller {
             // The choice is then kept until the page is reloaded
         }
         this.fetchMarkers();
+    }
+
+    /**
+     * "A random drop" button: flies to a drop picked by the server and opens it.
+     */
+    async random() {
+        if (!this.map || this.creating || this.randomLoading) {
+            return;
+        }
+        this.randomLoading = true;
+        this.randomButtonTarget.disabled = true;
+        try {
+            const response = await fetch(this.randomUrlValue, { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' });
+            if (!response.ok) {
+                return;
+            }
+            const drop = await response.json();
+            const target = this.L.latLng(drop.latitude, drop.longitude);
+            this.select(drop.id);
+            // Once there, move the drop out from under the drawer
+            this.map.once('moveend', () => this.reveal(target));
+            this.map.flyTo(target, Math.max(this.map.getZoom(), 15));
+        } catch (error) {
+            console.error(error);
+        } finally {
+            this.randomLoading = false;
+            this.randomButtonTarget.disabled = false;
+        }
     }
 
     scheduleFetch() {

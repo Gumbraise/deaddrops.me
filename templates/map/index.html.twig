@@ -22,6 +22,7 @@
         class="relative h-svh w-full"
         data-controller="deaddrop-map"
         data-deaddrop-map-markers-url-value="{{ path('_api_/markers_get_collection') }}"
+        data-deaddrop-map-random-url-value="{{ path('_api_/deaddrops/random_get') }}"
         data-deaddrop-map-show-url-value="{{ path('app_deaddrop_show', {id: 0})|slice(0, -1) }}"
         data-deaddrop-map-new-url-value="{{ path('app_deaddrop_new') }}"
         data-deaddrop-map-home-url-value="{{ path('app_home') }}"
@@ -83,6 +84,10 @@
             <nav class="pointer-events-auto flex shrink-0 items-center gap-1 rounded-xl border bg-background/90 p-1 shadow-sm backdrop-blur sm:gap-2">
                 <twig:Button variant="ghost" size="icon" class="md:hidden" data-action="place-search#expand" aria-label="Search a city" title="Search a city">
                     <twig:ux:icon name="lucide:search" />
+                </twig:Button>
+                {# A drop at random, for the curious: works for visitors too #}
+                <twig:Button variant="ghost" size="icon" data-action="deaddrop-map#random" data-deaddrop-map-target="randomButton" aria-label="Open a random drop" title="A random drop">
+                    <twig:ux:icon name="lucide:dices" />
                 </twig:Button>
                 {% if app.user %}
                     {% set premium = is_granted('PREMIUM') %}
