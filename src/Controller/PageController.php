@@ -64,7 +64,7 @@ final class PageController extends AbstractController
     #[Route('/privacy', name: 'app_privacy', methods: ['GET'])]
     public function privacy(): Response
     {
-        return $this->legal('app_privacy', 'privacy', 'Privacy policy', 'What personal data deaddrops.me collects, why, who sees it, how long it is kept and how to exercise your rights. Your location never leaves your device.');
+        return $this->legal('app_privacy', 'privacy', 'Privacy policy', 'What personal data deaddrops.me collects, why, who sees it, how long it is kept and how to exercise your rights. Your location is only sent to us when you sort drops by distance.');
     }
 
     #[Route('/guide', name: 'app_guide', methods: ['GET'])]
