@@ -13,8 +13,9 @@ final readonly class DeaddropUnlocked
     public function __construct(
         public Deaddrop $deaddrop,
         public User $buyer,
-        /** The tokens the creator received, 0 when they are not subscribed. */
+        /** The tokens the creator received. */
         public int $creatorShare,
+        public bool $creatorSubscribed = false,
     ) {
     }
 }

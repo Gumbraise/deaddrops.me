@@ -84,6 +84,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(options: ['default' => 0])]
     private int $tokenBalance = 0;
 
+    /** The free tokens among the balance (see TokenTransaction): spent first. Never shown. */
+    #[ORM\Column(options: ['default' => 0])]
+    private int $freeTokenBalance = 0;
+
     /** The app user ID of the account at RevenueCat: random, so nobody can claim the purchases of someone else. */
     #[ORM\Column(length: 36, unique: true)]
     private string $billingId;
@@ -292,9 +296,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /**
      * Only through TokenWallet, which writes the matching transaction.
      */
-    public function addTokens(int $amount): void
+    public function addTokens(int $amount, int $freeAmount = 0): void
     {
         $this->tokenBalance += $amount;
+        $this->freeTokenBalance += $freeAmount;
+    }
+
+    public function getFreeTokenBalance(): int
+    {
+        return $this->freeTokenBalance;
     }
 
     /**

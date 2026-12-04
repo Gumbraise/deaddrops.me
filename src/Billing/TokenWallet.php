@@ -60,10 +60,10 @@ final readonly class TokenWallet
     /**
      * Writes a transaction for a user already locked by lock(), inside the caller's database transaction.
      */
-    public function record(User $user, int $amount, TokenTransactionType $type, ?string $reference = null, ?Deaddrop $deaddrop = null): TokenTransaction
+    public function record(User $user, int $amount, TokenTransactionType $type, ?string $reference = null, ?Deaddrop $deaddrop = null, int $freeAmount = 0): TokenTransaction
     {
-        $transaction = new TokenTransaction($user, $amount, $type, $reference, $deaddrop);
-        $user->addTokens($amount);
+        $transaction = new TokenTransaction($user, $amount, $type, $reference, $deaddrop, $freeAmount);
+        $user->addTokens($amount, $freeAmount);
         $this->entityManager->persist($transaction);
 
         return $transaction;

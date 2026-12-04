@@ -2,6 +2,7 @@
 
 namespace App\Repository;
 
+use App\Billing\TokenTransactionType;
 use App\Entity\TokenTransaction;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -20,6 +21,20 @@ class TokenTransactionRepository extends ServiceEntityRepository
     public function findOneByReference(string $reference): ?TokenTransaction
     {
         return $this->findOneBy(['reference' => $reference]);
+    }
+
+    public function countOfTypeSince(User $user, TokenTransactionType $type, \DateTimeImmutable $since): int
+    {
+        return (int) $this->createQueryBuilder('t')
+            ->select('COUNT(t.id)')
+            ->where('t.user = :user')
+            ->andWhere('t.type = :type')
+            ->andWhere('t.createdAt >= :since')
+            ->setParameter('user', $user)
+            ->setParameter('type', $type)
+            ->setParameter('since', $since)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**

@@ -26,6 +26,11 @@ final readonly class Catalog
     /** The share of the price of a paid drop that goes to its creator, the rest is kept by deaddrops.me. */
     public const int CREATOR_SHARE_PERCENT = 80;
 
+    /** Tokens given for a rewarded ad watched in the apps, and how many ads a member can be paid for (UTC). */
+    public const int AD_REWARD_TOKENS = 1;
+    public const int AD_REWARDS_PER_DAY = 2;
+    public const int AD_REWARDS_PER_MONTH = 20;
+
     public const int MIN_DROP_PRICE = 1;
     public const int MAX_DROP_PRICE = 1000;
 

@@ -101,12 +101,15 @@ final readonly class PushNotificationListener
             return;
         }
 
+        $unlocked = \sprintf('@%s unlocked your drop', $event->buyer->getUsername());
         $this->notifier->notify(
             $creator,
             $event->deaddrop->getName(),
-            0 < $event->creatorShare
-                ? \sprintf('@%s unlocked your drop: +%d tokens.', $event->buyer->getUsername(), $event->creatorShare)
-                : \sprintf('@%s unlocked your drop. Subscribe to Premium to get tokens for it.', $event->buyer->getUsername()),
+            match (true) {
+                0 < $event->creatorShare => \sprintf('%s: +%d tokens.', $unlocked, $event->creatorShare),
+                $event->creatorSubscribed => $unlocked.'.',
+                default => $unlocked.'. Subscribe to Premium to get tokens for it.',
+            },
             'deaddrops://deaddrop/'.$event->deaddrop->getId(),
         );
     }

@@ -17,4 +17,6 @@ enum TokenTransactionType: string
     case Sale = 'sale';
     /** A pack of tokens was refunded by the store. */
     case Refund = 'refund';
+    /** A rewarded ad was watched in the apps. */
+    case AdReward = 'ad_reward';
 }
