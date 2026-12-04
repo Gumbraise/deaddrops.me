@@ -1,4 +1,4 @@
-*Last updated: November 29, 2026*
+*Last updated: December 4, 2026*
 
 These terms apply to the deaddrops.me website, its API and its mobile apps ("the service"). By creating an account, logging in or using the service, you agree to them. If you do not agree, do not use the service.
 
@@ -45,13 +45,15 @@ Pictures are re-encoded when they are uploaded, which removes their metadata, in
 
 ## 6. Tokens, paid drops and Premium
 
-**Tokens.** Tokens are the only currency of the service: they unlock paid drops. You get them by buying a pack, with Premium, or when a member unlocks one of your drops. Tokens have no value in money: they cannot be exchanged for money, withdrawn, sold or given to another account, and they can only be used on deaddrops.me. They do not expire while your account exists, and they are lost when it is deleted.
+**Tokens.** Tokens are the only currency of the service: they unlock paid drops. You get them by buying a pack, with Premium, when a member unlocks one of your drops, or by watching an ad in the mobile apps. Tokens have no value in money: they cannot be exchanged for money, withdrawn, sold or given to another account, and they can only be used on deaddrops.me. They do not expire while your account exists, and they are lost when it is deleted.
 
 **Buying tokens and Premium.** Packs and Premium are sold by the App Store or Google Play in the apps, and through our payment provider on the website. The price is shown, taxes included, before you pay. Tokens and Premium start right after the payment: by paying, you ask for this and you lose your 14-day right of withdrawal. If a store refunds a pack, its tokens are taken back, even if your balance becomes negative.
 
 **Premium.** Premium is a subscription that renews every month until you cancel it. You can cancel at any time, in the settings of the store where you subscribed or on the Premium page of the website; it then ends at the end of the paid month. Each paid month gives the number of tokens shown on the Premium page.
 
-**Paid drops.** Premium members can set a price in tokens on the drops they added. A member who unlocks a paid drop pays its price in tokens and keeps access to it for good. The creator gets a share of the price in tokens, shown on the Premium page, while their subscription is active; deaddrops.me keeps the rest, and all of it when the creator is not subscribed. Unlocking a drop gives access to the information shared on deaddrops.me, not to the drop itself: we do not check drops and cannot promise that one works or is still there, so tokens spent are not given back. We may make a drop free or remove it, for example when it breaks these terms.
+**Ads.** The mobile apps show ads to members without Premium. You can also choose to watch an ad to get a token, within the daily and monthly limits we set. We may change the number of tokens and the limits, or stop offering them; an ad is not always available. Tokens obtained by cheating, for example with automated or modified apps, can be taken back.
+
+**Paid drops.** Premium members can set a price in tokens on the drops they added. A member who unlocks a paid drop pays its price in tokens and keeps access to it for good. The creator gets a share of the price in tokens, up to the percentage shown on the Premium page, while their subscription is active; deaddrops.me keeps the rest, and all of it when the creator is not subscribed. Unlocking a drop gives access to the information shared on deaddrops.me, not to the drop itself: we do not check drops and cannot promise that one works or is still there, so tokens spent are not given back. We may make a drop free or remove it, for example when it breaks these terms.
 
 ## 7. Emails
 
