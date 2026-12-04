@@ -19,8 +19,17 @@
                     <span class="font-medium">Premium</span>
                     <span class="text-muted-foreground">
                         {{ subscription.autoRenew ? 'Renews' : 'Ends' }} on {{ subscription.expiresAt|date('F j, Y') }}
-                        · {{ {apple: 'App Store', google: 'Google Play', web: 'website'}[subscription.provider.value] }}
+                        · {{ {apple: 'App Store', google: 'Google Play', web: 'website'}[subscription.provider.value] ?? 'offered by deaddrops.me' }}
                     </span>
+                </span>
+                <twig:ux:icon name="lucide:chevron-right" class="ms-auto size-4 shrink-0 text-muted-foreground" />
+            </a>
+        {% elseif is_granted('PREMIUM') %}
+            <a href="{{ path('app_premium') }}" data-turbo-frame="modal" class="flex items-center gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm transition hover:bg-amber-500/15">
+                <twig:ux:icon name="lucide:crown" class="size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <span class="flex min-w-0 flex-col">
+                    <span class="font-medium">Premium</span>
+                    <span class="text-muted-foreground">Included with your administrator account</span>
                 </span>
                 <twig:ux:icon name="lucide:chevron-right" class="ms-auto size-4 shrink-0 text-muted-foreground" />
             </a>

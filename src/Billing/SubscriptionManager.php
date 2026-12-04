@@ -54,8 +54,11 @@ final readonly class SubscriptionManager
         );
     }
 
+    /**
+     * Whether the user has Premium: with a subscription, or as an administrator.
+     */
     public function isSubscribed(User $user): bool
     {
-        return null !== $this->subscriptionRepository->findActiveFor($user);
+        return $user->isAdmin() || null !== $this->subscriptionRepository->findActiveFor($user);
     }
 }

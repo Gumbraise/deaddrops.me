@@ -78,7 +78,10 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
             ->andWhere(\sprintf('EXISTS (SELECT d.id FROM %s d WHERE d.user = u)', PushDevice::class));
         if ('all' !== $audience) {
             $active = \sprintf('EXISTS (SELECT s.id FROM %s s WHERE s.user = u AND s.status IN (:statuses) AND s.expiresAt > :now)', Subscription::class);
-            $qb->andWhere('premium' === $audience ? $active : 'NOT '.$active)
+            // Administrators have Premium too
+            $premium = \sprintf('(u.roles LIKE :admin OR %s)', $active);
+            $qb->andWhere('premium' === $audience ? $premium : 'NOT '.$premium)
+                ->setParameter('admin', '%"ROLE_ADMIN"%')
                 ->setParameter('statuses', [SubscriptionStatus::Active, SubscriptionStatus::Grace])
                 ->setParameter('now', new \DateTimeImmutable());
         }

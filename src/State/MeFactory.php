@@ -36,7 +36,8 @@ final readonly class MeFactory
             deaddropCounts: $this->deaddropRepository->countByAuthorAndState($user),
             foundCount: $this->reportRepository->countDeaddropsLoggedBy($user, LogType::Found),
             tokenBalance: $user->getTokenBalance(),
-            subscribed: null !== $subscription,
+            // Administrators have Premium without a subscription: no end date, no store
+            subscribed: $user->isAdmin() || null !== $subscription,
             subscriptionExpiresAt: $subscription?->getExpiresAt(),
             subscriptionRenews: $subscription?->isAutoRenew() ?? false,
             // An offered subscription is managed nowhere: null, which the app shows as deaddrops.me

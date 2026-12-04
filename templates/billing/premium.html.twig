@@ -34,6 +34,10 @@
                     <p data-revenuecat-target="status" role="status" hidden class="text-sm text-muted-foreground"></p>
                 {% endif %}
             </section>
+        {% elseif is_granted('PREMIUM') %}
+            <section class="rounded-xl border p-4">
+                <p class="flex items-center gap-2 font-medium"><twig:ux:icon name="lucide:badge-check" class="size-4 text-amber-600 dark:text-amber-400" /> Premium is included with your administrator account.</p>
+            </section>
         {% elseif app.user %}
             <section class="flex flex-col gap-4"
                      data-controller="revenuecat"
