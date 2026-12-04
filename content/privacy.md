@@ -34,12 +34,13 @@ This policy explains what personal data deaddrops.me collects when you use the w
 - If you turn on notifications in the mobile app, the push token of your device and its system (iOS or Android), so we can notify you of new messages, friend requests and entries in the logbooks of your drops. A notification shows the username of the sender and the text of the message, on your lock screen too unless you hide previews in the settings of your phone.
 
 **Usage statistics**
-- Only if you agree, in the mobile app or in the banner of the website: statistics on how they are used, such as the pages and screens you open, the app, browser and system versions, and your approximate country. They never include your messages, your position, your email address or your username, and nothing is collected for advertising.
+- Only if you agree, in the mobile app or in the banner of the website: statistics on how they are used, such as the pages and screens you open, the app, browser and system versions, and your approximate country. They never include your messages, your position, your email address or your username. Those of the website are not used for advertising. Those of the mobile apps are shared with Google AdMob, as explained under "Ads in the mobile apps".
 
 **Ads in the mobile apps**
 - Without Premium, the mobile apps show ads with Google AdMob. Google receives your IP address, from which it estimates your approximate location, information about your phone, how you interact with the ads and diagnostic data, and, if your phone and your choices allow it, the advertising identifier of your phone. We never give Google your messages, your email address, your username or the position of your phone.
 - In the European Economic Area, the United Kingdom and Switzerland, you are asked what you allow before any ad is requested. Change it at any time with "Ad choices" in the settings of the app. On iPhone, the app also asks before it uses the advertising identifier; if you refuse, you still see ads, which are not based on your activity in other apps.
 - If you choose to watch an ad to get a token, Google also receives the random identifier of your account, so it can confirm to our server that the ad was watched.
+- Our Google Analytics for Firebase and Google AdMob accounts are linked. If you agreed to share usage statistics in a mobile app, Google can use them in AdMob to measure what the ads earn and how they are seen, and to improve the ads and the app. The app does not allow these statistics to be used to personalise ads.
 - To space ads out, the app keeps on your phone how many it showed. Premium members see no ads.
 
 **Your location**
@@ -54,16 +55,16 @@ This policy explains what personal data deaddrops.me collects when you use the w
 - To send notifications, only if you turned them on (consent). Turn them off in the settings of the app or of your phone.
 - To show ads in the mobile apps, which help pay for the free service: with your consent where the law asks for it, otherwise because it is our legitimate interest.
 - To give you the tokens of the ads you choose to watch (contract).
-- To understand how the website and the app are used and improve them, only if you agreed (consent). Change your mind at any time with "Cookie settings" at the bottom of the website, or in the settings of the app.
+- To understand how the website and the app are used and improve them, including the ads of the apps, only if you agreed (consent). Change your mind at any time with "Cookie settings" at the bottom of the website, or in the settings of the app.
 
-We do not sell your data. The only data used for advertising is what is described under "Ads in the mobile apps": your usage statistics, your messages and what you publish are never used for it.
+We do not sell your data. The only data used for advertising is what is described under "Ads in the mobile apps", which includes the usage statistics of the mobile apps if you agreed to share them. Your messages and what you publish are never used for it.
 
 ## Who else sees it
 
 - **Other members** see your username, your profile photo, the date you joined, the drops you added and the logbook entries you wrote. Your email address is never shown.
 - **Our service providers**, only for what they do for us: our hosting provider, our email provider to deliver emails, and Google (Firebase Cloud Messaging) to deliver notifications to Android phones and, through Apple, to iPhones.
 - **RevenueCat**, which handles purchases and subscriptions for us, and **Apple, Google** or the payment provider of RevenueCat on the website, which take the payments. They receive the random identifier of your account and what you buy.
-- **Google Analytics for Firebase**, only if you agreed to share usage statistics. Google may process this data outside the European Union, under the European Commission's standard contractual clauses.
+- **Google Analytics for Firebase**, only if you agreed to share usage statistics. Those of the mobile apps are also available to Google AdMob. Google may process this data outside the European Union, under the European Commission's standard contractual clauses.
 - **Google AdMob** and the advertising partners listed in the consent form, for the ads of the mobile apps. They may process this data outside the European Union. See [how Google uses data from apps that use its services](https://policies.google.com/technologies/partner-sites).
 - **Apple, Google or Facebook**, if you choose to continue with them: they know you signed in to deaddrops.me.
 - **Map and search providers** (OpenFreeMap, Esri, Open-Meteo): your device loads map tiles from them, so they see your IP address, as any website you visit does.
