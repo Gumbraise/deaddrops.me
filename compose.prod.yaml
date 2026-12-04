@@ -40,6 +40,8 @@ x-php-prod: &php-prod
     REVENUECAT_WEB_API_KEY: ${PROD_REVENUECAT_WEB_API_KEY:-}
     REVENUECAT_SECRET_API_KEY: ${PROD_REVENUECAT_SECRET_API_KEY:-}
     REVENUECAT_WEBHOOK_SECRET: ${PROD_REVENUECAT_WEBHOOK_SECRET:-}
+    # Tokens for watching a rewarded ad (AdMob): the rewarded ad units of the apps, see .env
+    ADMOB_REWARDED_AD_UNITS: ${PROD_ADMOB_REWARDED_AD_UNITS:-}
   volumes:
     # Pictures of the drops
     - storage_data:/app/var/storage

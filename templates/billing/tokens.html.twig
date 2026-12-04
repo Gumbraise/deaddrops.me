@@ -37,7 +37,7 @@
                         <li class="flex items-center justify-between gap-4 px-4 py-3 text-sm">
                             <div class="flex min-w-0 flex-col">
                                 <span class="font-medium">
-                                    {{- {purchase: 'Tokens bought', allowance: 'Monthly tokens', unlock: 'Drop unlocked', sale: 'Drop unlocked by a member', refund: 'Tokens refunded'}[transaction.type.value] -}}
+                                    {{- {purchase: 'Tokens bought', allowance: 'Monthly tokens', unlock: 'Drop unlocked', sale: 'Drop unlocked by a member', refund: 'Tokens refunded', ad_reward: 'Ad reward'}[transaction.type.value] -}}
                                 </span>
                                 <span class="truncate text-muted-foreground">
                                     {%- if transaction.deaddrop %}<a href="{{ path('app_deaddrop_show', {id: transaction.deaddrop.id}) }}" data-turbo-frame="_top" class="underline underline-offset-4">{{ transaction.deaddrop.name }}</a> · {% endif -%}
