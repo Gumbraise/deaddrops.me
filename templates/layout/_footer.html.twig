@@ -9,7 +9,9 @@
             <a href="{{ path('app_about') }}" class="hover:text-foreground">What is a dead drop?</a>
             <a href="{{ path('app_guide') }}" class="hover:text-foreground">How to find &amp; hide one</a>
             <a href="{{ path('app_countries') }}" class="hover:text-foreground">Dead drops by country</a>
-            <a href="{{ path('api_doc') }}" class="hover:text-foreground">API</a>
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('api_doc') }}" class="hover:text-foreground">API</a>
+            {% endif %}
             <a href="{{ path('app_llms_txt') }}" class="hover:text-foreground">llms.txt</a>
             <a href="{{ path('app_terms') }}" class="hover:text-foreground">Terms of use</a>
             <a href="{{ path('app_privacy') }}" class="hover:text-foreground">Privacy policy</a>
