@@ -2,8 +2,9 @@
 
 namespace App\Tests\Functional;
 
-use App\Billing\AdMob\AdMobConsumer;
 use App\Billing\AdMob\AdRewards;
+use App\Billing\AdMob\RewardedAdWatched;
+use App\Billing\AdMob\RewardedAdWatchedHandler;
 use App\Billing\AdMob\SsvSignatureVerifier;
 use App\Billing\BillingProvider;
 use App\Billing\SubscriptionStatus;
@@ -20,8 +21,6 @@ use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
-use Symfony\Component\RemoteEvent\Messenger\ConsumeRemoteEventMessage;
-use Symfony\Component\RemoteEvent\RemoteEvent;
 
 final class AdRewardTest extends WebTestCase
 {
@@ -50,16 +49,26 @@ final class AdRewardTest extends WebTestCase
     {
         $query = 'ad_unit=1111111111&reward_amount=1&reward_item=token&timestamp=1&transaction_id=abc&user_id='.$this->user('alice')->getBillingId();
 
-        $this->client->request('GET', '/webhook/admob?'.$query);
+        $this->client->request('GET', '/api/webhooks/admob?'.$query);
         self::assertResponseStatusCodeSame(403);
         // Signed, then changed
-        $this->client->request('GET', '/webhook/admob?'.str_replace('abc', 'abd', $this->signed($query)));
+        $this->client->request('GET', '/api/webhooks/admob?'.str_replace('abc', 'abd', $this->signed($query)));
         self::assertResponseStatusCodeSame(403);
         self::assertCount(0, $this->queuedRewards());
 
-        $this->client->request('GET', '/webhook/admob?'.$this->signed($query));
+        $this->client->request('GET', '/api/webhooks/admob?'.$this->signed($query));
         self::assertResponseStatusCodeSame(200);
-        self::assertCount(1, $this->queuedRewards());
+        self::assertSame('', $this->client->getResponse()->getContent());
+        $queued = $this->queuedRewards();
+        self::assertCount(1, $queued);
+        self::assertEquals(new RewardedAdWatched('abc', $this->user('alice')->getBillingId(), '1111111111'), $queued[0]);
+
+        // Whatever the client says it accepts, as the one of Java which asks for HTML first
+        foreach (['text/html, image/gif, image/jpeg, *; q=.2, */*; q=.2', 'text/html', 'application/xml', '*/*', ''] as $accept) {
+            $this->client->request('GET', '/api/webhooks/admob?'.$this->signed($query), server: ['HTTP_ACCEPT' => $accept]);
+            self::assertResponseStatusCodeSame(200, $accept);
+            self::assertSame('', $this->client->getResponse()->getContent(), $accept);
+        }
     }
 
     public function testAnAdGivesOneTokenOnceAndOnlyForOurAdUnits(): void
@@ -166,11 +175,7 @@ final class AdRewardTest extends WebTestCase
     /** What the worker does with a verified callback. */
     private function consume(string $transactionId, string $adUnit = '1111111111'): void
     {
-        static::getContainer()->get(AdMobConsumer::class)->consume(new RemoteEvent('reward', $transactionId, [
-            'ad_unit' => $adUnit,
-            'transaction_id' => $transactionId,
-            'user_id' => $this->user('alice')->getBillingId(),
-        ]));
+        static::getContainer()->get(RewardedAdWatchedHandler::class)(new RewardedAdWatched($transactionId, $this->user('alice')->getBillingId(), $adUnit));
     }
 
     private function user(string $username): User
@@ -200,10 +205,10 @@ final class AdRewardTest extends WebTestCase
     }
 
     /**
-     * @return list<ConsumeRemoteEventMessage>
+     * @return list<RewardedAdWatched>
      */
     private function queuedRewards(): array
     {
-        return $this->queued(ConsumeRemoteEventMessage::class);
+        return $this->queued(RewardedAdWatched::class);
     }
 }

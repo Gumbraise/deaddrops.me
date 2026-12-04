@@ -27,6 +27,8 @@ framework:
             App\Push\SendPushNotification: async
             # Webhooks (RevenueCat): answered at once, applied by the worker, retried if they fail
             Symfony\Component\RemoteEvent\Messenger\ConsumeRemoteEventMessage: async
+            # Rewarded ads confirmed by AdMob (/api/webhooks/admob): the worker gives the tokens
+            App\Billing\AdMob\RewardedAdWatched: async
 
             # Route your messages to the transports
             # 'App\Message\YourMessage': async

@@ -39,6 +39,11 @@ final readonly class ApiRequestGuard
             return;
         }
 
+        // Signed callbacks, all from the few addresses of Google: a limit per IP would only make them retry
+        if (str_starts_with($request->getPathInfo(), '/api/webhooks/')) {
+            return;
+        }
+
         $limit = $this->apiReadLimiter->create($request->getClientIp() ?? 'unknown')->consume();
         if (!$limit->isAccepted()) {
             $response = $this->problem(Response::HTTP_TOO_MANY_REQUESTS, 'Too Many Requests', 'Slow down, please.');

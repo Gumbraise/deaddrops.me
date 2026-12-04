@@ -7,6 +7,3 @@ webhook:
         revenuecat:
             service: App\Billing\RevenueCat\RevenueCatRequestParser
             secret: '%env(REVENUECAT_WEBHOOK_SECRET)%'
-        # Rewarded ads watched in the apps, confirmed by AdMob (server-side verification): /webhook/admob
-        admob:
-            service: App\Billing\AdMob\AdMobRequestParser
