@@ -14,12 +14,16 @@
 
 {$SERVER_NAME:localhost} {
 	log {
-		# Mercure accepts the subscriber token in the "authorization" query parameter: never log it
+		# Mercure accepts the subscriber token in the "authorization" query parameter: never log it.
+		# Sorting by distance sends the position of the user, which the privacy policy promises never to log.
 		format filter {
 			request>uri query {
 				replace authorization REDACTED
+				replace lat REDACTED
+				replace lng REDACTED
 			}
 			request>headers>Authorization replace REDACTED
+			request>headers>Referer regexp "([?&](lat|lng))=[^&]*" "${1}=REDACTED"
 		}
 	}
 
